@@ -182,7 +182,7 @@ If you're building a 2 wheel drive robot, assign `MOTOR1` and `MOTOR2` to the le
 
 For mecanum robots, follow the wheels' orientation below.
 
-![mecanum_wheels_orientation](docs/mecanum_wheels_orientation.png)
+![mecanum_wheels_orientation](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a76bf3d9-4a1a-4017-9b26-551aae2aebd6)
 
 ### 2. Motor Drivers
 
@@ -229,19 +229,19 @@ All diagrams below are based on Teensy 4.0 microcontroller and GY85 IMU. Click t
 
 #### 4.1 GENERIC 2 IN
 
-![generic_2_in_connection](docs/generic_2_in_connection.png)
+![generic_2_in_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/2ed2d573-7494-46db-9b6b-60ab504bc5d0)
 
 #### 4.2 GENERIC 1 IN
 
-![generic_1_in_connection](docs/generic_1_in_connection.png)
+![generic_1_in_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/ce941fcb-9f29-436d-9847-d90467503ae6)
 
 #### 4.3 BTS7960
 
-![bts7960_connection](docs/bts7960_connection.png)
+![bts7960_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/1953c29f-6c1d-42fe-887a-9f64e8c23bab)
 
 #### 4.4 IMU
 
-![imu_connection](docs/imu_connection.png)
+![imu_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/6cb088f8-ef28-4b99-a587-d88d8513e32f)
 
 Take note of the IMU's correct orientation when mounted on the robot. Ensure that the IMU's axes are facing the correct direction:
 
@@ -255,11 +255,11 @@ Reference designs you can follow in building your robot.
 
 A minimal setup with a 5V powered robot computer.
 
-![minimal_setup](docs/minimal_setup.png)
+![minimal_setup](https://github.com/hippo5329/linorobot2_hardware/assets/3335/f49f1675-9ce2-4be7-b415-9712ebe6420b)
 
 A more advanced setup with a 19V powered computer and USB hub connected to sensors.
 
-![advanced_setup](docs/advanced_setup.png)
+![advanced_setup](https://github.com/hippo5329/linorobot2_hardware/assets/3335/f2fb5289-b219-4602-8145-5d0af23cf6fe)
 
 For bigger robots, you can add an emergency switch in between the motor drivers' power supply and motor drivers.
 
