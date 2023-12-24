@@ -6,7 +6,7 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 
 The WIFI capability of the esp32 can be used to build low-cost mobile robots with navigation control under ROS2.
 
-In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
+In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
 
 Please check the [Wiki](https://github.com/hippo5329/linorobot2_hardware/wiki) for configurations, guides and documents.
 Questions (via [Discussions](https://github.com/hippo5329/linorobot2_hardware/discussions)),
@@ -50,11 +50,32 @@ Or if you want to build on robot computer, install the PlatformIO core CLI on th
 
     PATH="$PATH:$HOME/.platformio/penv/bin"
 
-You may use VSCode to clone the source, select robot configuration (e.g. *esp32tank*), build and upload. Or do it in command lines.
+You may use VSCode to clone the source, select robot configuration (e.g. *esp32tank*), build and upload with USB cable. Or do it in command lines.
 
     git clone https://github.com/hippo5329/linorobot2_hardware.git
     cd linorobot2_hardware/firmware
     pio run -e esp32tank -t upload
+
+## Enable remote syslog server
+
+Edit syslog server config
+
+    sudo nano /etc/rsyslog.conf
+
+    # provides UDP syslog reception
+    module(load="imudp")
+    input(type="imudp" port="514")
+
+    $template Incoming-logs,"/var/log/%HOSTNAME%/%PROGRAMNAME%.log"
+    *.* ?Incoming-logs
+
+Restart the syslog service
+
+    sudo systemctl restart rsyslog
+
+To view the log file of previous *esp32tank* example,
+
+    less /var/log/esp32tank/hardware.log
 
 ## WIFI and server IP configuration
 
@@ -62,12 +83,74 @@ In previous robot configuration example *esp32tank*, the firmware is configured 
 
     linorobot2_hardware/config/custom/esp32tank_config.h
 
-Edit this file and change these lines to your WIFI and IP,
+Edit this file and change these lines to your WIFI keys and server's IP,
 
     #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
     #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
     #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
     #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+
+Save this file. Build and upload again.
+
+    pio run -e esp32tank -t upload
+
+If WIFI is setup correctly, you should see syslog messages like this
+
+    Dec 23 16:49:48 esp32tank hardware ﻿initWifis ssid labwifi rssi -51 ip 192.168.1.101
+
+Here 192.168.1.101 is the ip address of the esp32 controller.
+
+## Switch to remote upload using ArduinoOTA
+
+After the esp32 connected to wifi. Find the esp32 IP address. Modify the project configuration espota protocol and the esp32 IP address. 
+
+    firmware/platformio.ini
+
+    [env:esp32tank]
+    platform = espressif32
+    board = esp32dev
+    board_build.f_flash = 80000000L
+    board_build.flash_mode = qio
+    board_build.partitions = min_spiffs.csv
+    ; upload_port = /dev/ttyUSB0
+    ; upload_protocol = esptool
+    upload_protocol = espota
+    upload_port = 192.168.1.101
+    board_microros_transport = wifi
+    lib_deps =
+        ${env.lib_deps}
+        madhephaestus/ESP32Servo
+        madhephaestus/ESP32Encoder
+    build_flags =
+        -I ../config
+        -D USE_ESP32TANK_CONFIG
+
+Save this file. Build and upload again. Then the esp32 firmware can be updated remotely with OTA.
+
+    pio run -e esp32tank -t upload
+
+Upload command messages,
+
+    Configuring upload protocol...
+    AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
+    CURRENT: upload_protocol = espota
+    Uploading .pio/build/myrobot/firmware.bin
+    14:34:22 [DEBUG]: Options: {'esp_ip': '192.168.1.101', 'host_ip': '0.0.0.0', 'esp_port': 3232, 'host_port': 54252, 'auth': '', 'image': '.pio/build/myrobot/firmware.bin', 'spiffs': False, 'debug': True, 'progress': True, 'timeout': 10}
+    14:34:22 [INFO]: Starting on 0.0.0.0:54252
+    14:34:22 [INFO]: Upload size: 951408
+    Sending invitation to 192.168.1.101
+    14:34:22 [INFO]: Waiting for device...
+
+    Uploading: [                                                            ] 0%
+    Uploading: [=                                                           ] 0%
+    ...
+    Uploading: [============================================================] 99%
+    Uploading: [============================================================] 100% Done...
+
+    14:34:33 [INFO]: Waiting for result...
+    14:34:34 [INFO]: Result: OK
+    14:34:34 [INFO]: Success
+    ========================= [SUCCESS] Took 20.84 seconds =========================
 
 ## Software installation
 
@@ -106,28 +189,7 @@ Then run the agent app,
 
 Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
 
-### 5. Enable remote syslog server
-
-Edit syslog server config
-
-    sudo nano /etc/rsyslog.conf
-
-    # provides UDP syslog reception
-    module(load="imudp")
-    input(type="imudp" port="514")
-
-    $template Incoming-logs,"/var/log/%HOSTNAME%/%PROGRAMNAME%.log"
-    *.* ?Incoming-logs
-
-Restart the syslog service
-
-    sudo systemctl restart rsyslog
-
-To view the log file of previous *esp32tank* example,
-
-    less /var/log/esp32tank/hardware.log
-
-### 6. Setup lidar udp server
+### 5. Setup lidar udp server
 
 The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassemblly the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
 
@@ -150,7 +212,7 @@ The following sensors are required for a typical navigation robot setup:
 - IMU sensor: e.g. MPU6050
 - lidar sensor: e.g. ldlidar LD19
 
-### 2. power and movement
+### 2. power and motor driver
 
 - battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
 - motor driver: e.g. A4950 (<40V), DRV8833 (<10V)
@@ -163,6 +225,13 @@ The following sensors are required for a typical navigation robot setup:
 
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
+
+## Configuration
+
+
+
+
+
 
 ## Parts and sample robots builds
 
