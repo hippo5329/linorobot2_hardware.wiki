@@ -58,7 +58,7 @@ You may use VSCode to clone the source, select robot configuration (e.g. *esp32t
 
 ## Enable remote syslog server
 
-Edit syslog server config
+Edit syslog server config. Add udp setup and template to the end of this file.
 
     sudo nano /etc/rsyslog.conf
 
