@@ -169,8 +169,6 @@ Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/rem
 Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
 And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
 
-Check this for [using game pad/joystick to move the robot](https://github.com/ros2/teleop_twist_joy).
-
 ### 3. Build micro ROS agent
 
 Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
@@ -195,11 +193,18 @@ When the micro ROS of the esp32 is connected to the agent,
     [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
     [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
 
+Now you may check topics created on the robot.
+
+    ros2 topic list
+    ros2 topic echo /imu/data
+
 ### 4. NAV2 installation
 
 Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
 And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
 and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
+
+Check this guide on [using game pad/joystick to move the robot](https://github.com/ros2/teleop_twist_joy).
 
 ### 5. Setup lidar udp server (for ldlidar LD19 connected to the esp32)
 
