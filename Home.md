@@ -94,7 +94,19 @@ Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/ind
 And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
 and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
 
-### 4. Enable remote syslog server
+### 4. Build micro ROS agent
+
+Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
+to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
+
+Then run the agent app,
+
+    # Run a micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+
+Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
+
+### 5. Enable remote syslog server
 
 Edit syslog server config
 
@@ -110,18 +122,6 @@ Edit syslog server config
 Restart the syslog service
 
     sudo systemctl restart rsyslog
-
-### 5. Build micro ROS agent
-
-Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
-to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
-
-Then run the agent app,
-
-    # Run a micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-
-Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
 
 ## Parts and sample robots builds
 
