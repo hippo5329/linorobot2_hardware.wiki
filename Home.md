@@ -56,6 +56,19 @@ You may use VSCode to clone the source, select robot configuration (e.g. *esp32t
     cd linorobot2_hardware/firmware
     pio run -e esp32tank -t upload
 
+## WIFI and server IP configuration
+
+In previous robot configuration example *esp32tank*, the firmware is configured with the file, 
+
+    linorobot2_hardware/config/custom/esp32tank_config.h
+
+Edit this file and change these lines to your WIFI and IP,
+
+    #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
+    #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+
 ## Software installation
 
 You may go to [linorobot2](https://github.com/linorobot/linorobot2) package for installation guide. Or check the following to learn more details.
@@ -109,6 +122,10 @@ Edit syslog server config
 Restart the syslog service
 
     sudo systemctl restart rsyslog
+
+To view the log file of previous *esp32tank* example,
+
+    less /var/log/esp32tank/hardware.log
 
 ### 6. Setup lidar udp server
 
