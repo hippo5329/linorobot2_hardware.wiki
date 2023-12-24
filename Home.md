@@ -201,9 +201,9 @@ Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/ind
 And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
 and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
 
-### 5. Setup lidar udp server
+### 5. Setup lidar udp server (for ldlidar LD19 connected to the esp32)
 
-The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassemblly the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
+The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassembily the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
 
     cd ~
     mkdir -p ldlidar_ros2_ws/src
