@@ -41,41 +41,13 @@ You may use VSCode to clone the source, select robot configuration (e.g. *esp32t
     cd linorobot2_hardware/firmware
     pio run -e esp32tank -t upload
 
-## Hardware requirements to build mobile robots with navigation control under ROS2
-
-### 1. odometry and localization sensors
-
-The following sensors are required for a typical navigation robot setup:
-
-- wheel encoder: e.g. motor with hall-effect senosrs
-- IMU sensor: e.g. MPU6050
-- lidar sensor: e.g. ldlidar LD19
-
-The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassemblly the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
-
-### 2. power and movement
-
-- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
-- motor driver: e.g. A4950 (<40V), DRV8833 (<10V)
-- motors: e.g. gear motors with encoder
-- power regulator: for 5V supply
-- wheels
-- chassis
-
-### 3. controller boards
-
-- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
-- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
-
 ## Software installation on your laptop or desktop PC
 
-Depend on the use cases, you may choose where to install the software.
-
-With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development enviroment than the restricted robot computer. The cost of the robot will be a little cheaper, as no robot computer is needed on the robot.
+In the traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
 
 ### 1. PlatformIO IDE for VSCode installation
 
-This project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
+This firmware project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
 You may check the guide [VSCode and Docker](https://docs.ros.org/en/iron/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
 You may install the the Gitlens, markdownlint and ROS extensions. They are very helpful.
 
@@ -86,7 +58,7 @@ Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/rem
 Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
 And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
 
-Check this for [gamepad/joytisck control](https://github.com/ros2/teleop_twist_joy).
+Check this for [using game pad/joystick to move the robot](https://github.com/ros2/teleop_twist_joy).
 
 ### 3. NAV2 installation
 
@@ -122,6 +94,32 @@ Edit syslog server config
 Restart the syslog service
 
     sudo systemctl restart rsyslog
+
+## Hardware requirements to build mobile robots with navigation control under ROS2
+
+### 1. odometry and localization sensors
+
+The following sensors are required for a typical navigation robot setup:
+
+- wheel encoder: e.g. motor with hall-effect senosrs
+- IMU sensor: e.g. MPU6050
+- lidar sensor: e.g. ldlidar LD19
+
+The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassemblly the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
+
+### 2. power and movement
+
+- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
+- motor driver: e.g. A4950 (<40V), DRV8833 (<10V)
+- motors: e.g. gear motors with encoder
+- power regulator: for 5V supply
+- wheels
+- chassis
+
+### 3. controller boards
+
+- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
+- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
 
 ## Parts and sample robots builds
 
