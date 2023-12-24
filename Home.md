@@ -121,6 +121,8 @@ Then run the agent app,
     # Run a micro-ROS agent
     ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
 
+Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
+
 ## Parts and sample robots builds
 
 [Waveshare General Driver for Robot](https://www.amazon.com/gp/product/B0BTBTLNFC/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
