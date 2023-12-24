@@ -41,9 +41,93 @@ You may use VSCode to clone the source, select robot configuration (e.g. *esp32t
     cd linorobot2_hardware/firmware
     pio run -e esp32tank -t upload
 
+## Hardware requirements to build mobile robots with navigation control under ROS2
 
+### 1. odometry and localization sensors
 
+The following sensors are required for a typical navigation robot setup:
 
+- wheel encoder: e.g. motor with hall-effect senosrs
+- IMU sensor: e.g. MPU6050
+- lidar sensor: e.g. ldlidar LD19
 
+The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassemblly the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
+
+The [ldlidar LD19](https://www.amazon.com/gp/product/B0B1V8D36H/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1) which I used.
+
+![61KEOAQzjoL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/6a3243a3-eb09-467f-8c00-1e34c017e7c3)
+
+### 2. power and movement
+
+- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
+- motor driver: e.g. A4950 (<40V), DRV8833 (<10V)
+- motors: e.g. gear motors with encoder
+- power regulator: for 5V supply
+- wheels
+- chassis
+
+A low-cost [robot tank chassis](https://www.amazon.com/gp/product/B09KL2DP68/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1) which I used.
+
+![71kH5Hl2rhL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/85e640ee-41d3-44e5-9252-102b7244de80)
+
+### 3. controller boards
+
+- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
+
+![81NATUuUNKL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/93bdd5fb-4970-4e39-8006-daab70f26e6a)
+
+- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
+
+## Software installation on your laptop or desktop PC
+
+Depend on the use cases, you may choose where to install the software.
+
+With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development enviroment than the restricted robot computer. The cost of the robot will be a little cheaper, as no robot computer is needed on the robot.
+
+### 1. PlatformIO IDE for VSCode installation
+
+The VSCode is a powerful and popular IDE tool.
+You may also install the C++, Gitlens, markdownlint and ROS extensions. They are very helpful.
+
+Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
+
+### 2. ROS2 installation
+
+Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
+And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
+
+### 3. NAV2 installation
+
+Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
+And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html).
+
+### 4. Enable remote syslog server
+
+Edit syslog server config
+
+    sudo nano /etc/rsyslog.conf
+
+    # provides UDP syslog reception
+    module(load="imudp")
+    input(type="imudp" port="514")
+
+    $template Incoming-logs,"/var/log/%HOSTNAME%/%PROGRAMNAME%.log"
+    *.* ?Incoming-logs
+
+Restart the syslog service
+
+    sudo systemctl restart rsyslog
+
+### 5. Build micro ROS agent
+
+Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
+to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
+
+Then run the agent app,
+
+    # Run a micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+
+## Sample robots builds
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
