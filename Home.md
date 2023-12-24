@@ -75,7 +75,7 @@ With the WIFI capability of the esp32, the robot firmware can be developed on yo
 
 ### 1. PlatformIO IDE for VSCode installation
 
-This project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the Quick start.
+This project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
 
 You may check the guide [VSCode and Docker](https://docs.ros.org/en/iron/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
 
