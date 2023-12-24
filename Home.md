@@ -76,9 +76,7 @@ With the WIFI capability of the esp32, the robot firmware can be developed on yo
 ### 1. PlatformIO IDE for VSCode installation
 
 This project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
-
 You may check the guide [VSCode and Docker](https://docs.ros.org/en/iron/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
-
 You may install the the Gitlens, markdownlint and ROS extensions. They are very helpful.
 
 Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
@@ -87,6 +85,8 @@ Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/rem
 
 Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
 And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
+
+Check this for [gamepad/joytisck control](https://github.com/ros2/teleop_twist_joy).
 
 ### 3. NAV2 installation
 
