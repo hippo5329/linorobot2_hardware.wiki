@@ -26,7 +26,7 @@ code contributions (via [Pull requests](https://github.com/hippo5329/linorobot2_
 
 ## Quick start
 
-Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode). The PlatformIO core CLI will be installed automatically.
+On your laptop or desktop PC, install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode). The PlatformIO core CLI will be installed automatically.
 
     sudo apt update
     sudo apt remove brltty -y
@@ -36,6 +36,15 @@ Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=v
     sudo add-apt-repository "deb [arch=amd64] https://packages.microsoft.com/repos/vscode stable main"
     sudo apt install code -y
     code --install-extension platformio.platformio-ide
+
+Or if you want to build on robot computer, install the PlatformIO core CLI on the robot computer.
+
+    sudo apt update
+    sudo apt remove brltty -y
+    sudo apt install python3-venv build-essential cmake git -y
+    sudo apt install software-properties-common apt-transport-https wget -y
+    curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
+    python3 get-platformio.py
 
  Add platformio to $PATH in ~/.bashrc or ~/.profile .
 
@@ -47,7 +56,9 @@ You may use VSCode to clone the source, select robot configuration (e.g. *esp32t
     cd linorobot2_hardware/firmware
     pio run -e esp32tank -t upload
 
-## Software installation on your laptop or desktop PC
+## Software installation
+
+You may go to [linorobot2](https://github.com/linorobot/linorobot2) package for installation guide. Or check the following to learn more details.
 
 ### 1. PlatformIO IDE for VSCode installation
 
@@ -99,6 +110,19 @@ Restart the syslog service
 
     sudo systemctl restart rsyslog
 
+### 6. Setup lidar udp server
+
+The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassemblly the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
+
+    cd ~
+    mkdir -p ldlidar_ros2_ws/src
+    cd ldlidar_ros2_ws/src
+    git clone  https://github.com/hippo5329/ldlidar_stl_ros2.git
+    cd ..
+    colcon build
+    source install/setup.bash
+    ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
+
 ## Hardware requirements to build mobile robots with navigation control under ROS2
 
 ### 1. odometry and localization sensors
@@ -108,8 +132,6 @@ The following sensors are required for a typical navigation robot setup:
 - wheel encoder: e.g. motor with hall-effect senosrs
 - IMU sensor: e.g. MPU6050
 - lidar sensor: e.g. ldlidar LD19
-
-The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassemblly the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
 
 ### 2. power and movement
 
