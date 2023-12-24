@@ -171,13 +171,7 @@ And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humb
 
 Check this for [using game pad/joystick to move the robot](https://github.com/ros2/teleop_twist_joy).
 
-### 3. NAV2 installation
-
-Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
-And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
-and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
-
-### 4. Build micro ROS agent
+### 3. Build micro ROS agent
 
 Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
 to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
@@ -188,6 +182,24 @@ Then run the agent app,
     ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
 
 Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
+
+You should see the agent start up messages like this,
+
+    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
+    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
+
+When the micro ROS of the esp32 is connected to the agent,
+
+    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
+    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
+    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
+    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
+
+### 4. NAV2 installation
+
+Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
+And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
+and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
 
 ### 5. Setup lidar udp server
 
