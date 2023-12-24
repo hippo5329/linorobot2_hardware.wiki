@@ -91,7 +91,8 @@ And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humb
 ### 3. NAV2 installation
 
 Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
-And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html).
+And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
+and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
 
 ### 4. Enable remote syslog server
 
