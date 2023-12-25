@@ -79,7 +79,7 @@ To view the log file of previous *esp32tank* example,
 
 ## WIFI and server IP configuration
 
-In previous robot configuration example *esp32tank*, the firmware is configured with the file, 
+In previous robot configuration example *esp32tank*, the firmware is configured with the file,
 
     linorobot2_hardware/config/custom/esp32tank_config.h
 
@@ -102,7 +102,7 @@ Here 192.168.1.101 is the ip address of the esp32 controller.
 
 ## Switch to remote upload using ArduinoOTA
 
-After the esp32 connected to wifi. Find the esp32 IP address. Modify the project configuration espota protocol and the esp32 IP address. 
+After the esp32 connected to wifi. Find the esp32 IP address. Modify the project configuration espota protocol and the esp32 IP address.
 
     firmware/platformio.ini
 
@@ -245,12 +245,15 @@ The following sensors are required for a typical navigation robot setup:
 
 ## Configuration
 
-
-
-
-
-
 ## Parts and sample robots builds
+
+### esp32tank and esp32meca i/o pins assignment
+
+    motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
+    encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
+    i2c scl 22 sda 21, power 3.3v gnd
+    battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during calibration)
+    lidar 14
 
 [Waveshare General Driver for Robot](https://www.amazon.com/gp/product/B0BTBTLNFC/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
 ![81NATUuUNKL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/93bdd5fb-4970-4e39-8006-daab70f26e6a)
@@ -260,6 +263,5 @@ The following sensors are required for a typical navigation robot setup:
 
 [Robot tank chassis](https://www.amazon.com/gp/product/B09KL2DP68/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
 ![71kH5Hl2rhL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/85e640ee-41d3-44e5-9252-102b7244de80)
-
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
