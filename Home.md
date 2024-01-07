@@ -292,7 +292,7 @@ The following sensors are required for a typical navigation robot setup:
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
 
-The esp32tank and esp32meca i/o pins assignment
+#### esp32tank and esp32meca i/o pins assignment
 
     motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
     encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
@@ -301,6 +301,8 @@ The esp32tank and esp32meca i/o pins assignment
     lidar 14
 
 ## Building the robot
+
+For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_hardware#building-the-robot).
 
 ### Robot orientation
 
@@ -313,60 +315,6 @@ WHEEL1 WHEEL2 (2WD)
 WHEEL3 WHEEL4 (4WD)
 
 --------------BACK--------------
-
-If you're building a 2 wheel drive robot, assign `MOTOR1` and `MOTOR2` to the left and right motors respectively.
-
-For mecanum robots, follow the wheels' orientation below.
-
-![mecanum_wheels_orientation](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a76bf3d9-4a1a-4017-9b26-551aae2aebd6)
-
-### Connection Diagram
-
-Below are connection diagrams you can follow for each supported motor driver and IMU. For simplicity, only one motor connection is provided but the same diagram can be used to connect the rest of the motors. You are free to decide which microcontroller pin to use just ensure that the following are met:
-
-- Reserve SCL0 and SDA0 (pins 18 and 19 on Teensy boards) for IMU.
-
-- When connecting the motor driver's EN/PWM pin, ensure that the microcontroller pin used is PWM enabled. You can check out PJRC's [pinout page](https://www.pjrc.com/teensy/pinout.html) for more info.
-
-Alternatively, you can also use the pre-defined pin assignments in lino_base_config.h. Teensy 3.x and 4.x have different mapping of PWM pins, read the notes beside each pin assignment in [lino_base_config.h](https://github.com/linorobot/linorobot2_hardware/blob/master/config/lino_base_config.h#L112) carefully to avoid connecting your driver's PWM pin to a non PWM pin on Teensy.
-
-All diagrams below are based on Teensy 4.0 microcontroller and GY85 IMU. Click the images for higher resolution.
-
-#### GENERIC 2 IN
-
-![generic_2_in_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/2ed2d573-7494-46db-9b6b-60ab504bc5d0)
-
-#### GENERIC 1 IN
-
-![generic_1_in_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/ce941fcb-9f29-436d-9847-d90467503ae6)
-
-#### BTS7960
-
-![bts7960_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/1953c29f-6c1d-42fe-887a-9f64e8c23bab)
-
-#### IMU
-
-![imu_connection](https://github.com/hippo5329/linorobot2_hardware/assets/3335/6cb088f8-ef28-4b99-a587-d88d8513e32f)
-
-Take note of the IMU's correct orientation when mounted on the robot. Ensure that the IMU's axes are facing the correct direction:
-
-- **X** - Front
-- **Y** - Left
-- **Z** - Up
-
-#### System Diagram
-
-Reference designs you can follow in building your robot.
-
-A minimal setup with a 5V powered robot computer.
-
-![minimal_setup](https://github.com/hippo5329/linorobot2_hardware/assets/3335/f49f1675-9ce2-4be7-b415-9712ebe6420b)
-
-A more advanced setup with a 19V powered computer and USB hub connected to sensors.
-
-![advanced_setup](https://github.com/hippo5329/linorobot2_hardware/assets/3335/f2fb5289-b219-4602-8145-5d0af23cf6fe)
-
-For bigger robots, you can add an emergency switch in between the motor drivers' power supply and motor drivers.
 
 ## Test the motors and all the sensors
 
