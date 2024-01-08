@@ -93,7 +93,7 @@ Clone the source.
 
 Assume we are using the esp32tank configuration. Update the configuration file with your wifi keys and servers IP.
 
-    linorobot2_hardware/config/custom/esp32tank_config.h
+linorobot2_hardware/config/custom/esp32tank_config.h
 
     #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
     #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
@@ -151,7 +151,7 @@ Here 192.168.1.101 is the ip address of the esp32 controller.
 
 After the esp32 connected to wifi. Find the esp32 IP address from serial monitor or syslog messages. Modify the project configuration to espota protocol and the esp32 IP address.
 
-    firmware/platformio.ini
+firmware/platformio.ini
 
     [env:esp32tank]
 
@@ -368,6 +368,7 @@ Build and upload with
     cd test_sensors
     pio run -e myrobot -t upload
     pio device monitor
+
 Output
 
     ACC -0.77  0.69  9.47 GYR  0.00 -0.01  0.00 MAG -239.00 -326.00 -3.00
@@ -393,6 +394,8 @@ Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-I
 And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
 
 ## Build and run the micro ROS agent
+
+### WIFI transport
 
 Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
 to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
@@ -447,6 +450,22 @@ Echo battery state:
 Echo Ultrasonic range:
 
     ros2 topic echo /ultrasound
+
+### Serial transport
+
+hardware/platformio.ini
+
+    monitor_speed = 230400
+    ; board_microros_transport = wifi
+
+config/custom/myrobot_config.h
+
+    // #define USE_WIFI_TRANSPORT  // use micro ros wifi transport
+    #define BAUDRATE 230400
+
+Run the agent.
+
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 230400
 
 ## Drive the robot with keyboard or gamepad
 
@@ -542,26 +561,24 @@ Constants' Meaning:
 
 Next, fill in the robot settings accordingly:
 
-    #define K_P 0.6
-    #define K_I 0.8
-    #define K_D 0.5
+    #define K_P 0.6                             // P constant
+    #define K_I 0.8                             // I constant
+    #define K_D 0.5                             // D constant
 
-    #define MOTOR_MAX_RPM 100
-    #define MAX_RPM_RATIO 0.85
-    #define MOTOR_OPERATING_VOLTAGE 24
-    #define MOTOR_POWER_MAX_VOLTAGE 12
-    #define MOTOR_POWER_MEASURED_VOLTAGE 11.7
-
-    #define COUNTS_PER_REV1 2200
-    #define COUNTS_PER_REV2 2200
-    #define COUNTS_PER_REV3 2200
-    #define COUNTS_PER_REV4 2200
-
-    #define WHEEL_DIAMETER 0.09
-    #define LR_WHEELS_DISTANCE 0.2
-
-    #define PWM_BITS 10
-    #define PWM_FREQUENCY 20000
+    //define your robot' specs here
+    #define MOTOR_MAX_RPM 150                   // motor's max RPM
+    #define MAX_RPM_RATIO 0.85                  // max RPM allowed for each MAX_RPM_ALLOWED = MOTOR_MAX_RPM * MAX_RPM_RATIO
+    #define MOTOR_OPERATING_VOLTAGE 12          // motor's operating voltage (used to calculate max RPM)
+    #define MOTOR_POWER_MAX_VOLTAGE 12          // max voltage of the motor's power source (used to calculate max RPM)
+    #define MOTOR_POWER_MEASURED_VOLTAGE 12     // current voltage reading of the power connected to the motor (used for calibration)
+    #define COUNTS_PER_REV1 550                 // wheel1 encoder's no of ticks per rev
+    #define COUNTS_PER_REV2 550                 // wheel2 encoder's no of ticks per rev
+    #define COUNTS_PER_REV3 550                 // wheel3 encoder's no of ticks per rev
+    #define COUNTS_PER_REV4 550                 // wheel4 encoder's no of ticks per rev
+    #define WHEEL_DIAMETER 0.0560               // wheel's diameter in meters
+    #define LR_WHEELS_DISTANCE 0.224            // distance between left and right wheels
+    #define PWM_BITS 10                         // PWM Resolution of the microcontroller
+    #define PWM_FREQUENCY 20000                 // PWM Frequency
 
 Constants' Meaning:
 
@@ -641,7 +658,7 @@ Wheel velocity can be computed as:
 
 - **TRIG_PIN/ECHO_PIN** - HC-SR04 Ultrasonic sensor trigger and echo pins. The echo pin needs a 6.8K/10K voltage divider, because the esp32 I/O pins are 3.3V tolerance. The pulse width reading is hard coded timeout 5000uS in driver, so it is roughly 75cm range.
 
-- **USE_SHORT_BRAKE** - Short brake for shorter stopping distance, only for generic_2 BT6612 and BTS7960 like motor drivers
+- **USE_SHORT_BRAKE** - Short brake for shorter distance to stop, only for generic_2 BT6612 and BTS7960 like motor drivers
 
 - **WDT_TIMEOUT** - Hardware watchdog timeout period, only for esp32.
 
@@ -649,55 +666,43 @@ Wheel velocity can be computed as:
 
 ### 2. Hardware Pin Assignments
 
-Only modify the pin assignments under the motor driver constant that you are using ie. `#ifdef USE_GENERIC_2_IN_MOTOR_DRIVER`. You can check out PJRC's [pinout page](https://www.pjrc.com/teensy/pinout.html) for each board's pin layout.
+The pin number described here is the I/O pin number of esp32. It is not the pin number of the module package.
+Only modify the pin assignments under the motor driver constant that you are using ie. `#ifdef USE_BTS7960_MOTOR_DRIVER`. For teensy, you can check out PJRC's [pinout page](https://www.pjrc.com/teensy/pinout.html) for each board's pin layout.
 
-The pin assignments found in lino_base_config.h are based on Linorobot's PCB board. You can wire up your electronic components based on the default pin assignments but you're also free to modify it depending on your setup. Just ensure that you're connecting MOTORX_PWM pins to a PWM enabled pin on the microcontroller and reserve SCL and SDA pins for the IMU, and pin 13 (built-in LED) for debugging.
-
-    // INVERT ENCODER COUNTS
-    #define MOTOR1_ENCODER_INV false
-    #define MOTOR2_ENCODER_INV false
-    #define MOTOR3_ENCODER_INV false
-    #define MOTOR4_ENCODER_INV false
-
-    // INVERT MOTOR DIRECTIONS
-    #define MOTOR1_INV false
-    #define MOTOR2_INV false
-    #define MOTOR3_INV false
-    #define MOTOR4_INV false
+The pin assignments found in lino_base_config.h are based on Linorobot's PCB board. You can wire up your electronic components based on the default pin assignments but you're also free to modify it depending on your setup. Just ensure that you're connecting MOTORX_PWM pins to a PWM enabled pin on the microcontroller and reserve SCL and SDA pins for the IMU, and pin 2 (built-in LED) for debugging.
 
     // ENCODER PINS
-    #define MOTOR1_ENCODER_A 14
-    #define MOTOR1_ENCODER_B 15
+    #define MOTOR1_ENCODER_A 36
+    #define MOTOR1_ENCODER_B 39
 
-    #define MOTOR2_ENCODER_A 11
-    #define MOTOR2_ENCODER_B 12
+    #define MOTOR2_ENCODER_A 35
+    #define MOTOR2_ENCODER_B 34
 
-    #define MOTOR3_ENCODER_A 17
-    #define MOTOR3_ENCODER_B 16
+    #define MOTOR3_ENCODER_A -1
+    #define MOTOR3_ENCODER_B -1
 
-    #define MOTOR4_ENCODER_A 9
-    #define MOTOR4_ENCODER_B 10
+    #define MOTOR4_ENCODER_A -1
+    #define MOTOR4_ENCODER_B -1
 
-    // MOTOR PINS
-    #ifdef USE_GENERIC_2_IN_MOTOR_DRIVER
-        #define MOTOR1_PWM 21 //Pin no 21 is not a PWM pin on Teensy 4.x, you can swap it with pin no 1 instead.
-        #define MOTOR1_IN_A 20
-        #define MOTOR1_IN_B 1
+    #ifdef USE_BTS7960_MOTOR_DRIVER
+    #define MOTOR1_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+    #define MOTOR1_IN_A 19
+    #define MOTOR1_IN_B 18
 
-        #define MOTOR2_PWM 5
-        #define MOTOR2_IN_A 6
-        #define MOTOR2_IN_B 8
+    #define MOTOR2_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+    #define MOTOR2_IN_A 16
+    #define MOTOR2_IN_B 17
 
-        #define MOTOR3_PWM 22
-        #define MOTOR3_IN_A 23
-        #define MOTOR3_IN_B 0
+    #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+    #define MOTOR3_IN_A -1
+    #define MOTOR3_IN_B -1
 
-        #define MOTOR4_PWM 4
-        #define MOTOR4_IN_A 3
-        #define MOTOR4_IN_B 2
+    #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+    #define MOTOR4_IN_A -1
+    #define MOTOR4_IN_B -1
 
-        #define PWM_MAX pow(2, PWM_BITS) - 1
-        #define PWM_MIN -PWM_MAX
+    #define PWM_MAX pow(2, PWM_BITS) - 1
+    #define PWM_MIN -PWM_MAX
     #endif
 
 Constants' Meaning:
