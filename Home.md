@@ -501,11 +501,24 @@ The esp32 does not have the speed/space to process the lidar data. I wrote a dri
     source install/setup.bash
     ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
 
+View with RVIZ,
+
+    ros2 launch ldlidar_stl_ros2 viewer_ld19.launch.py
+
 ## NAV2 installation
 
 Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
 And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
 and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
+
+TBD howto run SLAM?
+
+## Magnetometer calibration
+
+Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
+
+    sudo apt-get install ros-humble-robot-calibration -y
+    ros2 run robot_calibration magnetometer_calibration
 
 ## Configuration details
 
