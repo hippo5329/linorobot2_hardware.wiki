@@ -17,10 +17,10 @@ The WIFI capability of the esp32 can be used to build low-cost mobile robots wit
 - remote firmware update - with ArduinoOTA.
 - remote debug messages - with remote syslog.
 - remote lidar server - lidar raw data is forwarded to a server to publish laser scan data.
-- remote ROS2/NAV2 stack - with micro ROS wifi transport.
+- remote ROS2/NAV2 stack - with micro-ROS wifi transport.
 - no robot computer is required - a single esp32 will serve the robot.
 
-In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
+In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro-ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/) and others on this site.
 
@@ -208,7 +208,7 @@ The following sensors are required for a typical navigation robot setup:
 
 ### 3. controller boards
 
-- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
+- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
 
 #### gendrv i/o pins assignment
@@ -382,7 +382,7 @@ You may go to [linorobot2](https://github.com/linorobot/linorobot2) package for 
 
 ## PlatformIO IDE for VSCode installation
 
-This firmware project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
+This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
 You may check the guide [VSCode and Docker](https://docs.ros.org/en/iron/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
 You may install the the Gitlens, markdownlint and ROS extensions. They are very helpful.
 
@@ -393,11 +393,11 @@ Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/rem
 Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
 And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
 
-## Build and run the micro ROS agent
+## Build and run the micro-ROS agent
 
 ### WIFI transport
 
-Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
+Follow the [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
 to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
 
 Then run the agent app,
@@ -405,14 +405,14 @@ Then run the agent app,
     # Run a micro-ROS agent
     ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
 
-Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
+Or you may use [micro-ROS docker](https://github.com/micro-ROS/docker).
 
 You should see the agent start up messages like this,
 
     [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
     [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
 
-When the micro ROS of the esp32 is connected to the agent,
+When the micro-ROS of the esp32 is connected to the agent,
 
     [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
     [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
@@ -460,7 +460,7 @@ hardware/platformio.ini
 
 config/custom/myrobot_config.h
 
-    // #define USE_WIFI_TRANSPORT  // use micro ros wifi transport
+    // #define USE_WIFI_TRANSPORT  // use micro-ROS wifi transport
     #define BAUDRATE 230400
 
 Run the agent.
@@ -623,11 +623,11 @@ Wheel velocity can be computed as:
 
 #### WIFI related settings, only for esp32
 
-- **USE_WIFI_TRANSPORT** - use micro ros wifi transport.
+- **USE_WIFI_TRANSPORT** - use micro-ROS wifi transport.
 
-- **AGENT_IP** - micro ros agent IP. eg. { 192, 168, 1, 100 }
+- **AGENT_IP** - micro-ROS agent IP. eg. { 192, 168, 1, 100 }
 
-- **AGENT_PORT** - micro ros agent port. default 8888
+- **AGENT_PORT** - micro-ROS agent port. default 8888
 
 - **WIFI_AP_LIST** - Enable WiFi with null terminated list of multiple APs SSID and password. eg. {{"WIFI_SSID1", "WIFI_PASSWORD1"}, {"WIFI_SSID2", "WIFI_PASSWORD2"}, {NULL}} . The AP with strongest signal will be used. When wifi signal is too low, the current AP will be disconnected and reconnect the AP with the strongest signal.
 
