@@ -52,7 +52,7 @@ The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins 
 
 ## Configuration examples
 
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify or copy to create your own.
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify to create your own.
 
 - gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
 - esp32tank_config.h - 2WD, esp32 dev board and MPU6050.
@@ -187,87 +187,6 @@ You will see upload command messages,
     14:34:34 [INFO]: Success
     ========================= [SUCCESS] Took 20.84 seconds =========================
 
-## Software installation
-
-You may go to [linorobot2](https://github.com/linorobot/linorobot2) package for installation guide. Or check the following to learn more details.
-
-## PlatformIO IDE for VSCode installation
-
-This firmware project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
-You may check the guide [VSCode and Docker](https://docs.ros.org/en/iron/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
-You may install the the Gitlens, markdownlint and ROS extensions. They are very helpful.
-
-Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
-
-## ROS2 installation
-
-Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
-And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
-
-## Build micro ROS agent
-
-Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
-to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
-
-Then run the agent app,
-
-    # Run a micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-
-Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
-
-You should see the agent start up messages like this,
-
-    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
-    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
-
-When the micro ROS of the esp32 is connected to the agent,
-
-    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
-    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
-    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
-    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
-
-Now you may check topics created on the robot.
-
-    ros2 topic list
-    ros2 topic echo /imu/data
-
-## Gamepad installation
-
-The robot listens to topic /cmdvel. You may control the robot with a gamepad. You may check the buttons assignment with the jstest-gtk utility. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy).
-
-    sudo usermod -aG input ubuntu
-    sudo apt install -y jstest-gtk
-    sudo apt-get install ros-humble-teleop-twist-joy
-
-Switch gamepad
-
-    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='atk3'
-
-Xbox gamepad
-
-    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='xbox'
-
-## NAV2 installation
-
-Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
-And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
-and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
-
-## Setup lidar udp server (for ldlidar LD19 connected to the esp32)
-
-The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will reassembily the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
-
-    cd ~
-    mkdir -p ldlidar_ros2_ws/src
-    cd ldlidar_ros2_ws/src
-    git clone  https://github.com/hippo5329/ldlidar_stl_ros2.git
-    cd ..
-    colcon build
-    source install/setup.bash
-    ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
-
 ## Hardware requirements to build mobile robots with navigation control under ROS2
 
 ### 1. odometry and localization sensors
@@ -292,15 +211,76 @@ The following sensors are required for a typical navigation robot setup:
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
 
+#### gendrv i/o pins assignment
+
+- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
+- encoder 34 35 16 27, power 5V gnd
+- i2c scl 33 sda 32, power 3.3v gnd
+- battery INA219
+- lidar 4, connect header P3.6 CP_RX to H2.1 IO4
+
 #### esp32tank and esp32meca i/o pins assignment
 
-    motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
-    encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
-    i2c scl 22 sda 21, power 3.3v gnd
-    battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during calibration)
-    lidar 14
+- motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
+- encoder 35 34 39 36 32 27 26 25, power 5V gnd
+- i2c scl 22 sda 21, power 3.3v gnd
+- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during calibration)
+- lidar 14
 
-## Building the robot
+## Custom configuration
+
+It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of platformio.ini. Add an entry to ../config/config.h before the LINO_BASE. Take the esp32tank_config.h as a template and add your custom configuration file to ../config/custom/ . Make changes to your custom configuration file. The following is an example for esp32 project.
+
+platformio.ini
+
+    [env:myrobot]
+    platform = espressif32
+    board = esp32dev
+    board_build.f_flash = 80000000L
+    board_build.flash_mode = qio
+    board_build.partitions = min_spiffs.csv
+    monitor_speed = 115200
+    upload_port = /dev/ttyUSB0
+    upload_protocol = esptool
+    ; upload_protocol = espota
+    ; upload_port = 192.168.1.101
+    board_microros_transport = wifi
+    lib_deps =
+        ${env.lib_deps}
+        madhephaestus/ESP32Servo
+        madhephaestus/ESP32Encoder
+    build_flags =
+        -I ../config
+        -D USE_MYROBOT_CONFIG
+
+../config/config.h
+
+    // Add myrobot here
+    #ifdef USE_MYROBOT_CONFIG
+        #include "custom/myrobot_config.h"
+    #endif
+
+    // this should be the last one
+    #ifndef LINO_BASE
+        #include "lino_base_config.h"
+    #endif
+
+../config/custom/myrobot_config.h
+
+    #ifndef MYROBOT_CONFIG_H
+    #define MYROBOT_CONFIG_H
+
+    #define LED_PIN 2 //used for debugging status
+    ...
+    ...
+    #endif
+
+Build and upload.
+
+    cd linorobot2_hardware/firmware
+    pio run -e myrobot -t upload
+
+## Build the robot
 
 For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_hardware#building-the-robot).
 
@@ -318,13 +298,13 @@ WHEEL3 WHEEL4 (4WD)
 
 ## Test the motors and all the sensors
 
-There are two diagnosis utilities for the testing of motors and all the sensors, including encoder, IMU, MAG, battery and ultrasonic range sensors. The syslog and OTA are supported in these two utilities. You may switch between firmware with OTA and read the result from syslog without an USB cable connected.
+You should test the motors and all the sensors after the hardware is assembled. There are two diagnosis utilities to test the motors and all the sensors, including encoder, IMU, MAG, battery and ultrasonic range sensors. The syslog and OTA are supported in these two utilities. You may switch between firmware and utilities with OTA and read the result from syslog without an USB cable connected.
 
-### test the motors and encoders
+### Test the motors and encoders
 
 Before proceeding, **ensure that your robot is elevated and the wheels aren't touching the ground**.
 
-The test_motors utility will spin the motors forward and backward alternately without user intervetion. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and stopping distance. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. If you have enough space, you may put the robot on the ground to watch it spin.
+The test_motors utility will spin the motors forward and backward alternately without user intervention. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and distance to full stop. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. If you have enough space, you may put the robot on the ground to watch it spins.
 
 Build and upload with
 
@@ -377,9 +357,9 @@ Result without USE_SHORT_BRAKE
     MOTOR1 SPEED   0.46 m/s   4.10 rad/s STOP  0.135 m
     MOTOR2 SPEED   0.49 m/s   4.40 rad/s STOP  0.171 m
 
-You can see that the stopping distance is much longer without USE_SHORT_BRAKE. It can be dangerous in some case. The short brake also provides better speed control. Check this [current decay mode](https://learn.adafruit.com/improve-brushed-dc-motor-performance/current-decay-mode).
+You can see that the distance to full stop is much longer without USE_SHORT_BRAKE. The robot might collide and it can be dangerous in some cases. The short brake mode (aka slow decay) also provides better speed control. Check out this [current decay mode](https://learn.adafruit.com/improve-brushed-dc-motor-performance/current-decay-mode).
 
-### test all the other sensors
+### Test all the other sensors
 
 The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence.
 
@@ -393,63 +373,130 @@ Output
     ACC -0.77  0.69  9.47 GYR  0.00 -0.01  0.00 MAG -239.00 -326.00 -3.00
      BAT 12.59V RANGE  0.22m
 
-Move the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading is in the correct orientaion.
+Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
-## Custom configuration
+## Software installation
 
-It is suggested to create a custom configuration for your robot. This will minimize the merge conflicts from future pulling the upstream. Add an entry to the end of platformio.ini. Add an entry to ../config/config.h before the LINO_BASE. Take the esp32tank_config.h as a template and add your custom configuration file to ../config/custom/ . Make changes to your custom configuration file. The following is an example for esp32 project.
+You may go to [linorobot2](https://github.com/linorobot/linorobot2) package for installation guide. Or check the following to learn more details.
 
-platformio.ini
+## PlatformIO IDE for VSCode installation
 
-    [env:myrobot]
-    platform = espressif32
-    board = esp32dev
-    board_build.f_flash = 80000000L
-    board_build.flash_mode = qio
-    board_build.partitions = min_spiffs.csv
-    monitor_speed = 115200
-    upload_port = /dev/ttyUSB0
-    upload_protocol = esptool
-    ; upload_protocol = espota
-    ; upload_port = 192.168.1.101
-    board_microros_transport = wifi
-    lib_deps =
-        ${env.lib_deps}
-        madhephaestus/ESP32Servo
-        madhephaestus/ESP32Encoder
-    build_flags =
-        -I ../config
-        -D USE_MYROBOT_CONFIG
+This firmware project is based on the [micro ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
+You may check the guide [VSCode and Docker](https://docs.ros.org/en/iron/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
+You may install the the Gitlens, markdownlint and ROS extensions. They are very helpful.
 
-../config/config.h
+Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
 
-    // Add myrobot here
-    #ifdef USE_MYROBOT_CONFIG
-        #include "custom/myrobot_config.h"
-    #endif
+## ROS2 installation
 
-    // this should be the last one
-    #ifndef LINO_BASE
-        #include "lino_base_config.h"
-    #endif
+Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
+And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
 
-../config/custom/myrobot_config.h
+## Build and run the micro ROS agent
 
-    #ifndef MYROBOT_CONFIG_H
-    #define MYROBOT_CONFIG_H
+Follow the [micro ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
+to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
 
-    #define LED_PIN 2 //used for debugging status
-    ...
-    ...
-    #endif
+Then run the agent app,
+
+    # Run a micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+
+Or you may use [micro ROS docker](https://github.com/micro-ROS/docker).
+
+You should see the agent start up messages like this,
+
+    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
+    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
+
+When the micro ROS of the esp32 is connected to the agent,
+
+    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
+    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
+    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
+    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
+
+Now you may check topics created on the robot.
+
+    ros2 topic list
+
+You should see the following topics:
+
+    /battery
+    /cmd_vel
+    /imu/data
+    /imu/mag
+    /odom/unfiltered
+    /parameter_events
+    /rosout
+    /ultrasound
+
+Echo odometry data:
+
+    ros2 topic echo /odom/unfiltered
+
+Echo IMU data:
+
+    ros2 topic echo /imu/data
+    ros2 topic echo /imu/mag
+
+Echo battery state:
+
+    ros2 topic echo /battery
+
+Echo Ultrasonic range:
+
+    ros2 topic echo /ultrasound
+
+## Drive the robot with keyboard or gamepad
+
+The robot listens to topic /cmdvel.
+You may run the teleop_twist_keyboard package and follow the instructions on the terminal on how to drive the robot:
+
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+Or you may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility. Change the ROS distro (humble) to the one you use.
+
+    sudo usermod -aG input ubuntu
+    sudo apt install -y jstest-gtk
+    sudo apt install -y ros-humble-teleop-twist-joy
+
+For Switch gamepad
+
+    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='atk3'
+
+For Xbox gamepad
+
+    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='xbox'
+
+## Setup lidar udp server (for ldlidar LD19 connected to the esp32)
+
+The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will assemble the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
+
+    cd ~
+    mkdir -p ldlidar_ros2_ws/src
+    cd ldlidar_ros2_ws/src
+    git clone  https://github.com/hippo5329/ldlidar_stl_ros2.git
+    cd ..
+    colcon build
+    source install/setup.bash
+    ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
+
+## NAV2 installation
+
+Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
+And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
+and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
+
+## Configuration details
 
 ### 1. Robot Settings
 
-Open your custom configuration file. Uncomment the base, motor driver and IMU you want to use for your robot. For example:
+Open your custom configuration file. Uncomment/comment the base, motor driver and IMU you want to use for your robot. For example:
 
-    #define LINO_BASE DIFFERENTIAL_DRIVE
-    #define USE_GENERIC_2_IN_MOTOR_DRIVER
-    #define USE_GY85_IMU
+    #define LINO_BASE DIFFERENTIAL_DRIVE       // 2WD and Tracked robot w/ 2 motors
+    #define USE_BTS7960_MOTOR_DRIVER        // BTS7970 Motor Driver using A4950 (<40V) module or DRV8833 (<10V)
+    #define USE_MPU6050_IMU
 
 Constants' Meaning:
 
