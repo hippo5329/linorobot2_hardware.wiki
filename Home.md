@@ -193,7 +193,7 @@ You will see upload command messages,
 
 The following sensors are required for a typical navigation robot setup:
 
-- wheel encoder: e.g. motor with hall-effect senosrs
+- wheel encoder: e.g. motor with hall-effect encoders
 - IMU sensor: e.g. MPU6050
 - lidar sensor: e.g. ldlidar LD19
 
