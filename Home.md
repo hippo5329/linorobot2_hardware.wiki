@@ -47,7 +47,7 @@ The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins 
 - compass - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
 - encoder - PCNT (hardware pulse counter on esp32), interrupt driven
 - battery - on-chip ADC, INA219
-- ultrasonic - SR-04
+- ultrasonic - HC-SR04
 - lidar - ldlidar LD19/D300
 
 ## Configuration examples
@@ -447,10 +447,6 @@ Echo battery state:
 
     ros2 topic echo /battery
 
-Echo Ultrasonic range:
-
-    ros2 topic echo /ultrasound
-
 ### Serial transport
 
 hardware/platformio.ini
@@ -519,6 +515,23 @@ Magnetometer calibration should be taken on board with all hardware installed, i
 
     sudo apt-get install ros-iron-robot-calibration -y
     ros2 run robot_calibration magnetometer_calibration
+
+## Battery voltage sensor based on esp32 ADC
+
+The esp32 ADC reading can be improved by [calibration with a DAC](https://github.com/MacLeod-D/ESP32-ADC).
+
+## Ultrasonic range sensor
+
+The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
+
+In esp32tank configuration example, use pin 5 for TRIG and pin 32 for ECHO.
+
+    #define TRIG_PIN 5 // ultrasonic sensor HC-SR04
+    #define ECHO_PIN 32
+
+Echo Ultrasonic range
+
+    ros2 topic echo /ultrasound
 
 ## Configuration details
 
