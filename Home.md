@@ -390,8 +390,8 @@ Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/rem
 
 ## ROS2 installation
 
-Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
-And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
+Follow the ROS2 [Instation](https://docs.ros.org/en/iron/Installation/Ubuntu-Install-Debians.html).
+And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/iron/Tutorials/Beginner-CLI-Tools.html).
 
 ## Build and run the micro-ROS agent
 
@@ -474,11 +474,11 @@ You may run the teleop_twist_keyboard package and follow the instructions on the
 
     ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
-Or you may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility. Change the ROS distro (humble) to the one you use.
+Or you may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility. Change the ROS distro (iron) to the one you use.
 
     sudo usermod -aG input ubuntu
     sudo apt install -y jstest-gtk
-    sudo apt install -y ros-humble-teleop-twist-joy
+    sudo apt install -y ros-iron-teleop-twist-joy
 
 For Switch gamepad
 
@@ -517,7 +517,7 @@ TBD howto run SLAM?
 
 Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
 
-    sudo apt-get install ros-humble-robot-calibration -y
+    sudo apt-get install ros-iron-robot-calibration -y
     ros2 run robot_calibration magnetometer_calibration
 
 ## Configuration details
