@@ -100,7 +100,7 @@ linorobot2_hardware/config/custom/esp32tank_config.h
     #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
     #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
 
-Build and upload with USB cable connected to the esp32 board. You should try this on the esp32 dev board before building the robot.
+Build and upload with USB cable connected to the esp32 board. You should try this on a esp32 dev board before building the robot.
 
     cd linorobot2_hardware/firmware
     pio run -e esp32tank -t upload
@@ -120,9 +120,111 @@ After it is connected to the agent, you may check the topics it published.
     ros2 topic list
     ros2 topic echo /imu/data
 
+## Custom configuration
+
+It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32tank_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
+
+firmware/platformio.ini
+
+    [env:myrobot]
+    platform = espressif32
+    board = esp32dev
+    board_build.f_flash = 80000000L
+    board_build.flash_mode = qio
+    board_build.partitions = min_spiffs.csv
+    monitor_speed = 115200
+    upload_port = /dev/ttyUSB0
+    upload_protocol = esptool
+    ; upload_protocol = espota
+    ; upload_port = 192.168.1.101
+    board_microros_transport = wifi
+    lib_deps =
+        ${env.lib_deps}
+        madhephaestus/ESP32Servo
+        madhephaestus/ESP32Encoder
+    build_flags =
+        -I ../config
+        -D USE_MYROBOT_CONFIG
+
+config/config.h
+
+    // Add myrobot here
+    #ifdef USE_MYROBOT_CONFIG
+        #include "custom/myrobot_config.h"
+    #endif
+
+    // this should be the last one
+    #ifndef LINO_BASE
+        #include "lino_base_config.h"
+    #endif
+
+config/custom/myrobot_config.h
+
+    #ifndef MYROBOT_CONFIG_H
+    #define MYROBOT_CONFIG_H
+    ...
+    #define DEVICE_HOSTNAME "myrobot"
+    ...
+    #define NODE_NAME "myrobot"
+    // #define TOPIC_PREFIX "myrobot/"
+    ...
+    #endif
+
+Build and upload.
+
+    cd firmware
+    pio run -e myrobot -t upload
+
+## Improve esp32 ADC accuracy by calibration
+
+Skip this section if the INA219 voltage/current sensor is in use.
+
+We use esp32 ADC to detect battery voltage. The esp32 ADC accuracy can be improved by [calibration](https://github.com/e-tinkers/esp32-adc-calibrate). The adc_calibrate utility is used to generate the calibration data. You should do the calibration before building the robot. Please note the OTA and syslog are not supported in this utility.
+
+Connect pin 25 DAC1 output to battery ADC input pin 33 with a jumper wire during calibration. Build and upload the adc_calibrate with USB cable.
+
+    cd adc_calibrate
+    pio run -e myrobot -t upload
+    pio device monitor
+
+The serial monitor will show the generated calibration table.
+
+    Test Linearity .....
+    Calculate interpolated values ..
+    Generating LUT ..
+
+    const int16_t ADC_LUT[4096] = { 0,
+    65,66,68,70,72,73,75,77,79,80,81,83,84,85,86,
+    88,89,90,91,93,94,95,96,97,98,99,100,101,102,103,
+    ...
+    4076,4077,4077,4078,4078,4079,4080,4080,4081,4082,4082,4083,4084,4084,4085,
+    4086,4086,4087,4088,4088,4089,4090,4091,4091,4092,4093,4093,4094,4095,4095
+    };
+
+ Copy the table data to your configuration file. Uncomment the line #define USE_ADC_LUT.
+
+    // battery voltage ADC pin
+    #define BATTERY_PIN 33
+    // 3.3V ref, 12 bits ADC, 33k + 10k voltage divider
+    #define USE_ADC_LUT
+    #ifdef USE_ADC_LUT
+    const int16_t ADC_LUT[4096] = { 0,
+    65,66,68,70,72,73,75,77,79,80,81,83,84,85,86,
+    88,89,90,91,93,94,95,96,97,98,99,100,101,102,103,
+    ...
+    4076,4077,4077,4078,4078,4079,4080,4080,4081,4082,4082,4083,4084,4084,4085,
+    4086,4086,4087,4088,4088,4089,4090,4091,4091,4092,4093,4093,4094,4095,4095
+    };
+    #define BATTERY_ADJUST(v) (ADC_LUT[v] * (3.3 / 4096 * (33 + 10) / 10 * 1.0))
+    #else
+    #define BATTERY_ADJUST(v) ((v) * (3.3 / 4096 * (33 + 10) / 10))
+    #endif
+
+ Remove the DAC1 jumper wire after calibration.
+
 ## Enable remote syslog server
 
-Edit syslog server config. Add udp setup and template to the end of this file.
+Edit syslog server config on your PC. Add udp service and template to the end of this file.
 
     sudo nano /etc/rsyslog.conf
 
@@ -137,13 +239,13 @@ Restart the syslog service
 
     sudo systemctl restart rsyslog
 
-To view the log file of previous *esp32tank* example,
+To view the log file of myrobot,
 
-    less /var/log/esp32tank/hardware.log
+    less /var/log/myrobot/hardware.log
 
 If WIFI is setup correctly, you should see syslog messages like this
 
-    Dec 23 16:49:48 esp32tank hardware initWifis ssid labwifi rssi -51 ip 192.168.1.101
+    Dec 23 16:49:48 myrobot hardware initWifis ssid labwifi rssi -51 ip 192.168.1.101
 
 Here 192.168.1.101 is the ip address of the esp32 controller.
 
@@ -153,7 +255,7 @@ After the esp32 connected to wifi. Find the esp32 IP address from serial monitor
 
 firmware/platformio.ini
 
-    [env:esp32tank]
+    [env:myrobot]
 
     ; upload_port = /dev/ttyUSB0
     ; upload_protocol = esptool
@@ -162,7 +264,7 @@ firmware/platformio.ini
 
 Save this file. Build and upload again. Then the esp32 firmware will be updated remotely with OTA.
 
-    pio run -e esp32tank -t upload
+    pio run -e myrobot -t upload
 
 You will see upload command messages,
 
@@ -209,7 +311,7 @@ The following sensors are required for a typical navigation robot setup:
 ### 3. controller boards
 
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
-- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
+- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
 #### gendrv i/o pins assignment
 
@@ -226,59 +328,6 @@ The following sensors are required for a typical navigation robot setup:
 - i2c scl 22 sda 21, power 3.3v gnd
 - battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during calibration)
 - lidar 14
-
-## Custom configuration
-
-It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of platformio.ini. Add an entry to ../config/config.h before the LINO_BASE. Take the esp32tank_config.h as a template and add your custom configuration file to ../config/custom/ . Make changes to your custom configuration file. The following is an example for esp32 project.
-
-platformio.ini
-
-    [env:myrobot]
-    platform = espressif32
-    board = esp32dev
-    board_build.f_flash = 80000000L
-    board_build.flash_mode = qio
-    board_build.partitions = min_spiffs.csv
-    monitor_speed = 115200
-    upload_port = /dev/ttyUSB0
-    upload_protocol = esptool
-    ; upload_protocol = espota
-    ; upload_port = 192.168.1.101
-    board_microros_transport = wifi
-    lib_deps =
-        ${env.lib_deps}
-        madhephaestus/ESP32Servo
-        madhephaestus/ESP32Encoder
-    build_flags =
-        -I ../config
-        -D USE_MYROBOT_CONFIG
-
-../config/config.h
-
-    // Add myrobot here
-    #ifdef USE_MYROBOT_CONFIG
-        #include "custom/myrobot_config.h"
-    #endif
-
-    // this should be the last one
-    #ifndef LINO_BASE
-        #include "lino_base_config.h"
-    #endif
-
-../config/custom/myrobot_config.h
-
-    #ifndef MYROBOT_CONFIG_H
-    #define MYROBOT_CONFIG_H
-
-    #define LED_PIN 2 //used for debugging status
-    ...
-    ...
-    #endif
-
-Build and upload.
-
-    cd linorobot2_hardware/firmware
-    pio run -e myrobot -t upload
 
 ## Build the robot
 
@@ -465,7 +514,7 @@ Run the agent.
 
 ## Drive the robot with keyboard or gamepad
 
-The robot listens to topic /cmdvel.
+The robot listens to topic /cmdvel and move.
 You may run the teleop_twist_keyboard package and follow the instructions on the terminal on how to drive the robot:
 
     ros2 run teleop_twist_keyboard teleop_twist_keyboard
@@ -484,7 +533,12 @@ For Xbox gamepad
 
     ros2 launch teleop_twist_joy teleop-launch.py joy_config:='xbox'
 
-## Setup lidar udp server (for ldlidar LD19 connected to the esp32)
+You can check the joy and cmdvel topic output.
+
+    ros2 topic echo /joy
+    ros2 topic echo /cmdvel
+
+## Setup lidar udp server for ldlidar LD19 connected to esp32
 
 The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will assemble the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. So if you want to build an esp32 based robot without a robot computer on it, please note that only ldlidar is supported and only LD19 is tested.
 
@@ -516,15 +570,11 @@ Magnetometer calibration should be taken on board with all hardware installed, i
     sudo apt-get install ros-iron-robot-calibration -y
     ros2 run robot_calibration magnetometer_calibration
 
-## Battery voltage sensor based on esp32 ADC
-
-The esp32 ADC reading can be improved by [calibration with a DAC](https://github.com/MacLeod-D/ESP32-ADC).
-
 ## Ultrasonic range sensor
 
 The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
 
-In esp32tank configuration example, use pin 5 for TRIG and pin 32 for ECHO.
+In esp32tank configuration example, we use pin 5 for TRIG and pin 32 for ECHO.
 
     #define TRIG_PIN 5 // ultrasonic sensor HC-SR04
     #define ECHO_PIN 32
@@ -678,9 +728,11 @@ Wheel velocity can be computed as:
 
 - **BATTERY_PIN** - ADC pin for battery voltage measurement through a 33K/10K resistors voltage divider.
 
+- **USE_ADC_LUT** - use calibration table lookup to improve accuracy of esp32 ADC.
+
 - **BATTERY_ADJUST** - ADC reading adjustment to battery voltage.
 
-- **USE_INA219** - use INA219 chip for battery voltage measurement.
+- **USE_INA219** - use INA219 chip for battery voltage/current measurement.
 
 - **TRIG_PIN/ECHO_PIN** - HC-SR04 Ultrasonic sensor trigger and echo pins. The echo pin needs a 6.8K/10K voltage divider, because the esp32 I/O pins are 3.3V tolerance. The pulse width reading is hard coded timeout 5000uS in driver, so it is roughly 75cm range.
 
