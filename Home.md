@@ -423,7 +423,7 @@ Output
     ACC -0.77  0.69  9.47 GYR  0.00 -0.01  0.00 MAG -239.00 -326.00 -3.00
      BAT 12.59V RANGE  0.22m
 
-Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
+Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. In normal stand, the Z reading should be the largest positive. Move the robot front up, the X reading should be the largest positive. Move the robot left up, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
 ## Software installation
 
@@ -512,14 +512,47 @@ Run the agent.
 
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 230400
 
-## Drive the robot with keyboard or gamepad
+## Drive the robot with a keyboard
 
 The robot listens to topic /cmdvel and move.
 You may run the teleop_twist_keyboard package and follow the instructions on the terminal on how to drive the robot:
 
     ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
-Or you may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility. Change the ROS distro (iron) to the one you use.
+You will see the keyboard command list.
+
+    This node takes keypresses from the keyboard and publishes them
+    as Twist messages. It works best with a US keyboard layout.
+    ---------------------------
+    Moving around:
+    u    i    o
+    j    k    l
+    m    ,    .
+
+    For Holonomic mode (strafing), hold down the shift key:
+    ---------------------------
+    U    I    O
+    J    K    L
+    M    <    >
+
+    t : up (+z)
+    b : down (-z)
+
+    anything else : stop
+
+    q/z : increase/decrease max speeds by 10%
+    w/x : increase/decrease only linear speed by 10%
+    e/c : increase/decrease only angular speed by 10%
+
+    CTRL-C to quit
+
+    currently:	speed 0.5	turn 1.0
+
+Press 'i' key, and the robot should move forward.
+
+## Drive the robot with a gamepad
+
+You may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility. Change the ROS distro (iron) to the one you use.
 
     sudo usermod -aG input ubuntu
     sudo apt install -y jstest-gtk
@@ -528,6 +561,8 @@ Or you may drive the robot with a gamepad. Check this guide on [using gamepad to
 For Switch gamepad
 
     ros2 launch teleop_twist_joy teleop-launch.py joy_config:='atk3'
+
+On the Switch gamepad, the enable button is 'B'. Press and hold 'B' button and use the left stick to move the robot.
 
 For Xbox gamepad
 
