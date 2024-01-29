@@ -575,7 +575,7 @@ You can check the joy and cmdvel topic output.
 
 ## Setup lidar udp server for ldlidar LD19 connected to esp32
 
-The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will assemble the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. The frame id of scan topic is "laser". Please note that for this udp server,only ldlidar is supported and only LD19 is tested.
+The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will assemble the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. The frame id of scan topic is "laser". Please note that for this udp server,only ldlidar is supported and only LD19 is tested. The rpLidar uses different protocol, and is supported.
 
     cd ~
     mkdir -p ldlidar_ros2_ws/src
@@ -586,7 +586,7 @@ The esp32 does not have the speed/space to process the lidar data. I wrote a dri
     source install/setup.bash
     ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
 
-Or start the udp server and view with RVIZ,
+Or start the udp server and view with RVIZ to verify the laser scan,
 
     ros2 launch ldlidar_stl_ros2 viewer_ld19_udp_server.launch.py
 
