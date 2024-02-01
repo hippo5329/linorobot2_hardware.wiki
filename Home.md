@@ -429,15 +429,11 @@ Output
 
 Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. In normal stand, the Z reading should be the largest positive. Move the robot front up, the X reading should be the largest positive. Move the robot left up, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
-## Software installation
-
-You may go to [linorobot2](https://github.com/linorobot/linorobot2) package for installation guide. Or check the following to learn more details.
-
 ## PlatformIO IDE for VSCode installation
 
 This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
 You may check the guide [VSCode and Docker](https://docs.ros.org/en/humble/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
-You may install the the Gitlens, markdownlint and ROS extensions. They are very helpful.
+You may install the the gitlens, code-spell-checker and markdownlint extensions. They are very helpful.
 
 Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
 
