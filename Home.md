@@ -646,15 +646,19 @@ and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/
     colcon build
     source install/setup.bash
 
-Bring up the robot. It will start the micro-ROS wifi transport and lidar udp server.
+Bring up the robot. If you use the micro-ROS wifi transport and lidar udp server without a robot computer.
 
     ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=udp4 micro_ros_port:=8888 lidar_transport:=udp_server lidar_server_port:=8889
+
+Or, to use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which port will be used for each purpose. If they have different USB ID, you may use udev rules to give them different device names to avoid confusion,
+
+    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1
 
 In another terminal, start slam.
 
     ros2 launch linorobot2_navigation slam.launch.py
 
-In another terminal, start navigation and view with RVIZ2. You can set a new goal and see the robot move to the goal.
+In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
 
