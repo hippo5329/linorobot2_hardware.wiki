@@ -2,6 +2,10 @@
 
 This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds firmware for micro-controllers to control mobile robots based on micro-ROS with various sensors support. The esp32 support is added in this fork.
 
+## Supported ROS2 distribution - Humble
+
+## Supported Linux distribution - Ubuntu 22.04
+
 ## Supported micro-controllers
 
 - [teensy](https://www.pjrc.com/teensy/) - the original micro-controller supported in the linorobot/linorobot2_hardware project. The teensy dose not support WIFI.
@@ -432,15 +436,29 @@ You may go to [linorobot2](https://github.com/linorobot/linorobot2) package for 
 ## PlatformIO IDE for VSCode installation
 
 This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
-You may check the guide [VSCode and Docker](https://docs.ros.org/en/iron/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
+You may check the guide [VSCode and Docker](https://docs.ros.org/en/humble/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
 You may install the the Gitlens, markdownlint and ROS extensions. They are very helpful.
 
 Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
 
 ## ROS2 installation
 
-Follow the ROS2 [Instation](https://docs.ros.org/en/iron/Installation/Ubuntu-Install-Debians.html).
-And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/iron/Tutorials/Beginner-CLI-Tools.html).
+Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
+And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
+
+    sudo apt update && sudo apt install -y curl
+    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+    sudo apt update
+    sudo apt install -y ros-humble-desktop ros-dev-tools python3-colcon-common-extensions python3-pip
+    sudo apt update
+    sudo rosdep init
+    rosdep update
+    source /opt/ros/humble/setup.bash
+
+Remember to source the ROS2 setup before using any ROS2 commands. Or add it to .bashrc.
+
+    echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
 
 ## Build and run the micro-ROS agent
 
@@ -448,6 +466,23 @@ And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/iron
 
 Follow the [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
 to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
+
+    cd ~
+    mkdir -p ros2_ws/src
+    cd ros2_ws/src
+    git clone -b humble https://github.com/micro-ROS/micro_ros_setup.git
+    cd ..
+    rosdep update
+    rosdep install --from-paths src --ignore-src -y
+    colcon build
+    source install/setup.bash
+    ros2 run micro_ros_setup create_agent_ws.sh
+    ros2 run micro_ros_setup build_agent.sh
+    source install/local_setup.sh
+
+Remember to source the install setup before using any apps we built. Or add it to .bashrc.
+
+    echo "source $HOME/ros2_ws/install/local_setup.bash" >> ~/.bashrc
 
 Then run the agent app,
 
@@ -552,11 +587,10 @@ Press 'i' key, and the robot should move forward.
 
 ## Drive the robot with a gamepad
 
-You may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility. Change the ROS distro (iron) to the one you use.
+You may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility.
 
     sudo usermod -aG input ubuntu
     sudo apt install -y jstest-gtk
-    sudo apt install -y ros-iron-teleop-twist-joy
 
 For Switch gamepad
 
@@ -575,12 +609,12 @@ You can check the joy and cmdvel topic output.
 
 ## Setup lidar udp server for ldlidar LD19 connected to esp32
 
-The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will assemble the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. The default frame id of scan topic is "base_laser", but the linorobot2 bringup launch will use "laser". Please note only ldlidar is supported and only LD19 is tested. The rpLidar uses different protocol, and is not supported.
+The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will assemble the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. The default frame id of scan topic is "base_laser", but the linorobot2 bringup launch will use "laser". Please note only ldlidar is supported and only LD19 is tested. The rpLidar uses different protocol, and is not supported with udp server transport.
 
     cd ~
-    mkdir -p ldlidar_ros2_ws/src
-    cd ldlidar_ros2_ws/src
-    git clone  https://github.com/hippo5329/ldlidar_stl_ros2.git
+    mkdir -p ros2_ws/src
+    cd ros2_ws/src
+    git clone https://github.com/hippo5329/ldlidar_stl_ros2.git
     cd ..
     colcon build
     source install/setup.bash
@@ -596,13 +630,43 @@ Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/ind
 And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
 and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
 
-TBD howto run SLAM?
+    sudo apt install ros-humble-navigation2 -y
+    sudo apt install ros-humble-nav2-bringup -y
+    sudo apt install ros-humble-robot-localization -y
+    sudo apt install ros-humble-joint-state-publisher -y
+    sudo apt install ros-humble-xacro -y
+
+## linorobot2
+
+    echo "export LINOROBOT2_BASE=2wd" >> ~/.bashrc
+    echo "export LINOROBOT2_LASER_SENSOR=ld19" >> ~/.bashrc
+    source ~/.bashrc
+
+    cd ~
+    mkdir -p ros2_ws/src
+    cd ros2_ws/src
+    git clone -b humble https://github.com/hippo5329/linorobot2.git
+    cd ..
+    colcon build
+    source install/setup.bash
+
+Bring up the robot. It will start the micro-ROS wifi transport and lidar udp server.
+
+    ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=udp4 micro_ros_port:=8888 lidar_transport:=udp_server lidar_server_port:=8889
+
+In another terminal, start slam.
+
+    ros2 launch linorobot2_navigation slam.launch.py
+
+In another terminal, start navigation and view with RVIZ2. You can set a new goal and see the robot move to the goal.
+
+    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
 
 ## Magnetometer calibration
 
-Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
+Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard humble bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
 
-    sudo apt-get install ros-iron-robot-calibration -y
+    sudo apt-get install ros-humble-robot-calibration -y
     ros2 run robot_calibration magnetometer_calibration
 
 ## Ultrasonic range sensor
