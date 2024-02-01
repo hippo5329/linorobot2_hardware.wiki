@@ -142,6 +142,7 @@ firmware/platformio.ini
     ; upload_protocol = espota
     ; upload_port = 192.168.1.101
     board_microros_transport = wifi
+    board_microros_distro = humble
     lib_deps =
         ${env.lib_deps}
         madhephaestus/ESP32Servo
