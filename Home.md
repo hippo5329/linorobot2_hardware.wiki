@@ -180,6 +180,33 @@ Build and upload.
     cd firmware
     pio run -e myrobot -t upload
 
+### if you want to revert to micro-ROS serial transport
+
+hardware/platformio.ini
+
+    monitor_speed = 230400
+    ; board_microros_transport = wifi
+
+config/custom/myrobot_config.h
+
+    // #define USE_WIFI_TRANSPORT  // use micro-ROS wifi transport
+    #define BAUDRATE 230400
+
+### if you do not want wifi, remote update, remote syslog and lidar udp forwarder
+
+config/custom/myrobot_config.h
+
+    // #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
+    // #define USE_ARDUINO_OTA
+    // #define USE_SYSLOG
+    // #define USE_LIDAR_UDP
+
+### if you do not want to use esp32 ADC to measure battery voltage
+
+config/custom/myrobot_config.h
+
+    // #define BATTERY_PIN 33
+
 ## Improve esp32 ADC accuracy with calibration
 
 Skip this section if you do not use the esp32 ADC to measure the battery voltage.
@@ -530,16 +557,6 @@ Echo battery state:
 
 ### Serial transport
 
-hardware/platformio.ini
-
-    monitor_speed = 230400
-    ; board_microros_transport = wifi
-
-config/custom/myrobot_config.h
-
-    // #define USE_WIFI_TRANSPORT  // use micro-ROS wifi transport
-    #define BAUDRATE 230400
-
 Run the agent.
 
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 230400
@@ -547,7 +564,7 @@ Run the agent.
 ## Drive the robot with a keyboard
 
 The robot listens to topic /cmdvel and move.
-You may run the teleop_twist_keyboard package and follow the instructions on the terminal on how to drive the robot:
+You may run the teleop_twist_keyboard package and follow the instructions on the terminal to drive the robot:
 
     ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
