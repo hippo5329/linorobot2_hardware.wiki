@@ -616,7 +616,7 @@ The esp32 does not have the speed/space to process the lidar data. I wrote a dri
     source install/setup.bash
     ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
 
-Or start the udp server and view with RVIZ to verify the laser scan,
+Or start the udp server and view with RVIZ to verify the laser scan. This test does not require micro-ROS agent running.
 
     ros2 launch ldlidar_stl_ros2 viewer_ld19_udp_server.launch.py
 
