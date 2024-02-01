@@ -180,11 +180,11 @@ Build and upload.
     cd firmware
     pio run -e myrobot -t upload
 
-## Improve esp32 ADC accuracy by calibration
+## Improve esp32 ADC accuracy with calibration
 
-Skip this section if the INA219 voltage/current sensor is in use.
+Skip this section if you do not use the esp32 ADC to measure the battery voltage.
 
-We use esp32 ADC to detect battery voltage. The esp32 ADC accuracy can be improved by [calibration](https://github.com/e-tinkers/esp32-adc-calibrate). The adc_calibrate utility is used to generate the calibration data. You should do the calibration before building the robot. Please note the OTA and syslog are not supported in this utility.
+We use the esp32 ADC to measure the battery voltage. The esp32 ADC accuracy can be improved by [calibration](https://github.com/e-tinkers/esp32-adc-calibrate) with a DAC. The adc_calibrate utility is used to generate the calibration data. You should do the calibration before building the robot. Please note the OTA and syslog are not supported in this utility.
 
 Connect pin 25 DAC1 output to battery ADC input pin 33 with a jumper wire during calibration. Build and upload the adc_calibrate with USB cable.
 
