@@ -630,6 +630,8 @@ The esp32 does not have the speed/space to process the lidar data. I wrote a dri
     cd ros2_ws/src
     git clone https://github.com/hippo5329/ldlidar_stl_ros2.git
     cd ..
+    rosdep update
+    rosdep install --from-paths src --ignore-src -y
     colcon build
     source install/setup.bash
     ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
@@ -644,13 +646,7 @@ Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/ind
 And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
 and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
 
-    sudo apt install ros-humble-navigation2 -y
-    sudo apt install ros-humble-nav2-bringup -y
-    sudo apt install ros-humble-robot-localization -y
-    sudo apt install ros-humble-joint-state-publisher -y
-    sudo apt install ros-humble-xacro -y
-
-## linorobot2
+Install linorobot2.
 
     echo "export LINOROBOT2_BASE=2wd" >> ~/.bashrc
     echo "export LINOROBOT2_LASER_SENSOR=ld19" >> ~/.bashrc
@@ -661,6 +657,8 @@ and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/
     cd ros2_ws/src
     git clone -b humble https://github.com/hippo5329/linorobot2.git
     cd ..
+    rosdep update
+    rosdep install --from-paths src --ignore-src -y
     colcon build
     source install/setup.bash
 
