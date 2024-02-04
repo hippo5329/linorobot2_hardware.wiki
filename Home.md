@@ -116,14 +116,6 @@ The serial monitor will print the IP of esp32 (here 192.168.1.101) after connect
 
 The LED on the esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected. Add the IMU, then the it will try to connect to the [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
 
-    # Run a micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-
-After it is connected to the agent, you may check the topics it published.
-
-    ros2 topic list
-    ros2 topic echo /imu/data
-
 ## Custom configuration
 
 It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32tank_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
@@ -465,10 +457,9 @@ You may install the the gitlens, code-spell-checker and markdownlint extensions.
 
 Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
 
-## ROS2 installation
+## Install ROS2
 
 Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
-And walk through the tutorial [Beginner: CLI tools](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools.html).
 
     sudo apt update && sudo apt install -y curl
     sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
@@ -484,183 +475,17 @@ Remember to source the ROS2 setup before using any ROS2 commands. Or add it to .
 
     echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
 
-## Build and run the micro-ROS agent
+## Install hippo5329/linorobot2
 
-### WIFI transport
+Follow [hippo5329/linorobot2](https://github.com/hippo5329/linorobot2.git) README to install linorobot2. This will build the micro-ROS agent and install the lidar driver.
 
-Follow the [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent)
-to setup and build agent. Skip the steps to build firmware, as we will build the firmware from another source.
+For gendrv and esp32tank examples,
 
-    cd ~
-    mkdir -p ros2_ws/src
-    cd ros2_ws/src
-    git clone -b humble https://github.com/micro-ROS/micro_ros_setup.git
-    cd ..
-    rosdep update
-    rosdep install --from-paths src --ignore-src -y
-    colcon build
-    source install/setup.bash
-    ros2 run micro_ros_setup create_agent_ws.sh
-    ros2 run micro_ros_setup build_agent.sh
-    source install/local_setup.sh
-
-Remember to source the install setup before using any apps we built. Or add it to .bashrc.
-
-    echo "source $HOME/ros2_ws/install/local_setup.bash" >> ~/.bashrc
-
-Then run the agent app,
-
-    # Run a micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-
-Or you may use [micro-ROS docker](https://github.com/micro-ROS/docker).
-
-You should see the agent start up messages like this,
-
-    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
-    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
-
-When the micro-ROS of the esp32 is connected to the agent,
-
-    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
-    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
-    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
-    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
-
-Now you may check topics created on the robot.
-
-    ros2 topic list
-
-You should see the following topics:
-
-    /battery
-    /cmd_vel
-    /imu/data
-    /imu/mag
-    /odom/unfiltered
-    /parameter_events
-    /rosout
-    /ultrasound
-
-Echo odometry data:
-
-    ros2 topic echo /odom/unfiltered
-
-Echo IMU data:
-
-    ros2 topic echo /imu/data
-    ros2 topic echo /imu/mag
-
-Echo battery state:
-
-    ros2 topic echo /battery
-
-### Serial transport
-
-Run the agent.
-
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 230400
-
-## Drive the robot with a keyboard
-
-The robot listens to topic /cmdvel and move.
-You may run the teleop_twist_keyboard package and follow the instructions on the terminal to drive the robot:
-
-    ros2 run teleop_twist_keyboard teleop_twist_keyboard
-
-You will see the keyboard command list.
-
-    This node takes keypresses from the keyboard and publishes them
-    as Twist messages. It works best with a US keyboard layout.
-    ---------------------------
-    Moving around:
-    u    i    o
-    j    k    l
-    m    ,    .
-
-    For Holonomic mode (strafing), hold down the shift key:
-    ---------------------------
-    U    I    O
-    J    K    L
-    M    <    >
-
-    t : up (+z)
-    b : down (-z)
-
-    anything else : stop
-
-    q/z : increase/decrease max speeds by 10%
-    w/x : increase/decrease only linear speed by 10%
-    e/c : increase/decrease only angular speed by 10%
-
-    CTRL-C to quit
-
-    currently:	speed 0.5	turn 1.0
-
-Press 'i' key, and the robot should move forward.
-
-## Drive the robot with a gamepad
-
-You may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility.
-
-    sudo usermod -aG input ubuntu
-    sudo apt install -y jstest-gtk
-
-For Switch gamepad
-
-    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='atk3'
-
-On the Switch gamepad, the enable button is 'B'. Press and hold 'B' button and use the left stick to move the robot.
-
-For Xbox gamepad
-
-    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='xbox'
-
-You can check the joy and cmdvel topic output.
-
-    ros2 topic echo /joy
-    ros2 topic echo /cmdvel
-
-## Setup lidar udp server for ldlidar LD19 connected to esp32
-
-The esp32 does not have the speed/space to process the lidar data. I wrote a driver to forward the serial raw data to server in udp. The server will assemble the lidar data to ROS2 messages. I used the LD19 from ldlidar because the server code is easier to use. The default frame id of scan topic is "base_laser", but the linorobot2 bringup launch will use "laser". Please note only ldlidar is supported and only LD19 is tested. The rpLidar uses different protocol, and is not supported with udp server transport.
-
-    cd ~
-    mkdir -p ros2_ws/src
-    cd ros2_ws/src
-    git clone https://github.com/hippo5329/ldlidar_stl_ros2.git
-    cd ..
-    rosdep update
-    rosdep install --from-paths src --ignore-src -y
-    colcon build
-    source install/setup.bash
-    ros2 launch ldlidar_stl_ros2 ld19_udp_server.launch.py
-
-Or start the udp server and view with RVIZ to verify the laser scan. This test does not require micro-ROS agent running.
-
-    ros2 launch ldlidar_stl_ros2 viewer_ld19_udp_server.launch.py
-
-## NAV2 installation
-
-Follow the NAV2 [Getting started](https://navigation.ros.org/getting_started/index.html#).
-And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/setup_guides/index.html)
-and [(SLAM) Navigating While Mapping](https://navigation.ros.org/tutorials/docs/navigation2_with_slam.html).
-
-Install linorobot2.
-
-    echo "export LINOROBOT2_BASE=2wd" >> ~/.bashrc
-    echo "export LINOROBOT2_LASER_SENSOR=ld19" >> ~/.bashrc
+    source /opt/ros/humble/setup.bash
+    cd /tmp
+    wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
+    bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
-
-    cd ~
-    mkdir -p ros2_ws/src
-    cd ros2_ws/src
-    git clone -b humble https://github.com/hippo5329/linorobot2.git
-    cd ..
-    rosdep update
-    rosdep install --from-paths src --ignore-src -y
-    colcon build
-    source install/setup.bash
 
 Bring up the robot. If you use the micro-ROS wifi transport and lidar udp server without a robot computer.
 
