@@ -86,7 +86,7 @@ The following sensors are required for a typical navigation robot setup:
 - battery INA219
 - lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
 
-#### esp32tank and esp32meca i/o pins assignment
+#### esp32 i/o pins assignment
 
 - motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
 - encoder 35 34 39 36 32 27 26 25, power 5V gnd
@@ -99,13 +99,7 @@ The following sensors are required for a typical navigation robot setup:
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify to create your own.
 
 - gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- esp32tank_config.h - 2WD, esp32 dev board and MPU6050.
-- esp32meca_config.h - Mecanum, esp32 dev board and MPU6050.
-
-The esp32meca example can be modified to 4WD by changing the LINO_BASE macro,
-
-    #define LINO_BASE SKID_STEER            // 4WD robot
-    // #define LINO_BASE MECANUM               // Mecanum drive robot
+- esp32_config.h - 2WD, esp32 dev board and MPU6050.
 
 ## Quick start
 
@@ -135,9 +129,9 @@ Clone the source.
 
     git clone https://github.com/hippo5329/linorobot2_hardware.git
 
-Assume we are using the esp32tank configuration. Update the configuration file with your wifi keys and servers IP.
+Assume we are using the esp32 configuration. Update the configuration file with your wifi keys and servers IP.
 
-linorobot2_hardware/config/custom/esp32tank_config.h
+linorobot2_hardware/config/custom/esp32_config.h
 
     #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
     #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
@@ -147,7 +141,7 @@ linorobot2_hardware/config/custom/esp32tank_config.h
 Build and upload with USB cable connected to the esp32 board. You should try this on a esp32 dev board before building the robot.
 
     cd linorobot2_hardware/firmware
-    pio run -e esp32tank -t upload
+    pio run -e esp32 -t upload
 
 The serial monitor will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
 
@@ -158,7 +152,7 @@ The LED on the esp32 dev board may flash three times per second, that means the 
 
 ## Custom configuration
 
-It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32tank_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
+It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
 
 firmware/platformio.ini
 
@@ -479,7 +473,7 @@ Remember to source the ROS2 setup before using any ROS2 commands. Or add it to .
 
 Follow [hippo5329/linorobot2](https://github.com/hippo5329/linorobot2.git) README to install linorobot2. This will build the micro-ROS agent and install the lidar driver.
 
-For gendrv and esp32tank examples,
+For gendrv and esp32 examples,
 
     source /opt/ros/humble/setup.bash
     cd /tmp
@@ -514,7 +508,7 @@ Magnetometer calibration should be taken on board with all hardware installed, i
 
 The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
 
-In esp32tank configuration example, we use pin 5 for TRIG and pin 32 for ECHO.
+In esp32 configuration example, we use pin 5 for TRIG and pin 32 for ECHO.
 
     #define TRIG_PIN 5 // ultrasonic sensor HC-SR04
     #define ECHO_PIN 32
