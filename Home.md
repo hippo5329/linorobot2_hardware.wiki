@@ -76,7 +76,7 @@ The following sensors are required for a typical navigation robot setup:
 ### 3. controller boards
 
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
-- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
+- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experienced designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
 #### gendrv i/o pins assignment
 
@@ -93,6 +93,8 @@ The following sensors are required for a typical navigation robot setup:
 - i2c scl 22 sda 21, power 3.3v gnd
 - battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
 - lidar 14
+
+For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
 
 ## Configuration examples
 
