@@ -96,6 +96,22 @@ The following sensors are required for a typical navigation robot setup:
 
 For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
 
+    #define MOTOR3_ENCODER_A -1
+    #define MOTOR3_ENCODER_B -1
+
+    #define MOTOR4_ENCODER_A -1
+    #define MOTOR4_ENCODER_B -1
+
+    #ifdef USE_BTS7960_MOTOR_DRIVER
+      #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR3_IN_A -1
+      #define MOTOR3_IN_B -1
+
+      #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR4_IN_A -1
+      #define MOTOR4_IN_B -1
+    #endif
+
 ## Configuration examples
 
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify to create your own.
