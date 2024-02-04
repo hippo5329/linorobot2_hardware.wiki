@@ -54,6 +54,46 @@ The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins 
 - ultrasonic - HC-SR04
 - lidar - ldlidar LD19/D300
 
+## Hardware requirements to build mobile robots with navigation control under ROS2
+
+### 1. odometry and localization sensors
+
+The following sensors are required for a typical navigation robot setup:
+
+- wheel encoder: e.g. motor with hall-effect encoders
+- IMU sensor: e.g. MPU6050
+- lidar sensor: e.g. ldlidar LD19
+
+### 2. power and motor driver
+
+- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
+- motor driver: e.g. A4950 (<40V), TB6612 (<15V>), DRV8833 (<10V)
+- motors: e.g. gear motors with encoder
+- power regulator: for 5V supply
+- wheels
+- chassis
+
+### 3. controller boards
+
+- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
+- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
+
+#### gendrv i/o pins assignment
+
+- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
+- encoder 34 35 16 27, power 5V gnd
+- i2c scl 33 sda 32, power 3.3v gnd
+- battery INA219
+- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
+
+#### esp32tank and esp32meca i/o pins assignment
+
+- motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
+- encoder 35 34 39 36 32 27 26 25, power 5V gnd
+- i2c scl 22 sda 21, power 3.3v gnd
+- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
+- lidar 14
+
 ## Configuration examples
 
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify to create your own.
@@ -312,46 +352,6 @@ You will see upload command messages,
     14:34:34 [INFO]: Result: OK
     14:34:34 [INFO]: Success
     ========================= [SUCCESS] Took 20.84 seconds =========================
-
-## Hardware requirements to build mobile robots with navigation control under ROS2
-
-### 1. odometry and localization sensors
-
-The following sensors are required for a typical navigation robot setup:
-
-- wheel encoder: e.g. motor with hall-effect encoders
-- IMU sensor: e.g. MPU6050
-- lidar sensor: e.g. ldlidar LD19
-
-### 2. power and motor driver
-
-- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
-- motor driver: e.g. A4950 (<40V), DRV8833 (<10V)
-- motors: e.g. gear motors with encoder
-- power regulator: for 5V supply
-- wheels
-- chassis
-
-### 3. controller boards
-
-- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
-- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
-
-#### gendrv i/o pins assignment
-
-- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
-- encoder 34 35 16 27, power 5V gnd
-- i2c scl 33 sda 32, power 3.3v gnd
-- battery INA219
-- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
-
-#### esp32tank and esp32meca i/o pins assignment
-
-- motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
-- encoder 35 34 39 36 32 27 26 25, power 5V gnd
-- i2c scl 22 sda 21, power 3.3v gnd
-- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during calibration)
-- lidar 14
 
 ## Build the robot
 
