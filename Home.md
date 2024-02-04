@@ -26,7 +26,64 @@ The WIFI capability of the esp32 can be used to build low-cost mobile robots wit
 
 In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro-ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
 
-If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/) and others on this site.
+If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
+
+## Quick start
+
+Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
+
+    sudo apt remove brltty -y
+    sudo apt install python3-venv build-essential cmake git curl -y
+
+Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode) (which will install PlatformIO CLI automatically). Or install only [PlatformIO CLI](https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html#super-quick-macos-linux) with the following,
+
+    curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
+    python3 get-platformio.py
+
+Add platformio to $PATH in ~/.bashrc or ~/.profile .
+
+    echo "PATH=\"\$PATH:\$HOME/.platformio/penv/bin\"" >> $HOME/.bashrc
+    source $HOME/.bashrc
+
+Install [PlatformIO udev rules](https://docs.platformio.org/en/latest/core/installation/udev-rules.html).
+
+    curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
+    sudo service udev restart
+    sudo usermod -a -G dialout $USER
+    sudo usermod -a -G plugdev $USER
+
+Clone the source.
+
+    git clone https://github.com/hippo5329/linorobot2_hardware.git
+
+Assume we are using the esp32 configuration. Update the configuration file with your wifi keys and servers IP.
+
+linorobot2_hardware/config/custom/esp32_config.h
+
+    #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
+    #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+
+Build and upload with USB cable connected to the esp32 board. You should try this on a esp32 dev board before building the robot.
+
+    cd linorobot2_hardware/firmware
+    pio run -e esp32 -t upload
+
+The serial monitor will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
+
+    WIFI connected
+    IP address: 192.168.1.101
+
+The LED on the esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected. Add the IMU, then the it will try to connect to the [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
+
+    # Run a micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+
+After it is connected to the agent, you may check the topics it published.
+
+    ros2 topic list
+    ros2 topic echo /imu/data
 
 ## Supported robot types
 
@@ -78,6 +135,13 @@ The following sensors are required for a typical navigation robot setup:
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experienced designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
+## Configuration examples
+
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify to create your own.
+
+- gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
+- esp32_config.h - 2WD, esp32 dev board and MPU6050.
+
 #### gendrv i/o pins assignment
 
 - motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
@@ -111,62 +175,6 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
       #define MOTOR4_IN_A -1
       #define MOTOR4_IN_B -1
     #endif
-
-## Configuration examples
-
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify to create your own.
-
-- gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- esp32_config.h - 2WD, esp32 dev board and MPU6050.
-
-## Quick start
-
-Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
-
-    sudo apt remove brltty -y
-    sudo apt install python3-venv build-essential cmake git curl -y
-
-Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode) (which will install PlatformIO CLI automatically). Or install only [PlatformIO CLI](https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html#super-quick-macos-linux) with the following,
-
-    curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
-    python3 get-platformio.py
-
-Add platformio to $PATH in ~/.bashrc or ~/.profile .
-
-    echo "PATH=\"\$PATH:\$HOME/.platformio/penv/bin\"" >> $HOME/.bashrc
-    source $HOME/.bashrc
-
-Install [PlatformIO udev rules](https://docs.platformio.org/en/latest/core/installation/udev-rules.html).
-
-    curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
-    sudo service udev restart
-    sudo usermod -a -G dialout $USER
-    sudo usermod -a -G plugdev $USER
-
-Clone the source.
-
-    git clone https://github.com/hippo5329/linorobot2_hardware.git
-
-Assume we are using the esp32 configuration. Update the configuration file with your wifi keys and servers IP.
-
-linorobot2_hardware/config/custom/esp32_config.h
-
-    #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
-    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
-    #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
-    #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
-
-Build and upload with USB cable connected to the esp32 board. You should try this on a esp32 dev board before building the robot.
-
-    cd linorobot2_hardware/firmware
-    pio run -e esp32 -t upload
-
-The serial monitor will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
-
-    WIFI connected
-    IP address: 192.168.1.101
-
-The LED on the esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected. Add the IMU, then the it will try to connect to the [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
 
 ## Custom configuration
 
