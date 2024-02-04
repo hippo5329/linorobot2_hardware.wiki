@@ -343,7 +343,7 @@ The following sensors are required for a typical navigation robot setup:
 - encoder 34 35 16 27, power 5V gnd
 - i2c scl 33 sda 32, power 3.3v gnd
 - battery INA219
-- lidar 4, connect header P3.6 CP_RX to H2.1 IO4
+- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
 
 #### esp32tank and esp32meca i/o pins assignment
 
