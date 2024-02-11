@@ -245,7 +245,7 @@ firmware/platformio.ini
     ; upload_protocol = espota
     ; upload_port = 192.168.1.101
     board_microros_transport = wifi
-    board_microros_distro = humble
+    ; board_microros_distro = humble
     lib_deps =
         ${env.lib_deps}
         madhephaestus/ESP32Servo
@@ -889,3 +889,13 @@ Once the hardware is done, you can go back to [linorobot2](https://github.com/li
 ### 9. The robot rotates after braking
 
 - This happens due to the same reason as 7. When the motor hits its maximum rpm and fails to reach the target velocity, the PID controller's error continously increases. The abrupt turning motion is due to the PID controller's attempt to further compensate the accumulated error. To fix this, set the `MAX_RPM_RATIO` lower to allow the PID controller to compensate for errors while moving to avoid huge accumulative errors when the robot stops.
+
+### 10. PlatformIO stop building at "Downloading micro-ROS dev dependencies"
+
+    Configuring teensy40 with transport serial
+    Downloading micro-ROS dev dependencies
+    KeyError: '':
+    File "/home/ubuntu/.platformio/penv/lib/python3.10/site-packages/platformio/builder/main.py", line 173:
+        env.SConscript("$BUILD_SCRIPT")
+
+This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro=humble" in your board env in platformio.ini.
