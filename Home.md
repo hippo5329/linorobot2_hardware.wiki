@@ -197,7 +197,10 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 
 - i2c0 scl 5 sda 4 default
 
-ZIO
+The PCA9685 i2c pwm controller is used as an output extender. The pwm channel numbers are added to PCA9685 base, PCA_BASE, which is default to 100.
+The pin number of pwm0 on PCA9685 is 100. The pin number of pwm15 on PCA9685 is 115.
+
+ZIO control pins assignment,
 
     PCA9685  --  TB6612       PCA9685  --   TB6612
     0        --  PWMA1         8       --   A2IN1
