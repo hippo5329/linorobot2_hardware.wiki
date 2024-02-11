@@ -154,7 +154,9 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - pico_config.h - 2WD, pico and MPU6050.
 - pico_zio_config.h - Mecanum, pico, MPU6050 and PCA9685 i2c pwm based Zio Qwiic 4 DC Motor Controller.
 
-#### gendrv i/o pins assignment
+You will need to modify the i/o pins assignment, motors and sensors for different robots.
+
+### gendrv i/o pins assignment
 
 - motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
 - encoder 34 35 16 27, power 5V gnd
@@ -162,7 +164,7 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - battery INA219
 - lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
 
-#### esp32 i/o pins assignment
+### esp32 i/o pins assignment
 
 - motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
 - encoder 35 34 39 36 32 27 26 25, power 5V gnd
@@ -188,7 +190,7 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
       #define MOTOR4_IN_B -1
     #endif
 
-#### pico i/o pins assignment
+### pico i/o pins assignment
 
 - motor 20 21 22 27 16 17 18 19
 - encoder 6 7 10 11 12 13 14 15, encoder pins pair must be consecutive
@@ -198,24 +200,38 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 - uart0 txd 0 rxd 1 lidar
 - uart1 txd 8 rxd 9 bus servo
 
-#### pico_zio i/o pins assignment
+### PCA9685 i2c pwm controller support
 
-- i2c0 scl 5 sda 4 default
-
-The PCA9685 i2c pwm controller is used as an output extender. The pwm channel numbers are added to PCA_BASE, which is default to 100.
-So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685.
+The PCA9685 i2c pwm controller is used as an output extender. The pwm channels are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685. Check out the pico_zio_config.h and lib/pwm/pwm.h.
 
     #define PWM_BITS 12                         // PWM Resolution of the microcontroller
     #define PWM_FREQUENCY 100                   // PWM Frequency
-    #define PCA_BASE 100
+    #define PCA_BASE 100                        // enable PCA9685 support
+
+### ZIO qwiic 4 dc motor drive support
+
+    #define USE_GENERIC_2_IN_MOTOR_DRIVER
+
     #define MOTOR1_PWM  100
+    #define MOTOR1_IN_A 101
+    #define MOTOR1_IN_B 102
+    #define MOTOR2_PWM  106
+    #define MOTOR2_IN_A 104
+    #define MOTOR2_IN_B 105
+    #define MOTOR3_PWM  107
+    #define MOTOR3_IN_A 108
+    #define MOTOR3_IN_B 109
+    #define MOTOR4_PWM  113
+    #define MOTOR4_IN_A 111
+    #define MOTOR4_IN_B 112
+    #define MOTOR_STBY_1 103
+    #define MOTOR_STBY_2 110
 
     #define BOARD_INIT_LATE { \
     setLevel(MOTOR_STBY_1, HIGH); \
     setLevel(MOTOR_STBY_2, HIGH); \
     }
 
-ZIO control pins assignment,
 
     PCA9685  --  TB6612       PCA9685  --   TB6612
     0        --  PWMA1         8       --   A2IN1
@@ -550,11 +566,13 @@ For gendrv and esp32 examples,
     bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
 
-Bring up the robot. If you use the micro-ROS wifi transport and lidar udp server without a robot computer.
+## Bring up the robot
+
+If you use the micro-ROS wifi transport and lidar udp server without a robot computer.
 
     ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=udp4 micro_ros_port:=8888 lidar_transport:=udp_server lidar_server_port:=8889
 
-Or, to use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which port will be used for each purpose. If they have different USB ID, you may use udev rules to give them different device names to avoid confusion,
+Or, to use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which port will be used for each purpose. If they have different USB ID, you may use udev rules to give them different device names to avoid confusion, (for teensy and pico, the base_serial_port is /dev/ttyACM0)
 
     ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1
 
@@ -825,10 +843,6 @@ Robot tank built with gendrv and ld19
 ![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
 ![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
 
-
-
-
-
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
 ## URDF
@@ -898,4 +912,4 @@ Once the hardware is done, you can go back to [linorobot2](https://github.com/li
     File "/home/ubuntu/.platformio/penv/lib/python3.10/site-packages/platformio/builder/main.py", line 173:
         env.SConscript("$BUILD_SCRIPT")
 
-This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro=humble" in your board env in platformio.ini.
+This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro = humble" in your board env in platformio.ini.
