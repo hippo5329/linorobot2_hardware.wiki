@@ -9,6 +9,7 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 ## Supported micro-controllers
 
 - [teensy](https://www.pjrc.com/teensy/) - the original micro-controller supported in the linorobot/linorobot2_hardware project. The teensy dose not support WIFI.
+- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
 - [esp32](https://en.wikipedia.org/wiki/ESP32) - support added in this fork. There are many variants. The RISC-V variant esp32-c3 does not support PCNT (hardware pulse counters), which is needed for encoders. So the esp32-c3 is not recommended.
 
 You will need to specify the [board variant](https://docs.platformio.org/en/latest/boards/index.html#espressif-32) in the project configuration file linorobot2_hardware/firmware/platformio.ini.
@@ -75,7 +76,9 @@ The serial monitor will print the IP of esp32 (here 192.168.1.101) after connect
     WIFI connected
     IP address: 192.168.1.101
 
-The LED on the esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected. Add the IMU, then the it will try to connect to the [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
+The LED on the esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
+Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
+[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
 
     # Run a micro-ROS agent
     ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
@@ -106,10 +109,12 @@ The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins 
 
 - IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
 - compass - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
-- encoder - PCNT (hardware pulse counter on esp32), interrupt driven
+- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04
 - lidar - ldlidar LD19/D300
+
+The IMU and compass senors are directional. They must be mounted in correct orientation.
 
 ## Hardware requirements to build mobile robots with navigation control under ROS2
 
@@ -141,6 +146,8 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 
 - gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
 - esp32_config.h - 2WD, esp32 dev board and MPU6050.
+- pico_config.h - 2WD, pico and MPU6050.
+- pico_zio_config.h - Mecanum, pico, MPU6050 and Zio Qwiic 4 DC Motor Controller.
 
 #### gendrv i/o pins assignment
 
@@ -175,6 +182,32 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
       #define MOTOR4_IN_A -1
       #define MOTOR4_IN_B -1
     #endif
+
+#### pico i/o pins assignment
+
+- motor 20 21 22 27 16 17 18 19
+- encoder 6 7 10 11 12 13 14 15, encoder pins pair must be consecutive
+- i2c0 scl 5 sda 4 default
+- i2c1 scl 3 sda 2
+- battery 28
+- uart0 txd 0 rxd 1 lidar
+- uart1 txd 8 rxd 9 bus servo
+
+#### pico_zio i/o pins assignment
+
+- i2c0 scl 5 sda 4 default
+
+ZIO
+
+    PCA9685  --  TB6612       PCA9685  --   TB6612
+    0        --  PWMA1         8       --   A2IN1
+    1        --  A1IN1         9       --   A2IN2
+    2        --  A1IN2         10      --   STBY2
+    3        --  STBY1         11      --   B2IN1
+    4        --  B1IN1         12      --   B2IN2
+    5        --  B1IN2         13      --   PWMB2
+    6        --  PWMB1         14      --   IO14
+    7        --  PWMA2         15      --   IO15
 
 ## Custom configuration
 
