@@ -537,7 +537,7 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. In n
 
 ## Install ROS2
 
-Follow the ROS2 [Instation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
+Follow the ROS2 [Install guide](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
 
     sudo apt update && sudo apt install -y curl
     sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
