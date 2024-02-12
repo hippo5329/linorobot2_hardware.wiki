@@ -1,6 +1,6 @@
-# linorobot2_hardware with esp32 support
+# linorobot2_hardware with esp32 and pico support
 
-This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds firmware for micro-controllers to control mobile robots based on micro-ROS with various sensors support. The esp32 support is added in this fork.
+This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds firmware for micro-controllers to control mobile robots based on micro-ROS with various sensors support. The esp32 and pico supports are added in this fork.
 
 ## Supported ROS2 distribution - Humble
 
@@ -12,7 +12,7 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 - [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
 - [esp32](https://en.wikipedia.org/wiki/ESP32) - support both serial and wifi transport. There are many variants. The RISC-V variant esp32-c3 does not support PCNT (hardware pulse counters), which is needed for encoders. So the esp32-c3 is not recommended.
 
-You will need to specify the [board variant](https://docs.platformio.org/en/latest/boards/index.html#espressif-32) in the project configuration file linorobot2_hardware/firmware/platformio.ini.
+You may need to specify the [board variant](https://docs.platformio.org/en/latest/boards/index.html#espressif-32) in the project configuration file linorobot2_hardware/firmware/platformio.ini.
 
 ## Why esp32
 
@@ -87,6 +87,15 @@ Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, t
 
     # Run a micro-ROS agent
     ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+
+The IP address is also displayed in the micro-ROS agent message.
+
+    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
+    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
+    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
+    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
+    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
+    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
 
 After it is connected to the agent, you may check the topics it published.
 
@@ -233,14 +242,26 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 
 ### PCA9685 i2c pwm controller support
 
-The PCA9685 i2c pwm controller is used as an output extender. The pwm channels are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685. Check out the pico_zio_config.h and lib/pwm/pwm.h.
+The PCA9685 i2c pwm controller is used as an output extender. The pwm channels are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685.
 
-### ZIO qwiic 4 dc motor drive support
+The PCA9685 driver is enabled with PCA_BASE. Check the pico_zio_config.h.
 
-    #define USE_GENERIC_2_IN_MOTOR_DRIVER
     #define PWM_BITS 12                         // PWM Resolution of the microcontroller
     #define PWM_FREQUENCY 100                   // PWM Frequency
     #define PCA_BASE 100                        // enable PCA9685 support
+
+The pwm outputs of micro-controller and PCA9685 are combined to the following control functions defined in lib/pwm/pwm.h.
+
+    void setPin(int pin, int value); // analogWrite()
+    void setPulse(int pin, int value); // writeMicroseconds()
+    void setLevel(int pin, int value); // digitalWrite()
+    void setPWMFreq(float freq); // analogWriteFrequency()
+
+### ZIO qwiic 4 dc motor drive support
+
+[Zio qwiic 4-Channel DC Motor Controller](https://github.com/ZIOCC/Qwiic_4-Ch_DC_Motor_Controller) is based on PCA9685 and TB6612.
+
+    #define USE_GENERIC_2_IN_MOTOR_DRIVER
 
     #define MOTOR1_PWM  100
     #define MOTOR1_IN_A 101
@@ -274,10 +295,9 @@ The PCA9685 i2c pwm controller is used as an output extender. The pwm channels a
 
 ### Waveshare pico motor driver support
 
+[Waveshare pico motor driver](https://www.waveshare.com/wiki/Pico-Motor-Driver) is a DC motor driver module for Raspberry Pi Pico, driving up to 4 x DC motors. It is based on PCA9685 and TB6612.
+
     #define USE_GENERIC_2_IN_MOTOR_DRIVER
-    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
-    #define PWM_FREQUENCY 100                   // PWM Frequency
-    #define PCA_BASE 100                        // enable PCA9685 support
 
     #define MOTOR1_PWM  100
     #define MOTOR1_IN_A 101
