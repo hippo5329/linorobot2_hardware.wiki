@@ -104,7 +104,7 @@ After it is connected to the agent, you may check the topics it published.
 
 ## Custom configuration
 
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. The following is an example for esp32 project.
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is an example for esp32 project.
 
 1. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h.
 2. Add an entry to config/config.h between the user barriers near the end.
