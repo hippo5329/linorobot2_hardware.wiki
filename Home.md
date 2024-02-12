@@ -106,6 +106,30 @@ After it is connected to the agent, you may check the topics it published.
 
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
 
+config/custom/myrobot_config.h
+
+    #ifndef MYROBOT_CONFIG_H
+    #define MYROBOT_CONFIG_H
+    ...
+    #define DEVICE_HOSTNAME "myrobot"
+    ...
+    #define NODE_NAME "myrobot"
+    // #define TOPIC_PREFIX "myrobot/"
+    ...
+    #endif
+
+config/config.h
+
+    // Add myrobot here
+    #ifdef USE_MYROBOT_CONFIG
+        #include "custom/myrobot_config.h"
+    #endif
+
+    // this should be the last one
+    #ifndef LINO_BASE
+        #include "lino_base_config.h"
+    #endif
+
 firmware/platformio.ini
 
     [env:myrobot]
@@ -123,35 +147,10 @@ firmware/platformio.ini
     ; board_microros_distro = humble
     lib_deps =
         ${env.lib_deps}
-        madhephaestus/ESP32Servo
         madhephaestus/ESP32Encoder
     build_flags =
         -I ../config
         -D USE_MYROBOT_CONFIG
-
-config/config.h
-
-    // Add myrobot here
-    #ifdef USE_MYROBOT_CONFIG
-        #include "custom/myrobot_config.h"
-    #endif
-
-    // this should be the last one
-    #ifndef LINO_BASE
-        #include "lino_base_config.h"
-    #endif
-
-config/custom/myrobot_config.h
-
-    #ifndef MYROBOT_CONFIG_H
-    #define MYROBOT_CONFIG_H
-    ...
-    #define DEVICE_HOSTNAME "myrobot"
-    ...
-    #define NODE_NAME "myrobot"
-    // #define TOPIC_PREFIX "myrobot/"
-    ...
-    #endif
 
 Build and upload.
 
