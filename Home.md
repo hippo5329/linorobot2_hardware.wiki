@@ -240,81 +240,6 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 - uart0 txd 0 rxd 1 lidar
 - uart1 txd 8 rxd 9 bus servo
 
-### PCA9685 i2c pwm controller support
-
-The PCA9685 i2c pwm controller is used as an output extender. The pwm channels are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685.
-
-The PCA9685 driver is enabled with PCA_BASE. Check the pico_zio_config.h.
-
-    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
-    #define PWM_FREQUENCY 100                   // PWM Frequency
-    #define PCA_BASE 100                        // enable PCA9685 support
-
-The pwm outputs of micro-controller and PCA9685 are combined to the following control functions defined in lib/pwm/pwm.h.
-
-    void setPin(int pin, int value); // analogWrite()
-    void setPulse(int pin, int value); // writeMicroseconds()
-    void setLevel(int pin, int value); // digitalWrite()
-    void setPWMFreq(float freq); // analogWriteFrequency()
-
-### ZIO qwiic 4 dc motor drive support
-
-[Zio qwiic 4-Channel DC Motor Controller](https://github.com/ZIOCC/Qwiic_4-Ch_DC_Motor_Controller) is based on PCA9685 and TB6612.
-
-    #define USE_GENERIC_2_IN_MOTOR_DRIVER
-
-    #define MOTOR1_PWM  100
-    #define MOTOR1_IN_A 101
-    #define MOTOR1_IN_B 102
-    #define MOTOR2_PWM  106
-    #define MOTOR2_IN_A 104
-    #define MOTOR2_IN_B 105
-    #define MOTOR3_PWM  107
-    #define MOTOR3_IN_A 108
-    #define MOTOR3_IN_B 109
-    #define MOTOR4_PWM  113
-    #define MOTOR4_IN_A 111
-    #define MOTOR4_IN_B 112
-    #define MOTOR_STBY_1 103
-    #define MOTOR_STBY_2 110
-
-    #define BOARD_INIT_LATE { \
-    setLevel(MOTOR_STBY_1, HIGH); \
-    setLevel(MOTOR_STBY_2, HIGH); \
-    }
-
-    PCA9685  --  TB6612       PCA9685  --   TB6612
-    0        --  PWMA1         8       --   A2IN1
-    1        --  A1IN1         9       --   A2IN2
-    2        --  A1IN2         10      --   STBY2
-    3        --  STBY1         11      --   B2IN1
-    4        --  B1IN1         12      --   B2IN2
-    5        --  B1IN2         13      --   PWMB2
-    6        --  PWMB1         14      --   IO14
-    7        --  PWMA2         15      --   IO15
-
-### Waveshare pico motor driver support
-
-[Waveshare pico motor driver](https://www.waveshare.com/wiki/Pico-Motor-Driver) is a DC motor driver module for Raspberry Pi Pico, driving up to 4 x DC motors. It is based on PCA9685 and TB6612.
-
-    #define USE_GENERIC_2_IN_MOTOR_DRIVER
-
-    #define MOTOR1_PWM  100
-    #define MOTOR1_IN_A 101
-    #define MOTOR1_IN_B 102
-
-    #define MOTOR2_PWM  103
-    #define MOTOR2_IN_A 104
-    #define MOTOR2_IN_B 105
-
-    #define MOTOR3_PWM  106
-    #define MOTOR3_IN_A 107
-    #define MOTOR3_IN_B 108
-
-    #define MOTOR4_PWM  109
-    #define MOTOR4_IN_A 110
-    #define MOTOR4_IN_B 111
-
 ## Supported robot types
 
 - 2wd - 2 wheel drive robot.
@@ -625,6 +550,14 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
 
+## PlatformIO IDE for VSCode installation
+
+This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
+You may check the guide [VSCode and Docker](https://docs.ros.org/en/humble/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
+You may install the the gitlens, code-spell-checker and markdownlint extensions. They are very helpful.
+
+Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
+
 ## Magnetometer calibration
 
 Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard humble bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
@@ -645,13 +578,89 @@ Echo Ultrasonic range
 
     ros2 topic echo /ultrasound
 
-## PlatformIO IDE for VSCode installation
+## PCA9685 i2c 16ch pwm controller
 
-This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
-You may check the guide [VSCode and Docker](https://docs.ros.org/en/humble/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
-You may install the the gitlens, code-spell-checker and markdownlint extensions. They are very helpful.
+The [PCA9685 i2c 16ch pwm controller](https://www.adafruit.com/product/815) can be used as a pwm/output extender.
+The pwm outputs of micro-controller and PCA9685 are combined and controlled with the following functions defined in lib/pwm/pwm.h.
 
-Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
+    void setPin(int pin, int value); // analogWrite()
+    void setPulse(int pin, int value); // writeMicroseconds()
+    void setLevel(int pin, int value); // digitalWrite()
+    void setPWMFreq(float freq); // analogWriteFrequency()
+
+The pwm channels on PCA9685 are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685.
+The PCA9685 driver is enabled with PCA_BASE. Check the pico_zio_config.h.
+
+    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
+    #define PWM_FREQUENCY 100                   // PWM Frequency
+    #define PCA_BASE 100                        // enable PCA9685 support
+
+### ZIO qwiic 4 dc motor controller
+
+[Zio qwiic 4-Channel DC Motor Controller](https://github.com/ZIOCC/Qwiic_4-Ch_DC_Motor_Controller) is a qwiic interface with 4 DC motors drivers. It is based on PCA9685 and TB6612.
+
+    #define USE_GENERIC_2_IN_MOTOR_DRIVER
+    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
+    #define PWM_FREQUENCY 100                   // PWM Frequency
+    #define PCA_BASE 100                        // enable PCA9685 support
+
+    #define MOTOR1_PWM  100
+    #define MOTOR1_IN_A 101
+    #define MOTOR1_IN_B 102
+    #define MOTOR2_PWM  106
+    #define MOTOR2_IN_A 104
+    #define MOTOR2_IN_B 105
+    #define MOTOR3_PWM  107
+    #define MOTOR3_IN_A 108
+    #define MOTOR3_IN_B 109
+    #define MOTOR4_PWM  113
+    #define MOTOR4_IN_A 111
+    #define MOTOR4_IN_B 112
+    #define MOTOR_STBY_1 103
+    #define MOTOR_STBY_2 110
+
+    #define BOARD_INIT_LATE { \
+    setLevel(MOTOR_STBY_1, HIGH); \
+    setLevel(MOTOR_STBY_2, HIGH); \
+    }
+
+    PCA9685  --  TB6612       PCA9685  --   TB6612
+    0        --  PWMA1         8       --   A2IN1
+    1        --  A1IN1         9       --   A2IN2
+    2        --  A1IN2         10      --   STBY2
+    3        --  STBY1         11      --   B2IN1
+    4        --  B1IN1         12      --   B2IN2
+    5        --  B1IN2         13      --   PWMB2
+    6        --  PWMB1         14      --   IO14
+    7        --  PWMA2         15      --   IO15
+
+### Waveshare pico motor driver
+
+[Waveshare pico motor driver](https://www.waveshare.com/wiki/Pico-Motor-Driver) is a 4 DC motors driver module for Raspberry Pi Pico. It is based on PCA9685 and TB6612.
+
+    #define USE_GENERIC_2_IN_MOTOR_DRIVER
+    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
+    #define PWM_FREQUENCY 100                   // PWM Frequency
+    #define PCA_BASE 100                        // enable PCA9685 support
+
+    #define MOTOR1_PWM  100
+    #define MOTOR1_IN_A 101
+    #define MOTOR1_IN_B 102
+
+    #define MOTOR2_PWM  103
+    #define MOTOR2_IN_A 104
+    #define MOTOR2_IN_B 105
+
+    #define MOTOR3_PWM  106
+    #define MOTOR3_IN_A 107
+    #define MOTOR3_IN_B 108
+
+    #define MOTOR4_PWM  109
+    #define MOTOR4_IN_A 110
+    #define MOTOR4_IN_B 111
+
+    #define SDA_PIN 20 // specify I2C pins
+    #define SCL_PIN 21
 
 ## Configuration details
 
