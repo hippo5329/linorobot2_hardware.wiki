@@ -10,7 +10,7 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 
 - [teensy](https://www.pjrc.com/teensy/) - the original micro-controller supported in the linorobot/linorobot2_hardware project. The teensy dose not support WIFI.
 - [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://en.wikipedia.org/wiki/ESP32) - support added in this fork. There are many variants. The RISC-V variant esp32-c3 does not support PCNT (hardware pulse counters), which is needed for encoders. So the esp32-c3 is not recommended.
+- [esp32](https://en.wikipedia.org/wiki/ESP32) - support both serial and wifi transport. There are many variants. The RISC-V variant esp32-c3 does not support PCNT (hardware pulse counters), which is needed for encoders. So the esp32-c3 is not recommended.
 
 You will need to specify the [board variant](https://docs.platformio.org/en/latest/boards/index.html#espressif-32) in the project configuration file linorobot2_hardware/firmware/platformio.ini.
 
@@ -33,6 +33,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 
 Install [ROS2](https://github.com/hippo5329/linorobot2_hardware/wiki#install-ros2) and
 [linorobot2](https://github.com/hippo5329/linorobot2_hardware/wiki#install-hippo5329linorobot2).
+The micro-ROS agent will be installed.
 Make sure the ROS2 setup is sourced.
 
 Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
@@ -75,12 +76,12 @@ Build and upload with USB cable connected to the esp32 board. You should try thi
     cd linorobot2_hardware/firmware
     pio run -e esp32 -t upload
 
-The serial monitor will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
+Open serial monitor. It will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
 
     WIFI connected
     IP address: 192.168.1.101
 
-The LED on the esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
+The LED on esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
 Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
 [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
 
@@ -92,159 +93,9 @@ After it is connected to the agent, you may check the topics it published.
     ros2 topic list
     ros2 topic echo /imu/data
 
-## Supported robot types
-
-- 2wd - 2 wheel drive robot.
-- 4wd - 4 wheel drive robot.
-- mecanum - Mecanum drive robot.
-
-The PID algorithm is used to control the motors speed.
-
-## Supported motor drivers
-
-- 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
-- 1 Direction pin(INA) and 1 PWM(ENABLE) pin
-- 2 PWM pins (INA, INB) - BTS7970, A4950 (<40V), DRV8833 (<10V), TB6612 with PWM pin pull-high
-- ESC - brush-less motor
-
-The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins used.
-
-## Supported sensors
-
-- IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
-- compass - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
-- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven
-- battery - on-chip ADC, INA219
-- ultrasonic - HC-SR04
-- lidar - ldlidar LD19/D300
-
-The IMU and compass senors are directional. They must be mounted in correct orientation.
-
-## Hardware requirements to build mobile robots with navigation control under ROS2
-
-### 1. odometry and localization sensors
-
-The following sensors are required for a typical navigation robot setup:
-
-- wheel encoder: e.g. motor with hall-effect encoders
-- IMU sensor: e.g. MPU6050
-- lidar sensor: e.g. ldlidar LD19
-
-### 2. power and motor driver
-
-- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
-- motor driver: e.g. A4950 (<40V), TB6612 (<15V>), DRV8833 (<10V)
-- motors: e.g. gear motors with encoder
-- power regulator: for 5V supply
-- wheels
-- chassis
-
-### 3. controller boards
-
-- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
-- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experienced designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
-
-## Configuration examples
-
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may modify to create your own.
-
-- gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- esp32_config.h - 2WD, esp32 dev board and MPU6050.
-- pico_config.h - 2WD, pico and MPU6050.
-- pico_zio_config.h - Mecanum, pico, MPU6050 and PCA9685 i2c pwm based Zio Qwiic 4 DC Motor Controller.
-
-You will need to modify the i/o pins assignment, motors and sensors for different robots.
-
-### gendrv i/o pins assignment
-
-- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
-- encoder 34 35 16 27, power 5V gnd
-- i2c scl 33 sda 32, power 3.3v gnd
-- battery INA219
-- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
-
-### esp32 i/o pins assignment
-
-- motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
-- encoder 35 34 39 36 32 27 26 25, power 5V gnd
-- i2c scl 22 sda 21, power 3.3v gnd
-- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
-- lidar 14
-
-For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
-
-    #define MOTOR3_ENCODER_A -1
-    #define MOTOR3_ENCODER_B -1
-
-    #define MOTOR4_ENCODER_A -1
-    #define MOTOR4_ENCODER_B -1
-
-    #ifdef USE_BTS7960_MOTOR_DRIVER
-      #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
-      #define MOTOR3_IN_A -1
-      #define MOTOR3_IN_B -1
-
-      #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
-      #define MOTOR4_IN_A -1
-      #define MOTOR4_IN_B -1
-    #endif
-
-### pico i/o pins assignment
-
-- motor 20 21 22 27 16 17 18 19
-- encoder 6 7 10 11 12 13 14 15, encoder pins pair must be consecutive
-- i2c0 scl 5 sda 4 default
-- i2c1 scl 3 sda 2
-- battery 28
-- uart0 txd 0 rxd 1 lidar
-- uart1 txd 8 rxd 9 bus servo
-
-### PCA9685 i2c pwm controller support
-
-The PCA9685 i2c pwm controller is used as an output extender. The pwm channels are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685. Check out the pico_zio_config.h and lib/pwm/pwm.h.
-
-    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
-    #define PWM_FREQUENCY 100                   // PWM Frequency
-    #define PCA_BASE 100                        // enable PCA9685 support
-
-### ZIO qwiic 4 dc motor drive support
-
-    #define USE_GENERIC_2_IN_MOTOR_DRIVER
-
-    #define MOTOR1_PWM  100
-    #define MOTOR1_IN_A 101
-    #define MOTOR1_IN_B 102
-    #define MOTOR2_PWM  106
-    #define MOTOR2_IN_A 104
-    #define MOTOR2_IN_B 105
-    #define MOTOR3_PWM  107
-    #define MOTOR3_IN_A 108
-    #define MOTOR3_IN_B 109
-    #define MOTOR4_PWM  113
-    #define MOTOR4_IN_A 111
-    #define MOTOR4_IN_B 112
-    #define MOTOR_STBY_1 103
-    #define MOTOR_STBY_2 110
-
-    #define BOARD_INIT_LATE { \
-    setLevel(MOTOR_STBY_1, HIGH); \
-    setLevel(MOTOR_STBY_2, HIGH); \
-    }
-
-
-    PCA9685  --  TB6612       PCA9685  --   TB6612
-    0        --  PWMA1         8       --   A2IN1
-    1        --  A1IN1         9       --   A2IN2
-    2        --  A1IN2         10      --   STBY2
-    3        --  STBY1         11      --   B2IN1
-    4        --  B1IN1         12      --   B2IN2
-    5        --  B1IN2         13      --   PWMB2
-    6        --  PWMB1         14      --   IO14
-    7        --  PWMA2         15      --   IO15
-
 ## Custom configuration
 
-It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
 
 firmware/platformio.ini
 
@@ -298,7 +149,7 @@ Build and upload.
     cd firmware
     pio run -e myrobot -t upload
 
-### if you want to revert to micro-ROS serial transport
+### if you want to use micro-ROS serial transport
 
 hardware/platformio.ini
 
@@ -319,11 +170,182 @@ config/custom/myrobot_config.h
     // #define USE_SYSLOG
     // #define USE_LIDAR_UDP
 
-### if you do not want to use esp32 ADC to measure battery voltage
+### if you do not want to use on-chip ADC to measure battery voltage
 
 config/custom/myrobot_config.h
 
     // #define BATTERY_PIN 33
+
+## Configuration examples
+
+The following are examples which you may modify to create your own.
+
+- gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
+- esp32_config.h - 2WD, esp32 dev board and MPU6050.
+- pico_config.h - 2WD, pico and MPU6050.
+- pico_zio_config.h - Mecanum, pico, MPU6050 and PCA9685 i2c pwm based Zio Qwiic 4 DC Motor Controller.
+
+Most i/o pins on these micro-controllers are configurable with some limitation. The following lists are i/o pins assignments used in configuration examples. You may modify the i/o pins assignment, motors and sensors for different robots.
+
+### gendrv i/o pins assignment
+
+- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
+- encoder 34 35 16 27, power 5V gnd
+- i2c scl 33 sda 32, power 3.3v gnd
+- battery INA219
+- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
+
+### esp32 i/o pins assignment
+
+- motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
+- encoder 35 34 39 36 32 27 26 25, power 5V gnd
+- i2c scl 22 sda 21, power 3.3v gnd
+- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
+- lidar 14
+
+For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
+
+    #define MOTOR3_ENCODER_A -1
+    #define MOTOR3_ENCODER_B -1
+
+    #define MOTOR4_ENCODER_A -1
+    #define MOTOR4_ENCODER_B -1
+
+    #ifdef USE_BTS7960_MOTOR_DRIVER
+      #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR3_IN_A -1
+      #define MOTOR3_IN_B -1
+
+      #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR4_IN_A -1
+      #define MOTOR4_IN_B -1
+    #endif
+
+### pico i/o pins assignment
+
+- motor 20 21 22 27 16 17 18 19
+- encoder 6 7 10 11 12 13 14 15, encoder pins pair must be consecutive
+- i2c0 scl 5 sda 4 default
+- i2c1 scl 3 sda 2
+- battery 28
+- uart0 txd 0 rxd 1 lidar
+- uart1 txd 8 rxd 9 bus servo
+
+### PCA9685 i2c pwm controller support
+
+The PCA9685 i2c pwm controller is used as an output extender. The pwm channels are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685. Check out the pico_zio_config.h and lib/pwm/pwm.h.
+
+### ZIO qwiic 4 dc motor drive support
+
+    #define USE_GENERIC_2_IN_MOTOR_DRIVER
+    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
+    #define PWM_FREQUENCY 100                   // PWM Frequency
+    #define PCA_BASE 100                        // enable PCA9685 support
+
+    #define MOTOR1_PWM  100
+    #define MOTOR1_IN_A 101
+    #define MOTOR1_IN_B 102
+    #define MOTOR2_PWM  106
+    #define MOTOR2_IN_A 104
+    #define MOTOR2_IN_B 105
+    #define MOTOR3_PWM  107
+    #define MOTOR3_IN_A 108
+    #define MOTOR3_IN_B 109
+    #define MOTOR4_PWM  113
+    #define MOTOR4_IN_A 111
+    #define MOTOR4_IN_B 112
+    #define MOTOR_STBY_1 103
+    #define MOTOR_STBY_2 110
+
+    #define BOARD_INIT_LATE { \
+    setLevel(MOTOR_STBY_1, HIGH); \
+    setLevel(MOTOR_STBY_2, HIGH); \
+    }
+
+    PCA9685  --  TB6612       PCA9685  --   TB6612
+    0        --  PWMA1         8       --   A2IN1
+    1        --  A1IN1         9       --   A2IN2
+    2        --  A1IN2         10      --   STBY2
+    3        --  STBY1         11      --   B2IN1
+    4        --  B1IN1         12      --   B2IN2
+    5        --  B1IN2         13      --   PWMB2
+    6        --  PWMB1         14      --   IO14
+    7        --  PWMA2         15      --   IO15
+
+### Waveshare pico motor driver support
+
+    #define USE_GENERIC_2_IN_MOTOR_DRIVER
+    #define PWM_BITS 12                         // PWM Resolution of the microcontroller
+    #define PWM_FREQUENCY 100                   // PWM Frequency
+    #define PCA_BASE 100                        // enable PCA9685 support
+
+    #define MOTOR1_PWM  100
+    #define MOTOR1_IN_A 101
+    #define MOTOR1_IN_B 102
+
+    #define MOTOR2_PWM  103
+    #define MOTOR2_IN_A 104
+    #define MOTOR2_IN_B 105
+
+    #define MOTOR3_PWM  106
+    #define MOTOR3_IN_A 107
+    #define MOTOR3_IN_B 108
+
+    #define MOTOR4_PWM  109
+    #define MOTOR4_IN_A 110
+    #define MOTOR4_IN_B 111
+
+## Supported robot types
+
+- 2wd - 2 wheel drive robot.
+- 4wd - 4 wheel drive robot.
+- mecanum - Mecanum drive robot.
+
+The PID algorithm is used to control the motors speed.
+
+## Supported motor drivers
+
+- 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
+- 1 Direction pin(INA) and 1 PWM(ENABLE) pin
+- 2 PWM pins (INA, INB) - BTS7970, A4950 (<40V), DRV8833 (<10V), TB6612 with PWM pin pull-high
+- ESC - brush-less motor
+
+The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins used.
+
+## Supported sensors
+
+- IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
+- compass - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
+- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven
+- battery - on-chip ADC, INA219
+- ultrasonic - HC-SR04
+- lidar - ldlidar LD19/D300
+
+The IMU and compass senors are directional. They must be mounted in correct orientation.
+
+## Hardware requirements to build mobile robots with navigation control under ROS2
+
+### 1. odometry and localization sensors
+
+The following sensors are required for a typical navigation robot setup:
+
+- wheel encoder: e.g. motor with hall-effect encoders
+- IMU sensor: e.g. MPU6050
+- lidar sensor: e.g. ldlidar LD19
+
+### 2. power and motor driver
+
+- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
+- motor driver: e.g. A4950 (<40V), TB6612 (<15V>), DRV8833 (<10V)
+- motors: e.g. gear motors with encoder
+- power regulator: for 5V supply
+- wheels
+- chassis
+
+### 3. controller boards
+
+- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
+- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experienced designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
 ## Improve esp32 ADC accuracy with calibration
 
