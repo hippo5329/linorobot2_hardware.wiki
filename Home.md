@@ -256,6 +256,8 @@ The PID algorithm is used to control the motors speed.
 
 The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins used.
 
+The 6 pins headers on most motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
+
 ## Supported sensors
 
 - IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
