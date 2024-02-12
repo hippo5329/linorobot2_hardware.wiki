@@ -104,7 +104,11 @@ After it is connected to the agent, you may check the topics it published.
 
 ## Custom configuration
 
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is suggested to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. Add an entry to the end of firmware/platformio.ini. Add an entry to config/config.h before the LINO_BASE. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h . Make changes to your custom configuration file. The following is an example for esp32 project.
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. The following is an example for esp32 project.
+
+1. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h.
+2. Add an entry to config/config.h between the user barriers near the end.
+3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
 
 config/custom/myrobot_config.h
 
@@ -120,18 +124,26 @@ config/custom/myrobot_config.h
 
 config/config.h
 
+    // add maintainer configurations above this line
+    // this barrier helps to reduce user merge conflict
+    // add user configurations below this line
+
     // Add myrobot here
     #ifdef USE_MYROBOT_CONFIG
         #include "custom/myrobot_config.h"
     #endif
 
+    // add user configurations above this line
     // this should be the last one
     #ifndef LINO_BASE
-        #include "lino_base_config.h"
-    #endif
 
 firmware/platformio.ini
 
+    ; add maintainer configurations above this line
+    ; this barrier helps to reduce user merge conflict
+    ; add user configurations below this line
+
+    ; Add myrobot here
     [env:myrobot]
     platform = espressif32
     board = esp32dev
@@ -257,7 +269,7 @@ The PID algorithm is used to control the motors speed.
 The 2 PWM pins driver is recommended to reduce the number of I/O pins used.
 The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender.
 
-The 6 pins headers on most motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
+The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
 
 ## Supported sensors
 
