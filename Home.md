@@ -187,12 +187,12 @@ config/custom/myrobot_config.h
 
 ## Configuration examples
 
-The following are examples which you may modify to create your own.
+The following are examples which you may use as a template to create your own.
 
 - gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
 - esp32_config.h - 2WD, esp32 dev board and MPU6050.
 - pico_config.h - 2WD, pico and MPU6050.
-- pico_zio_config.h - Mecanum, pico, MPU6050 and PCA9685 i2c pwm based Zio Qwiic 4 DC Motor Controller.
+- pico_zio_config.h - Mecanum, pico, MPU6050 and PCA9685 i2c pwm based Zio qwiic 4 DC Motor Controller.
 
 Most i/o pins on these micro-controllers are configurable with some limitation. The following lists are i/o pins assignments used in configuration examples. You may modify the i/o pins assignment, motors and sensors for different robots.
 
