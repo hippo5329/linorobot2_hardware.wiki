@@ -254,7 +254,8 @@ The PID algorithm is used to control the motors speed.
 - 2 PWM pins (INA, INB) - BTS7970, A4950 (<40V), DRV8833 (<10V), TB6612 with PWM pin pull-high
 - ESC - brush-less motor
 
-The 2 PWM pins driver is recommended for esp32 to reduce the number of I/O pins used.
+The 2 PWM pins driver is recommended to reduce the number of I/O pins used.
+The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender.
 
 The 6 pins headers on most motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
 
