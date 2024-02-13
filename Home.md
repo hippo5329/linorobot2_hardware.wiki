@@ -92,8 +92,7 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 2. Add an entry to config/config.h between the user barriers near the end.
 3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
 
-    cd linorobot2_hardware/config/custom
-    cp esp32_config.h myrobot_config.h
+    cp config/custom/esp32_config.h config/custom/myrobot_config.h
 
 Edit the following files.
 
@@ -354,7 +353,7 @@ The following sensors are required for a typical navigation robot setup:
 
 Skip this section if you do not use the esp32 ADC to measure the battery voltage.
 
-We use the esp32 ADC to measure the battery voltage. The esp32 ADC accuracy can be improved by [calibration](https://github.com/e-tinkers/esp32-adc-calibrate) with a DAC. The adc_calibrate utility is used to generate the calibration data. You should do the calibration before building the robot. Please note the OTA and syslog are not supported in this utility.
+We use the esp32 ADC to measure the battery voltage. The esp32 ADC accuracy can be improved by [calibration](https://github.com/e-tinkers/esp32-adc-calibrate) with a DAC. The adc_calibrate utility is used to generate the calibration data. You should do the calibration before building the robot. Please note the OTA and syslog are not supported in this utility. The adc_calibrate utility will include the firmware/platformio.ini. There is no need to edit the adc_calibrate/platformio.ini for your custom configuration.
 
 Connect pin 25 DAC1 output to battery ADC input pin 33 with a jumper wire during calibration. Build and upload the adc_calibrate with USB cable.
 
@@ -488,7 +487,7 @@ You should test the motors and all the sensors after the hardware is assembled. 
 
 Before proceeding, **ensure that your robot is elevated and the wheels aren't touching the ground**.
 
-The test_motors utility will spin the motors forward and backward alternately without user intervention. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and distance to full stop. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. If you have enough space, you may put the robot on the ground to watch it spins.
+The test_motors utility will spin the motors forward and backward alternately without user intervention. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and distance to full stop. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. If you have enough space, you may put the robot on the ground to watch it spins. The test_motors utility will include the firmware/platformio.ini. There is no need to edit the test_motors/platformio.ini for your custom configuration.
 
 Build and upload with
 
@@ -545,7 +544,7 @@ You can see that the distance to full stop is much longer without USE_SHORT_BRAK
 
 ### Test the other sensors
 
-The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence.
+The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence. The test_sensors utility will include the firmware/platformio.ini. There is no need to edit the test_sensors/platformio.ini for your custom configuration.
 
 Build and upload with
 
