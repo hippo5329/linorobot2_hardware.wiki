@@ -29,17 +29,34 @@ In traditional robot builds, there are robot computers (such as raspberry pi, je
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
-## Quick start
-
-Install [ROS2](https://github.com/hippo5329/linorobot2_hardware/wiki#install-ros2) and
-[linorobot2](https://github.com/hippo5329/linorobot2_hardware/wiki#install-hippo5329linorobot2).
-The micro-ROS agent will be installed.
-Make sure the ROS2 setup is sourced.
+## Installation
 
 Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
 
     sudo apt remove brltty -y
     sudo apt install python3-venv build-essential cmake git curl -y
+
+Install [ROS2](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html). Make sure the ROS2 setup is sourced.
+
+    sudo apt update && sudo apt install -y curl
+    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+    sudo apt update
+    sudo apt install -y ros-humble-desktop ros-dev-tools python3-colcon-common-extensions python3-pip
+    sudo apt update
+    sudo rosdep init
+    rosdep update
+    source /opt/ros/humble/setup.bash
+    echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+    source ~/.bashrc
+
+Install [linorobot2](https://github.com/hippo5329/linorobot2.git). Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
+
+    source /opt/ros/humble/setup.bash
+    cd /tmp
+    wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
+    bash install_linorobot2.bash 2wd ld19
+    source ~/.bashrc
 
 Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode) (which will install PlatformIO CLI automatically). Or install only [PlatformIO CLI](https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html#super-quick-macos-linux) with the following,
 
@@ -48,8 +65,8 @@ Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=v
 
 Add platformio to $PATH in .bashrc.
 
-    echo "PATH=\"\$PATH:\$HOME/.platformio/penv/bin\"" >> $HOME/.bashrc
-    source $HOME/.bashrc
+    echo "PATH=\"\$PATH:\$HOME/.platformio/penv/bin\"" >> ~/.bashrc
+    source ~/.bashrc
 
 Install [PlatformIO udev rules](https://docs.platformio.org/en/latest/core/installation/udev-rules.html).
 
@@ -62,45 +79,10 @@ Clone the source.
 
     git clone https://github.com/hippo5329/linorobot2_hardware.git
 
-Assume we are using the esp32 configuration. Update the configuration file with your wifi keys and servers IP.
-
-linorobot2_hardware/config/custom/esp32_config.h
-
-    #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
-    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
-    #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
-    #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
-
-Build and upload with USB cable connected to the esp32 board. You should try this on a esp32 dev board before building the robot.
+Try build to verify the installation.
 
     cd linorobot2_hardware/firmware
-    pio run -e esp32 -t upload
-
-Open serial monitor. It will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
-
-    WIFI connected
-    IP address: 192.168.1.101
-
-The LED on esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
-Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
-[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
-
-    # Run a micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-
-The IP address is also displayed in the micro-ROS agent message.
-
-    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
-    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
-    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
-    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
-    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
-    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
-
-After it is connected to the agent, you may check the topics it published.
-
-    ros2 topic list
-    ros2 topic echo /imu/data
+    pio run -e esp32
 
 ## Custom configuration
 
@@ -110,7 +92,12 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 2. Add an entry to config/config.h between the user barriers near the end.
 3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
 
-config/custom/myrobot_config.h
+    cd linorobot2_hardware/config/custom
+    cp esp32_config.h myrobot_config.h
+
+Edit the following files.
+
+config/custom/myrobot_config.h  // replace esp32 with myrobot. Update the i/o pins, motors and sensors configuration.
 
     #ifndef MYROBOT_CONFIG_H
     #define MYROBOT_CONFIG_H
@@ -122,13 +109,13 @@ config/custom/myrobot_config.h
     ...
     #endif
 
-config/config.h
+config/config.h  // add myrbot
 
     // add maintainer configurations above this line
     // this barrier helps to reduce user merge conflict
     // add user configurations below this line
 
-    // Add myrobot here
+    // Copy esp32 and add myrobot here
     #ifdef USE_MYROBOT_CONFIG
         #include "custom/myrobot_config.h"
     #endif
@@ -137,13 +124,13 @@ config/config.h
     // this should be the last one
     #ifndef LINO_BASE
 
-firmware/platformio.ini
+firmware/platformio.ini  // add myrobot
 
     ; add maintainer configurations above this line
     ; this barrier helps to reduce user merge conflict
     ; add user configurations below this line
 
-    ; Add myrobot here
+    ; Copy esp32 and add myrobot here
     [env:myrobot]
     platform = espressif32
     board = esp32dev
@@ -164,10 +151,47 @@ firmware/platformio.ini
         -I ../config
         -D USE_MYROBOT_CONFIG
 
-Build and upload.
+## Build, upload and connect esp32 to wifi transport
+
+Assume we are using myrobot custom configuration. Update the configuration file with your wifi keys and servers IP.
+
+config/custom/myrobot_config.h
+
+    #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
+    #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+
+Build and upload with USB cable connected to the esp32 board. You should try this on a esp32 dev board before building the robot.
 
     cd firmware
     pio run -e myrobot -t upload
+
+Open serial monitor. It will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
+
+    WIFI connected
+    IP address: 192.168.1.101
+
+The LED on esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
+Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
+[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
+
+    # Open another terminal. Run the micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+
+The IP address is also displayed in the micro-ROS agent message.
+
+    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
+    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
+    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
+    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
+    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
+    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
+
+After it is connected to the agent, you may check the topics it published.
+
+    ros2 topic list
+    ros2 topic echo /imu/data
 
 ### if you want to use micro-ROS serial transport
 
@@ -180,6 +204,11 @@ config/custom/myrobot_config.h
 
     // #define USE_WIFI_TRANSPORT  // use micro-ROS wifi transport
     #define BAUDRATE 230400
+
+Build and upload. Then connect it to serial transport.
+
+    # Open another terminal. Run the micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 230400
 
 ### if you do not want wifi, remote update, remote syslog and lidar udp forwarder
 
@@ -196,6 +225,22 @@ config/custom/myrobot_config.h
 
     // #define BATTERY_PIN 33
 
+## Build, upload and connect pico to serial transport
+
+Copy pico configuration to create myrobot custom configuration.
+
+Build and upload with USB cable connected to the pico board.
+
+    cd firmware
+    pio run -e myrobot -t upload
+
+The LED on pico dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
+Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
+[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
+
+    # Open another terminal. Run the micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
+
 ## Configuration examples
 
 The following are examples which you may use as a template to create your own.
@@ -203,7 +248,6 @@ The following are examples which you may use as a template to create your own.
 - gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
 - esp32_config.h - 2WD, esp32 dev board and MPU6050.
 - pico_config.h - 2WD, pico and MPU6050.
-- pico_zio_config.h - Mecanum, pico, MPU6050 and PCA9685 i2c pwm based Zio qwiic 4 DC Motor Controller.
 
 Most i/o pins on these micro-controllers are configurable with some limitation. The following lists are i/o pins assignments used in configuration examples. You may modify the i/o pins assignment, motors and sensors for different robots.
 
@@ -306,7 +350,7 @@ The following sensors are required for a typical navigation robot setup:
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experienced designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
-## Improve esp32 ADC accuracy with calibration
+## Improve esp32 ADC accuracy with calibration - Optional
 
 Skip this section if you do not use the esp32 ADC to measure the battery voltage.
 
@@ -353,7 +397,7 @@ The serial monitor will show the generated calibration table.
 
  Remove the DAC1 jumper wire after calibration.
 
-## Enable remote syslog server
+## Enable remote syslog server - Optional
 
 Edit syslog server config on your PC. Add udp service and template to the end of this file.
 
@@ -380,7 +424,7 @@ If WIFI is setup correctly, you should see syslog messages like this
 
 Here 192.168.1.101 is the ip address of the esp32 controller.
 
-## Switch to remote upload using ArduinoOTA
+## Switch to remote upload using ArduinoOTA - Optional
 
 After the esp32 connected to wifi. Find the esp32 IP address from serial monitor or syslog messages. Modify the project configuration to espota protocol and the esp32 IP address.
 
@@ -436,7 +480,7 @@ WHEEL3 WHEEL4 (4WD)
 
 --------------BACK--------------
 
-## Test the motors and all the sensors
+## Test the motors and sensors
 
 You should test the motors and all the sensors after the hardware is assembled. There are two diagnosis utilities to test the motors and all the sensors, including encoder, IMU, MAG, battery and ultrasonic range sensors. The syslog and OTA are supported in these two utilities. You may switch between firmware and utilities with OTA and read the result from syslog without an USB cable connected.
 
@@ -499,7 +543,7 @@ Result without USE_SHORT_BRAKE
 
 You can see that the distance to full stop is much longer without USE_SHORT_BRAKE. The robot might collide and it can be dangerous in some cases. The short brake mode (aka slow decay) also provides better speed control. Check out this [current decay mode](https://learn.adafruit.com/improve-brushed-dc-motor-performance/current-decay-mode).
 
-### Test all the other sensors
+### Test the other sensors
 
 The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence.
 
@@ -515,36 +559,6 @@ Output
      BAT 12.59V RANGE  0.22m
 
 Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. In normal stand, the Z reading should be the largest positive. Move the robot front up, the X reading should be the largest positive. Move the robot left up, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
-
-## Install ROS2
-
-Follow the ROS2 [Install guide](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
-
-    sudo apt update && sudo apt install -y curl
-    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
-    sudo apt update
-    sudo apt install -y ros-humble-desktop ros-dev-tools python3-colcon-common-extensions python3-pip
-    sudo apt update
-    sudo rosdep init
-    rosdep update
-    source /opt/ros/humble/setup.bash
-
-Remember to source the ROS2 setup before using any ROS2 commands. Or add it to .bashrc.
-
-    echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
-
-## Install hippo5329/linorobot2
-
-Follow [hippo5329/linorobot2](https://github.com/hippo5329/linorobot2.git) README to install linorobot2. This will build the micro-ROS agent and install the lidar driver.
-
-For gendrv and esp32 examples,
-
-    source /opt/ros/humble/setup.bash
-    cd /tmp
-    wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
-    bash install_linorobot2.bash 2wd ld19
-    source ~/.bashrc
 
 ## Bring up the robot
 
@@ -564,7 +578,7 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
 
-## PlatformIO IDE for VSCode installation
+## PlatformIO IDE for VSCode installation - Optional
 
 This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
 You may check the guide [VSCode and Docker](https://docs.ros.org/en/humble/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
@@ -603,15 +617,23 @@ The pwm outputs of micro-controller and PCA9685 are combined and controlled with
     void setPWMFreq(float freq); // analogWriteFrequency()
 
 The pwm channels on PCA9685 are mapped to PCA_BASE, which is default to 100. So the pin number of pwm0 on PCA9685 is 100 and the pin number of pwm15 on PCA9685 is 115. The PWM_BITS is fixed to 12 for PCA9685.
-The PCA9685 driver is enabled with PCA_BASE. Check the pico_zio_config.h.
+The PCA9685 driver is enabled with PCA_BASE.
 
     #define PWM_BITS 12                         // PWM Resolution of the microcontroller
     #define PWM_FREQUENCY 100                   // PWM Frequency
     #define PCA_BASE 100                        // enable PCA9685 support
 
+During initilal debugging, you may enable debug output of the Adafruit PWM driver with the ENABLE_DEBUG_OUTPUT build_flags in the platfromio.ini. Like this,
+
+    build_flags =
+        -I ../config
+        -D USE_ESP32_CONFIG
+        -D ENABLE_DEBUG_OUTPUT
+
 ### ZIO qwiic 4 dc motor controller
 
-[Zio qwiic 4-Channel DC Motor Controller](https://github.com/ZIOCC/Qwiic_4-Ch_DC_Motor_Controller) is a qwiic interface with 4 DC motors drivers. It is based on PCA9685 and TB6612.
+[Zio qwiic 4-Channel DC Motor Controller](https://github.com/ZIOCC/Qwiic_4-Ch_DC_Motor_Controller) is a qwiic interface with 4 DC motors drivers.
+It is based on PCA9685 and TB6612. The STBY pins must be set to HIGH to enable motor outputs.
 
     #define USE_GENERIC_2_IN_MOTOR_DRIVER
     #define PWM_BITS 12                         // PWM Resolution of the microcontroller
