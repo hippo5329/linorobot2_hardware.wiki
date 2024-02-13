@@ -86,7 +86,7 @@ Try build to verify the installation.
 
 ## Custom configuration
 
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is an example for esp32 project.
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with wifi transport, 2WD, esp32 dev board and MPU6050.
 
 1. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h.
 2. Add an entry to config/config.h between the user barriers near the end.
@@ -152,7 +152,7 @@ firmware/platformio.ini  // add myrobot
 
 ## Build, upload and connect esp32 to wifi transport
 
-Assume we are using myrobot custom configuration. Update the configuration file with your wifi keys and servers IP.
+Assume we are using myrobot custom configuration copied from esp32. Update the configuration file with your wifi keys and servers IP.
 
 config/custom/myrobot_config.h
 
@@ -244,9 +244,9 @@ Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, t
 
 The following are examples which you may use as a template to create your own.
 
-- gendrv_config.h - 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- esp32_config.h - 2WD, esp32 dev board and MPU6050.
-- pico_config.h - 2WD, pico and MPU6050.
+- gendrv_config.h - wifi transport, 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
+- esp32_config.h - wifi transport, 2WD, esp32 dev board and MPU6050.
+- pico_config.h - serial transport, 2WD, pico and MPU6050.
 
 Most i/o pins on these micro-controllers are configurable with some limitation. The following lists are i/o pins assignments used in configuration examples. You may modify the i/o pins assignment, motors and sensors for different robots.
 
