@@ -84,19 +84,29 @@ Try build to verify the installation.
     cd linorobot2_hardware/firmware
     pio run -e esp32
 
+## Configuration examples
+
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
+
+- esp32_config.h - serial transport, 2WD, esp32 dev board and MPU6050.
+- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board and MPU6050.
+- pico_config.h - serial transport, 2WD, pico and MPU6050.
+- gendrv_config.h - serial transport, 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
+- gendrv_wifi_config.h - wifi transport, 2WD, waveshare general driver for robots.
+
 ## Custom configuration
 
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32_wifi example configuration, which built with wifi transport, 2WD, esp32 dev board and MPU6050.
+It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board and MPU6050.
 
-1. Take the esp32_wifi_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h.
+1. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h.
 2. Add an entry to config/config.h between the user barriers near the end.
 3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
 
-    cp config/custom/esp32_wifi_config.h config/custom/myrobot_config.h
-
 Edit the following files.
 
-config/custom/myrobot_config.h  // replace esp32_wifi with myrobot. Update the i/o pins, motors and sensors configuration.
+    cp config/custom/esp32_config.h config/custom/myrobot_config.h
+
+config/custom/myrobot_config.h  // replace esp32 with myrobot. Update the i/o pins, motors and sensors configuration.
 
     #ifndef MYROBOT_CONFIG_H
     #define MYROBOT_CONFIG_H
@@ -114,7 +124,7 @@ config/config.h  // add myrbot
     // this barrier helps to reduce user merge conflict
     // add user configurations below this line
 
-    // Copy esp32_wifi and add myrobot here
+    // Copy esp32 and add myrobot here
     #ifdef USE_MYROBOT_CONFIG
         #include "custom/myrobot_config.h"
     #endif
@@ -129,30 +139,60 @@ firmware/platformio.ini  // add myrobot
     ; this barrier helps to reduce user merge conflict
     ; add user configurations below this line
 
-    ; Copy esp32_wifi and add myrobot here
+    ; Copy esp32 and add myrobot here
     [env:myrobot]
     platform = espressif32
     board = esp32dev
-    board_build.f_flash = 80000000L
-    board_build.flash_mode = qio
-    board_build.partitions = min_spiffs.csv
-    monitor_speed = 115200
-    upload_port = /dev/ttyUSB0
-    upload_protocol = esptool
-    ; upload_protocol = espota
-    ; upload_port = 192.168.1.101
-    board_microros_transport = wifi
-    ; board_microros_distro = humble
-    lib_deps =
-        ${env.lib_deps}
-        madhephaestus/ESP32Encoder
+    ...
     build_flags =
         -I ../config
         -D USE_MYROBOT_CONFIG
 
+## Build, upload and connect esp32 to serial transport
+
+Copy esp32 configuration to create myrobot custom configuration.
+
+Build and upload with USB cable connected to the esp32 board.
+
+    cd firmware
+    pio run -e myrobot -t upload
+
+The LED on esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
+Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
+[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
+
+    # Open another terminal. Run the micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 115200
+
+After it is connected to the agent, you may check the topics it published.
+
+    ros2 topic list
+    ros2 topic echo /imu/data
+
+## Build, upload and connect pico to serial transport
+
+Copy pico configuration to create myrobot custom configuration.
+
+Build and upload with USB cable connected to the pico board.
+
+    cd firmware
+    pio run -e myrobot -t upload
+
+The LED on pico dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
+Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
+[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
+
+    # Open another terminal. Run the micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
+
+After it is connected to the agent, you may check the topics it published.
+
+    ros2 topic list
+    ros2 topic echo /imu/data
+
 ## Build, upload and connect esp32 to wifi transport
 
-Assume we are using myrobot custom configuration copied from esp32_wifi. Update the configuration file with your wifi keys and servers IP.
+Copy esp32_wifi configuration to create myrobot custom configuration. Update the configuration file with your wifi keys and servers IP.
 
 config/custom/myrobot_config.h
 
@@ -192,24 +232,17 @@ After it is connected to the agent, you may check the topics it published.
     ros2 topic list
     ros2 topic echo /imu/data
 
-### if you want to use micro-ROS serial transport
+### if you want to switch to micro-ROS serial transport, but keep the wifi, remote update etc
 
 hardware/platformio.ini
 
-    monitor_speed = 230400
     ; board_microros_transport = wifi
 
 config/custom/myrobot_config.h
 
     // #define USE_WIFI_TRANSPORT  // use micro-ROS wifi transport
-    #define BAUDRATE 230400
 
-Build and upload. Then connect it to serial transport.
-
-    # Open another terminal. Run the micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 230400
-
-### if you do not want wifi, remote update, remote syslog and lidar udp forwarder
+### if you want to disable wifi, remote update, remote syslog and lidar udp forwarder
 
 config/custom/myrobot_config.h
 
@@ -224,41 +257,9 @@ config/custom/myrobot_config.h
 
     // #define BATTERY_PIN 33
 
-## Build, upload and connect pico to serial transport
+## i/o pins assignment
 
-Copy pico configuration to create myrobot custom configuration.
-
-Build and upload with USB cable connected to the pico board.
-
-    cd firmware
-    pio run -e myrobot -t upload
-
-The LED on pico dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
-Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
-[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
-
-    # Open another terminal. Run the micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
-
-## Configuration examples
-
-The following are examples which you may use as a template to create your own.
-
-- gendrv_config.h - serial transport, 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- gendrv_wifi_config.h - wifi transport, 2WD, waveshare general driver for robots.
-- esp32_config.h - serial transport, 2WD, esp32 dev board and MPU6050.
-- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board and MPU6050.
-- pico_config.h - serial transport, 2WD, pico and MPU6050.
-
-Most i/o pins on these micro-controllers are configurable with some limitation. The following lists are i/o pins assignments used in configuration examples. You may modify the i/o pins assignment, motors and sensors for different robots.
-
-### gendrv i/o pins assignment
-
-- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
-- encoder 34 35 16 27, power 5V gnd
-- i2c scl 33 sda 32, power 3.3v gnd
-- battery INA219
-- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
+Most i/o pins on the micro-controllers are configurable with some limitation. The following lists are the i/o pins assignments used in configuration examples. You may modify the i/o pins assignment for different robots.
 
 ### esp32 i/o pins assignment
 
@@ -295,6 +296,14 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 - battery 28,  divider 12V-33k-10k-gnd
 - uart0 txd 0 rxd 1 lidar
 - uart1 txd 8 rxd 9 bus servo
+
+### gendrv i/o pins assignment
+
+- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
+- encoder 34 35 16 27, power 5V gnd
+- i2c scl 33 sda 32, power 3.3v gnd
+- battery INA219
+- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
 
 ## Supported robot types
 
@@ -350,6 +359,133 @@ The following sensors are required for a typical navigation robot setup:
 
 - all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experienced designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
+
+## Build the robot
+
+For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_hardware#building-the-robot).
+
+### Robot orientation
+
+Robot Orientation:
+
+-------------FRONT-------------
+
+WHEEL1 WHEEL2 (2WD)
+
+WHEEL3 WHEEL4 (4WD)
+
+--------------BACK--------------
+
+## Test the motors and sensors
+
+You should test the motors and all the sensors after the robot hardware is assembled. There are two diagnosis utilities to test the motors and sensors, including encoder, IMU, MAG, battery and ultrasonic range sensors. The syslog and OTA are supported in these two utilities. You may switch between firmware and utilities with OTA and read the result from syslog without an USB cable connected.
+
+### Test the motors and encoders
+
+Before proceeding, **ensure that your robot is elevated and the wheels aren't touching the ground**.
+
+The test_motors utility will spin the motors forward and backward alternately every 10 seconds without user intervention. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and distance to full stop. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. If you have enough space, you may put the robot on the ground to watch it spins. The test_motors utility will include the firmware/platformio.ini. There is no need to edit the test_motors/platformio.ini for your custom configuration.
+
+Build and upload with
+
+    cd test_motors
+    pio run -e myrobot -t upload
+    pio device monitor
+
+Result with USE_SHORT_BRAKE
+
+    MOTOR1 FWD RPM    155.2     -8.3      0.0      0.0
+    MOTOR1 FWD RPM    160.9      0.0      0.0      0.0
+    MOTOR1 FWD RPM    160.6      0.0      0.0      0.0
+    MOTOR1 FWD RPM    161.2      0.0      0.0      0.0
+    MOTOR1 FWD RPM    160.9      0.0      0.0      0.0
+    MOTOR1 FWD RPM    160.7      0.0      0.0      0.0
+    MOTOR1 FWD RPM    158.6      0.0      0.0      0.0
+    MOTOR1 FWD RPM    157.8      0.0      0.0      0.0
+    MOTOR1 SPEED   0.46 m/s   4.13 rad/s STOP  0.014 m
+    MOTOR2 FWD RPM      4.8    143.2      0.0      0.0
+    MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
+    MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
+    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
+    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
+    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
+    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
+    MOTOR2 FWD RPM      0.0    166.5      0.0      0.0
+    MOTOR2 SPEED   0.49 m/s   4.36 rad/s STOP  0.024 m
+    MOTOR1 REV RPM   -153.1      8.2      0.0      0.0
+    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
+    MOTOR1 REV RPM   -159.4      0.0      0.0      0.0
+    MOTOR1 REV RPM   -159.9      0.0      0.0      0.0
+    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
+    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
+    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
+    MOTOR1 REV RPM   -159.9      0.0      0.0      0.0
+    MOTOR1 SPEED  -0.47 m/s  -4.19 rad/s STOP -0.014 m
+    MOTOR2 REV RPM     -4.7   -122.6      0.0      0.0
+    MOTOR2 REV RPM      0.0   -162.1      0.0      0.0
+    MOTOR2 REV RPM      0.0   -162.0      0.0      0.0
+    MOTOR2 REV RPM      0.0   -162.0      0.0      0.0
+    MOTOR2 REV RPM      0.0   -162.2      0.0      0.0
+    MOTOR2 REV RPM      0.0   -162.7      0.0      0.0
+    MOTOR2 REV RPM      0.0   -162.4      0.0      0.0
+    MOTOR2 REV RPM      0.0   -162.3      0.0      0.0
+    MOTOR2 SPEED  -0.48 m/s  -4.25 rad/s STOP -0.023 m
+    MOTOR1 FWD RPM    154.6     -7.8      0.0      0.0
+
+Result without USE_SHORT_BRAKE
+
+    MOTOR1 SPEED   0.46 m/s   4.10 rad/s STOP  0.135 m
+    MOTOR2 SPEED   0.49 m/s   4.40 rad/s STOP  0.171 m
+
+You can see that the distance to full stop is much longer without USE_SHORT_BRAKE. The robot might collide and it can be dangerous in some cases. The short brake mode (aka slow decay) also provides better speed control. Check out this [current decay mode](https://learn.adafruit.com/improve-brushed-dc-motor-performance/current-decay-mode).
+
+### Test the other sensors
+
+The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence. The test_sensors utility will include the firmware/platformio.ini. There is no need to edit the test_sensors/platformio.ini for your custom configuration.
+
+Build and upload with
+
+    cd test_sensors
+    pio run -e myrobot -t upload
+    pio device monitor
+
+Output
+
+    ACC -0.77  0.69  9.47 GYR  0.00 -0.01  0.00 MAG -239.00 -326.00 -3.00
+     BAT 12.59V RANGE  0.22m
+
+Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. In normal stand, the Z reading should be the largest positive. Move the robot front up, the X reading should be the largest positive. Move the robot left up, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
+
+## Bring up the robot
+
+Build and upload the firmware.
+
+    cd firmware
+    pio run -e myrobot -t upload
+
+### teensy or pico with serial transport and ld19 lidar on the robot computer
+
+    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyACM0 lidar_serial_port:=/dev/ttyUSB0
+
+### esp32 with micro-ROS wifi transport and ld19 lidar udp server without a robot computer
+
+    ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=udp4 micro_ros_port:=8888 lidar_transport:=udp_server lidar_server_port:=8889
+
+### esp32 with serial transport and ld19 lidar
+
+To use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which USB serial port will be used for each purpose. If they have different USB ID, you may use udev rules to give them different device names to avoid confusion.
+
+    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1
+
+## Navigation and SLAM
+
+In another terminal, start slam.
+
+    ros2 launch linorobot2_navigation slam.launch.py
+
+In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
+
+    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
 
 ## Improve esp32 ADC accuracy with calibration - Optional
 
@@ -464,120 +600,6 @@ You will see upload command messages,
     14:34:34 [INFO]: Result: OK
     14:34:34 [INFO]: Success
     ========================= [SUCCESS] Took 20.84 seconds =========================
-
-## Build the robot
-
-For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_hardware#building-the-robot).
-
-### Robot orientation
-
-Robot Orientation:
-
--------------FRONT-------------
-
-WHEEL1 WHEEL2 (2WD)
-
-WHEEL3 WHEEL4 (4WD)
-
---------------BACK--------------
-
-## Test the motors and sensors
-
-You should test the motors and all the sensors after the hardware is assembled. There are two diagnosis utilities to test the motors and all the sensors, including encoder, IMU, MAG, battery and ultrasonic range sensors. The syslog and OTA are supported in these two utilities. You may switch between firmware and utilities with OTA and read the result from syslog without an USB cable connected.
-
-### Test the motors and encoders
-
-Before proceeding, **ensure that your robot is elevated and the wheels aren't touching the ground**.
-
-The test_motors utility will spin the motors forward and backward alternately without user intervention. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and distance to full stop. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. If you have enough space, you may put the robot on the ground to watch it spins. The test_motors utility will include the firmware/platformio.ini. There is no need to edit the test_motors/platformio.ini for your custom configuration.
-
-Build and upload with
-
-    cd test_motors
-    pio run -e myrobot -t upload
-    pio device monitor
-
-Result with USE_SHORT_BRAKE
-
-    MOTOR1 FWD RPM    155.2     -8.3      0.0      0.0
-    MOTOR1 FWD RPM    160.9      0.0      0.0      0.0
-    MOTOR1 FWD RPM    160.6      0.0      0.0      0.0
-    MOTOR1 FWD RPM    161.2      0.0      0.0      0.0
-    MOTOR1 FWD RPM    160.9      0.0      0.0      0.0
-    MOTOR1 FWD RPM    160.7      0.0      0.0      0.0
-    MOTOR1 FWD RPM    158.6      0.0      0.0      0.0
-    MOTOR1 FWD RPM    157.8      0.0      0.0      0.0
-    MOTOR1 SPEED   0.46 m/s   4.13 rad/s STOP  0.014 m
-    MOTOR2 FWD RPM      4.8    143.2      0.0      0.0
-    MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
-    MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
-    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
-    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
-    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
-    MOTOR2 FWD RPM      0.0    166.8      0.0      0.0
-    MOTOR2 FWD RPM      0.0    166.5      0.0      0.0
-    MOTOR2 SPEED   0.49 m/s   4.36 rad/s STOP  0.024 m
-    MOTOR1 REV RPM   -153.1      8.2      0.0      0.0
-    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
-    MOTOR1 REV RPM   -159.4      0.0      0.0      0.0
-    MOTOR1 REV RPM   -159.9      0.0      0.0      0.0
-    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
-    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
-    MOTOR1 REV RPM   -159.8      0.0      0.0      0.0
-    MOTOR1 REV RPM   -159.9      0.0      0.0      0.0
-    MOTOR1 SPEED  -0.47 m/s  -4.19 rad/s STOP -0.014 m
-    MOTOR2 REV RPM     -4.7   -122.6      0.0      0.0
-    MOTOR2 REV RPM      0.0   -162.1      0.0      0.0
-    MOTOR2 REV RPM      0.0   -162.0      0.0      0.0
-    MOTOR2 REV RPM      0.0   -162.0      0.0      0.0
-    MOTOR2 REV RPM      0.0   -162.2      0.0      0.0
-    MOTOR2 REV RPM      0.0   -162.7      0.0      0.0
-    MOTOR2 REV RPM      0.0   -162.4      0.0      0.0
-    MOTOR2 REV RPM      0.0   -162.3      0.0      0.0
-    MOTOR2 SPEED  -0.48 m/s  -4.25 rad/s STOP -0.023 m
-    MOTOR1 FWD RPM    154.6     -7.8      0.0      0.0
-
-Result without USE_SHORT_BRAKE
-
-    MOTOR1 SPEED   0.46 m/s   4.10 rad/s STOP  0.135 m
-    MOTOR2 SPEED   0.49 m/s   4.40 rad/s STOP  0.171 m
-
-You can see that the distance to full stop is much longer without USE_SHORT_BRAKE. The robot might collide and it can be dangerous in some cases. The short brake mode (aka slow decay) also provides better speed control. Check out this [current decay mode](https://learn.adafruit.com/improve-brushed-dc-motor-performance/current-decay-mode).
-
-### Test the other sensors
-
-The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence. The test_sensors utility will include the firmware/platformio.ini. There is no need to edit the test_sensors/platformio.ini for your custom configuration.
-
-Build and upload with
-
-    cd test_sensors
-    pio run -e myrobot -t upload
-    pio device monitor
-
-Output
-
-    ACC -0.77  0.69  9.47 GYR  0.00 -0.01  0.00 MAG -239.00 -326.00 -3.00
-     BAT 12.59V RANGE  0.22m
-
-Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. In normal stand, the Z reading should be the largest positive. Move the robot front up, the X reading should be the largest positive. Move the robot left up, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
-
-## Bring up the robot
-
-If you use the micro-ROS wifi transport and lidar udp server without a robot computer.
-
-    ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=udp4 micro_ros_port:=8888 lidar_transport:=udp_server lidar_server_port:=8889
-
-Or, to use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which port will be used for each purpose. If they have different USB ID, you may use udev rules to give them different device names to avoid confusion, (for teensy and pico, the base_serial_port is /dev/ttyACM0)
-
-    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1
-
-In another terminal, start slam.
-
-    ros2 launch linorobot2_navigation slam.launch.py
-
-In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
-
-    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
 
 ## PlatformIO IDE for VSCode installation - Optional
 
