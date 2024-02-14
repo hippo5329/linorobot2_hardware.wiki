@@ -86,17 +86,17 @@ Try build to verify the installation.
 
 ## Custom configuration
 
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with wifi transport, 2WD, esp32 dev board and MPU6050.
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. It is recommended to create a custom configuration for your robot. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32_wifi example configuration, which built with wifi transport, 2WD, esp32 dev board and MPU6050.
 
-1. Take the esp32_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h.
+1. Take the esp32_wifi_config.h as a template and add your custom configuration file to config/custom/myrobot_config.h.
 2. Add an entry to config/config.h between the user barriers near the end.
 3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
 
-    cp config/custom/esp32_config.h config/custom/myrobot_config.h
+    cp config/custom/esp32_wifi_config.h config/custom/myrobot_config.h
 
 Edit the following files.
 
-config/custom/myrobot_config.h  // replace esp32 with myrobot. Update the i/o pins, motors and sensors configuration.
+config/custom/myrobot_config.h  // replace esp32_wifi with myrobot. Update the i/o pins, motors and sensors configuration.
 
     #ifndef MYROBOT_CONFIG_H
     #define MYROBOT_CONFIG_H
@@ -114,7 +114,7 @@ config/config.h  // add myrbot
     // this barrier helps to reduce user merge conflict
     // add user configurations below this line
 
-    // Copy esp32 and add myrobot here
+    // Copy esp32_wifi and add myrobot here
     #ifdef USE_MYROBOT_CONFIG
         #include "custom/myrobot_config.h"
     #endif
@@ -129,7 +129,7 @@ firmware/platformio.ini  // add myrobot
     ; this barrier helps to reduce user merge conflict
     ; add user configurations below this line
 
-    ; Copy esp32 and add myrobot here
+    ; Copy esp32_wifi and add myrobot here
     [env:myrobot]
     platform = espressif32
     board = esp32dev
@@ -244,8 +244,10 @@ Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, t
 
 The following are examples which you may use as a template to create your own.
 
-- gendrv_config.h - wifi transport, 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- esp32_config.h - wifi transport, 2WD, esp32 dev board and MPU6050.
+- gendrv_config.h - serial transport, 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
+- gendrv_wifi_config.h - wifi transport, 2WD, waveshare general driver for robots.
+- esp32_config.h - serial transport, 2WD, esp32 dev board and MPU6050.
+- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board and MPU6050.
 - pico_config.h - serial transport, 2WD, pico and MPU6050.
 
 Most i/o pins on these micro-controllers are configurable with some limitation. The following lists are i/o pins assignments used in configuration examples. You may modify the i/o pins assignment, motors and sensors for different robots.
@@ -286,11 +288,11 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 
 ### pico i/o pins assignment
 
-- motor 20 21 22 27 16 17 18 19
-- encoder 6 7 10 11 12 13 14 15, encoder pins pair must be consecutive
-- i2c0 scl 5 sda 4 default
+- motor 20 21 22 27 16 17 18 19, power 12V gnd, driver A4950
+- encoder 6 7 10 11 12 13 14 15, power 5V gnd, encoder pins pair must be consecutive
+- i2c0 scl 5 sda 4 default, power 3.3v gnd
 - i2c1 scl 3 sda 2
-- battery 28
+- battery 28,  divider 12V-33k-10k-gnd
 - uart0 txd 0 rxd 1 lidar
 - uart1 txd 8 rxd 9 bus servo
 
@@ -585,14 +587,14 @@ You may install the the gitlens, code-spell-checker and markdownlint extensions.
 
 Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
 
-## Magnetometer calibration
+## Magnetometer calibration - Optional
 
 Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard humble bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
 
     sudo apt-get install ros-humble-robot-calibration -y
     ros2 run robot_calibration magnetometer_calibration
 
-## Ultrasonic range sensor
+## Ultrasonic range sensor - Optional
 
 The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
 
@@ -605,7 +607,7 @@ Echo Ultrasonic range
 
     ros2 topic echo /ultrasound
 
-## PCA9685 i2c 16ch pwm controller
+## PCA9685 i2c 16ch pwm controller - Optional
 
 The [PCA9685 i2c 16ch pwm controller](https://www.adafruit.com/product/815) can be used as a pwm/output extender.
 The pwm outputs of micro-controller and PCA9685 are combined and controlled with the following functions defined in lib/pwm/pwm.h.
