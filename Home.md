@@ -263,7 +263,7 @@ Most i/o pins on the micro-controllers are configurable with some limitation. Th
 
 ### esp32 i/o pins assignment
 
-- motor 19 18 16 17 13 12 4 23, power 12V gnd, driver A4950
+- motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 35 34 39 36 32 27 26 25, power 5V gnd
 - i2c scl 22 sda 21, power 3.3v gnd
 - battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
@@ -289,7 +289,7 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 
 ### pico i/o pins assignment
 
-- motor 20 21 22 27 16 17 18 19, power 12V gnd, driver A4950
+- motor 20 21 22 27 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 6 7 10 11 12 13 14 15, power 5V gnd, encoder pins pair must be consecutive
 - i2c0 scl 5 sda 4 default, power 3.3v gnd
 - i2c1 scl 3 sda 2
@@ -299,7 +299,7 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 
 ### gendrv i/o pins assignment
 
-- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612, header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
+- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612 (PWM, INA, INB), header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
 - encoder 34 35 16 27, power 5V gnd
 - i2c scl 33 sda 32, power 3.3v gnd
 - battery INA219
@@ -317,10 +317,10 @@ The PID algorithm is used to control the motors speed.
 
 - 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
 - 1 Direction pin(INA) and 1 PWM(ENABLE) pin
-- 2 PWM pins (INA, INB) - BTS7970, A4950 (<40V), DRV8833 (<10V), TB6612 with PWM pin pull-high
+- 2 PWM pins (INA, INB) - BTS7970, A4950 (<40V), DRV8833 (<10V), TB6612 (<15V) with PWM pin pull-high
 - ESC - brush-less motor
 
-The 2 PWM pins driver is recommended to reduce the number of I/O pins used.
+The 2 PWM pins (INA, INB) driver is recommended to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB).
 The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender.
 
 The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
