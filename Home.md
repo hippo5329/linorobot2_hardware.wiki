@@ -152,7 +152,7 @@ firmware/platformio.ini  // add myrobot
 
 ## Build, upload and connect esp32 to wifi transport
 
-Assume we are using myrobot custom configuration copied from esp32. Update the configuration file with your wifi keys and servers IP.
+Assume we are using myrobot custom configuration copied from esp32_wifi. Update the configuration file with your wifi keys and servers IP.
 
 config/custom/myrobot_config.h
 
