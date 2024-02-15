@@ -208,6 +208,8 @@ Build and upload with USB cable connected to the esp32 board. You should try thi
 
 Open serial monitor. It will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
 
+    pio device monitor -e myrobot -p /dev/ttyUSB0 -b 115200
+
     WIFI connected
     IP address: 192.168.1.101
 
