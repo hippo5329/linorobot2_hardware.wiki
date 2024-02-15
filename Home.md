@@ -487,53 +487,6 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
 
-## Improve esp32 ADC accuracy with calibration - Optional
-
-Skip this section if you do not use the esp32 ADC to measure the battery voltage.
-
-We use the esp32 ADC to measure the battery voltage. The esp32 ADC accuracy can be improved by [calibration](https://github.com/e-tinkers/esp32-adc-calibrate) with a DAC. The adc_calibrate utility is used to generate the calibration data. You should do the calibration before building the robot. Please note the OTA and syslog are not supported in this utility. The adc_calibrate utility will include the firmware/platformio.ini. There is no need to edit the adc_calibrate/platformio.ini for your custom configuration.
-
-Connect pin 25 DAC1 output to battery ADC input pin 33 with a jumper wire during calibration. Build and upload the adc_calibrate with USB cable.
-
-    cd adc_calibrate
-    pio run -e myrobot -t upload
-    pio device monitor
-
-The serial monitor will show the generated calibration table.
-
-    Test Linearity .....
-    Calculate interpolated values ..
-    Generating LUT ..
-
-    const int16_t ADC_LUT[4096] = { 0,
-    65,66,68,70,72,73,75,77,79,80,81,83,84,85,86,
-    88,89,90,91,93,94,95,96,97,98,99,100,101,102,103,
-    ...
-    4076,4077,4077,4078,4078,4079,4080,4080,4081,4082,4082,4083,4084,4084,4085,
-    4086,4086,4087,4088,4088,4089,4090,4091,4091,4092,4093,4093,4094,4095,4095
-    };
-
- Copy the table data to your configuration file. Uncomment the line #define USE_ADC_LUT.
-
-    // battery voltage ADC pin
-    #define BATTERY_PIN 33
-    // 3.3V ref, 12 bits ADC, 33k + 10k voltage divider
-    #define USE_ADC_LUT
-    #ifdef USE_ADC_LUT
-    const int16_t ADC_LUT[4096] = { 0,
-    65,66,68,70,72,73,75,77,79,80,81,83,84,85,86,
-    88,89,90,91,93,94,95,96,97,98,99,100,101,102,103,
-    ...
-    4076,4077,4077,4078,4078,4079,4080,4080,4081,4082,4082,4083,4084,4084,4085,
-    4086,4086,4087,4088,4088,4089,4090,4091,4091,4092,4093,4093,4094,4095,4095
-    };
-    #define BATTERY_ADJUST(v) (ADC_LUT[v] * (3.3 / 4096 * (33 + 10) / 10 * 1.0))
-    #else
-    #define BATTERY_ADJUST(v) ((v) * (3.3 / 4096 * (33 + 10) / 10))
-    #endif
-
- Remove the DAC1 jumper wire after calibration.
-
 ## Enable remote syslog server - Optional
 
 Edit syslog server config on your PC. Add udp service and template to the end of this file.
@@ -600,6 +553,53 @@ You will see upload command messages,
     14:34:34 [INFO]: Result: OK
     14:34:34 [INFO]: Success
     ========================= [SUCCESS] Took 20.84 seconds =========================
+
+## Improve esp32 ADC accuracy with calibration - Optional
+
+Skip this section if you do not use the esp32 ADC to measure the battery voltage.
+
+We use the esp32 ADC to measure the battery voltage. The esp32 ADC accuracy can be improved by [calibration](https://github.com/e-tinkers/esp32-adc-calibrate) with a DAC. The adc_calibrate utility is used to generate the calibration data. You should do the calibration before building the robot. Please note the OTA and syslog are not supported in this utility. The adc_calibrate utility will include the firmware/platformio.ini. There is no need to edit the adc_calibrate/platformio.ini for your custom configuration.
+
+Connect pin 25 DAC1 output to battery ADC input pin 33 with a jumper wire during calibration. Build and upload the adc_calibrate with USB cable.
+
+    cd adc_calibrate
+    pio run -e myrobot -t upload
+    pio device monitor
+
+The serial monitor will show the generated calibration table.
+
+    Test Linearity .....
+    Calculate interpolated values ..
+    Generating LUT ..
+
+    const int16_t ADC_LUT[4096] = { 0,
+    65,66,68,70,72,73,75,77,79,80,81,83,84,85,86,
+    88,89,90,91,93,94,95,96,97,98,99,100,101,102,103,
+    ...
+    4076,4077,4077,4078,4078,4079,4080,4080,4081,4082,4082,4083,4084,4084,4085,
+    4086,4086,4087,4088,4088,4089,4090,4091,4091,4092,4093,4093,4094,4095,4095
+    };
+
+ Copy the table data to your configuration file. Uncomment the line #define USE_ADC_LUT.
+
+    // battery voltage ADC pin
+    #define BATTERY_PIN 33
+    // 3.3V ref, 12 bits ADC, 33k + 10k voltage divider
+    #define USE_ADC_LUT
+    #ifdef USE_ADC_LUT
+    const int16_t ADC_LUT[4096] = { 0,
+    65,66,68,70,72,73,75,77,79,80,81,83,84,85,86,
+    88,89,90,91,93,94,95,96,97,98,99,100,101,102,103,
+    ...
+    4076,4077,4077,4078,4078,4079,4080,4080,4081,4082,4082,4083,4084,4084,4085,
+    4086,4086,4087,4088,4088,4089,4090,4091,4091,4092,4093,4093,4094,4095,4095
+    };
+    #define BATTERY_ADJUST(v) (ADC_LUT[v] * (3.3 / 4096 * (33 + 10) / 10 * 1.0))
+    #else
+    #define BATTERY_ADJUST(v) ((v) * (3.3 / 4096 * (33 + 10) / 10))
+    #endif
+
+ Remove the DAC1 jumper wire after calibration.
 
 ## PlatformIO IDE for VSCode installation - Optional
 
