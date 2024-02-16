@@ -50,11 +50,11 @@ Install [ROS2](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debian
     echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
     source ~/.bashrc
 
-Install [linorobot2](https://github.com/hippo5329/linorobot2.git). Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
+Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
 
     source /opt/ros/humble/setup.bash
     cd /tmp
-    wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
+    wget https://github.com/linorobot/linorobot2/raw/humble/install_linorobot2.bash
     bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
 
