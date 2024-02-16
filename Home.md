@@ -267,9 +267,15 @@ Most i/o pins on the micro-controllers are configurable with some limitation. Th
 
 - motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 35 34 39 36 32 27 26 25, power 5V gnd
-- i2c scl 22 sda 21, power 3.3v gnd
+- i2c scl 22 sda 21, power 3.3v gnd, need 4.7k pull high to 3.3V
 - battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
+- uart0 txd 1 rxd 3
+- led 2
 - lidar 14
+
+available i/o pins,
+
+- 5 15
 
 For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
 
@@ -293,11 +299,16 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 
 - motor 20 21 22 27 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 6 7 10 11 12 13 14 15, power 5V gnd, encoder pins pair must be consecutive
-- i2c0 scl 5 sda 4 default, power 3.3v gnd
-- i2c1 scl 3 sda 2
+- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 4.7k pull high to 3.3V
 - battery 28,  divider 12V-33k-10k-gnd
-- uart0 txd 0 rxd 1 lidar
-- uart1 txd 8 rxd 9 bus servo
+- led 25
+
+available i/o pins,
+
+- adc0 26
+- i2c1 scl 3 sda 2
+- uart0 txd 0 rxd 1
+- uart1 txd 8 rxd 9
 
 ### gendrv i/o pins assignment
 
