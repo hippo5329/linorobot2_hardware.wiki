@@ -403,7 +403,7 @@ Build and upload with
 
     cd test_motors
     pio run -e myrobot -t upload
-    pio device monitor
+    pio device monitor -e myrobot -p /dev/ttyUSB0 -b 115200
 
 Result with USE_SHORT_BRAKE
 
@@ -460,7 +460,7 @@ Build and upload with
 
     cd test_sensors
     pio run -e myrobot -t upload
-    pio device monitor
+    pio device monitor -e myrobot -p /dev/ttyUSB0 -b 115200
 
 Output
 
