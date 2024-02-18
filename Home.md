@@ -266,7 +266,7 @@ Most i/o pins on the micro-controllers are configurable with some limitation. Th
 ### esp32 i/o pins assignment
 
 - motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 35 34 39 36 32 27 26 25, power 5V gnd
+- encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
 - i2c scl 22 sda 21, power 3.3v gnd, need 4.7k pull high to 3.3V
 - battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
 - uart0 txd 1 rxd 3
@@ -298,7 +298,7 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 ### pico i/o pins assignment
 
 - motor 20 21 22 27 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 6 7 10 11 12 13 14 15, power 5V gnd, encoder pins pair must be consecutive
+- encoder 6 7 10 11 12 13 14 15, power 3.3V gnd, encoder pins pair must be consecutive
 - i2c0 scl 5 sda 4 default, power 3.3v gnd, need 4.7k pull high to 3.3V
 - battery 28,  divider 12V-33k-10k-gnd
 - led 25
