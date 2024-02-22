@@ -93,7 +93,7 @@ And walk through the [First-Time Robot Setup Guide](https://navigation.ros.org/s
 
 ### 4. Enable remote syslog server
 
-Edit syslog server config
+Edit syslog server config. Add the following to the end.
 
     sudo nano /etc/rsyslog.conf
 
