@@ -8,9 +8,9 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 
 ## Supported micro-controllers
 
-- [teensy](https://www.pjrc.com/teensy/) - the original micro-controller supported in the linorobot/linorobot2_hardware project. The teensy dose not support WIFI.
+- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
 - [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://en.wikipedia.org/wiki/ESP32) - support both serial and wifi transport. There are many variants. The RISC-V variant esp32-c3 does not support PCNT (hardware pulse counters), which is needed for encoders. So the esp32-c3 is not recommended.
+- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 is supported. The other variants (such as esp32-s2 esp32-s3 esp32-c3) are not supported.
 
 ## Why esp32
 
