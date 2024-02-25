@@ -293,14 +293,14 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
       #define MOTOR4_IN_B -1
     #endif
 
-### esp32-s2 i/o pins assignment
+### [esp32-s2](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s2/hw-reference/esp32s2/user-guide-s2-devkitc-1.html) i/o pins assignment
 
 - motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
 - i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
 - battery adc 1,  divider 12V-33k-10k-gnd
 - uart0 txd 43 rxd 44
-- led 48
+- led 18
 - lidar 2
 
 ### esp32-s3 i/o pins assignment
