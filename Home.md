@@ -10,7 +10,7 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 
 - [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
 - [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 and esp32-s3 are supported. The other [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html) (such as esp32-s2 esp32-s3-n16r8 esp32-c3) are not supported.
+- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. The other [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html) (such as esp32-c3 esp32-s3-n16r8) are not supported.
 
 ## Why esp32
 
@@ -293,6 +293,16 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
       #define MOTOR4_IN_B -1
     #endif
 
+### esp32-s2 i/o pins assignment
+
+- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
+- i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
+- battery adc 1,  divider 12V-33k-10k-gnd
+- uart0 txd 43 rxd 44
+- led 48
+- lidar 2
+
 ### esp32-s3 i/o pins assignment
 
 - motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
@@ -301,11 +311,11 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 - battery adc 1,  divider 12V-33k-10k-gnd
 - uart0 txd 43 rxd 44
 - led 48
-- lidar 47
+- lidar 2
 
 available i/o pins,
 
-- 2 3 18 21 35 36 37 38 45 46
+- 3 18 21 35 36 37 38 45 46
 
 The micro-ROS serial transport uses the built-in USB (USB), which is the default Serial. Not the USB-serial bridge (COM), which is Serial0.
 
