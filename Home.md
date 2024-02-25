@@ -307,6 +307,8 @@ available i/o pins,
 
 - 2 3 18 21 35 36 37 38 45 46
 
+The micro-ROS serial transport uses the built-in USB (USB), which is the default Serial. Not the USB-serial bridge (COM), which is Serial0.
+
 ### gendrv i/o pins assignment
 
 - motor 25 21 17 26 22 23, power 12V gnd, driver TB6612 (PWM, INA, INB), header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
