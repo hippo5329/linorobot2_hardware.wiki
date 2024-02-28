@@ -317,7 +317,7 @@ available i/o pins,
 
 - 3 18 21 35 36 37 38 45 46
 
-The micro-ROS serial transport uses the built-in USB (USB), which is the default Serial. Not the USB-serial bridge (COM), which is Serial0.
+There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one marked as COM/UART.
 
 ### gendrv i/o pins assignment
 
