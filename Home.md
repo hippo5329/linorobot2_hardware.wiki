@@ -760,11 +760,20 @@ It is based on PCA9685 and TB6612. The STBY pins must be set to HIGH to enable m
 
 ## Use ROS2 with Fast-DDS Discovery Server
 
-[1](https://robofoundry.medium.com/how-to-setup-ros2-fast-dds-discovery-server-3843c3a4adec)
+- 1. Setup [Discovery Server](https://docs.ros.org/en/iron/Tutorials/Advanced/Discovery-Server/Discovery-Server.html)
 
-[2](https://docs.ros.org/en/iron/Tutorials/Advanced/Discovery-Server/Discovery-Server.html)
+Start by launching a discovery server with id 0, port 11811 (default port) and listening on all available interfaces.
 
-[3](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html)
+Open a new terminal and run:
+
+    fastdds discovery --server-id 0
+
+- 2. Setup every clients
+
+In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server.
+
+    export ROS_DISCOVERY_SERVER=192.168.1.100:11811
+    ros2 ...
 
 ## Configuration details
 
