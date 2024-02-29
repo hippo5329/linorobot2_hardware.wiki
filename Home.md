@@ -758,6 +758,14 @@ It is based on PCA9685 and TB6612. The STBY pins must be set to HIGH to enable m
     #define SDA_PIN 20 // specify I2C pins
     #define SCL_PIN 21
 
+## Use ROS2 with Fast-DDS Discovery Server
+
+[1](https://robofoundry.medium.com/how-to-setup-ros2-fast-dds-discovery-server-3843c3a4adec)
+
+[2](https://docs.ros.org/en/iron/Tutorials/Advanced/Discovery-Server/Discovery-Server.html)
+
+[3](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html)
+
 ## Configuration details
 
 ### 1. Robot Settings
