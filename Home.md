@@ -495,33 +495,30 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The 
 
 ## Use ROS2 with Fast-DDS Discovery Server
 
-The default ROS2 setup using simple discovery over wifi is not reliable. Topics may be missing or communication stalls. It is better to use a fast-DDS discovery server.
-
-Setup [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html)
+The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It is better to use a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
 
 Start by launching a discovery server with id 0, port 11811 (default port) and listening on all available interfaces.
-
 Open a new terminal and run:
 
     fastdds discovery --server-id 0
 
-Setup every clients
-
-In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server.
+Setup clients.
+In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server. eg, 192.168.1.100
 
     export ROS_DISCOVERY_SERVER=192.168.1.100:11811
     ros2 ...
 
 But the discovery server has default filters to reduce network load. The ros2 topic commands need a super client configuration to bypass the filters.
-Download the [XML Super Client configuration file](https://fast-dds.docs.eprosima.com/en/latest/_downloads/9f9e92b14612364b742c8ecde24b3d24/super_client_configuration_file.xml)
+
+    curl -O https://fast-dds.docs.eprosima.com/en/latest/_downloads/9f9e92b14612364b742c8ecde24b3d24/super_client_configuration_file.xml
 
     export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml
     ros2 daemon stop
     ros2 daemon start
     ros2 topic list
-    ros2 node info /talker
-    ros2 topic info /chatter
-    ros2 topic echo /chatter
+    ros2 node info /esp32
+    ros2 topic info /imu/data
+    ros2 topic echo /imu/data
     rqt_graph
 
 ## Bring up the robot
