@@ -493,6 +493,37 @@ Output
 
 Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
+## Use ROS2 with Fast-DDS Discovery Server
+
+The default ROS2 setup using simple discovery over wifi is not reliable. Topics may be missing or communication stalls. It is better to use a fast-DDS discovery server.
+
+Setup [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html)
+
+Start by launching a discovery server with id 0, port 11811 (default port) and listening on all available interfaces.
+
+Open a new terminal and run:
+
+    fastdds discovery --server-id 0
+
+Setup every clients
+
+In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server.
+
+    export ROS_DISCOVERY_SERVER=192.168.1.100:11811
+    ros2 ...
+
+But the discovery server has default filters to reduce network load. The ros2 topic commands need a super client configuration to bypass the filters.
+Download the [XML Super Client configuration file](https://fast-dds.docs.eprosima.com/en/latest/_downloads/9f9e92b14612364b742c8ecde24b3d24/super_client_configuration_file.xml)
+
+    export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml
+    ros2 daemon stop
+    ros2 daemon start
+    ros2 topic list
+    ros2 node info /talker
+    ros2 topic info /chatter
+    ros2 topic echo /chatter
+    rqt_graph
+
 ## Bring up the robot
 
 Build and upload the firmware.
@@ -757,23 +788,6 @@ It is based on PCA9685 and TB6612. The STBY pins must be set to HIGH to enable m
 
     #define SDA_PIN 20 // specify I2C pins
     #define SCL_PIN 21
-
-## Use ROS2 with Fast-DDS Discovery Server
-
-- 1. Setup [Discovery Server](https://docs.ros.org/en/iron/Tutorials/Advanced/Discovery-Server/Discovery-Server.html)
-
-Start by launching a discovery server with id 0, port 11811 (default port) and listening on all available interfaces.
-
-Open a new terminal and run:
-
-    fastdds discovery --server-id 0
-
-- 2. Setup every clients
-
-In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server.
-
-    export ROS_DISCOVERY_SERVER=192.168.1.100:11811
-    ros2 ...
 
 ## Configuration details
 
