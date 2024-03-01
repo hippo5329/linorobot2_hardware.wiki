@@ -10,7 +10,15 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 
 - [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
 - [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. The other [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html) (such as esp32-c3 esp32-s3-n16r8) are not supported.
+- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3 and esp32-s3-n16r8, are not supported.
+
+## Supported robot types
+
+- 2wd - 2 wheel drive robot.
+- 4wd - 4 wheel drive robot.
+- mecanum - Mecanum drive robot.
+
+The PID algorithm is used to control the motors speed.
 
 ## Why esp32
 
@@ -256,99 +264,6 @@ config/custom/myrobot_config.h
 config/custom/myrobot_config.h
 
     // #define BATTERY_PIN 33
-
-## i/o pins assignment
-
-Most i/o pins on the micro-controllers are configurable with some limitation. The following lists are the i/o pins assignments used in configuration examples. You may modify the i/o pins assignment for different robots.
-
-### esp32 i/o pins assignment
-
-- motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
-- i2c scl 22 sda 21, power 3.3v gnd, need 4.7k pull high to 3.3V
-- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
-- uart0 txd 1 rxd 3
-- led 2
-- lidar 14
-
-available i/o pins,
-
-- 5 15
-
-For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
-
-    #define MOTOR3_ENCODER_A -1
-    #define MOTOR3_ENCODER_B -1
-
-    #define MOTOR4_ENCODER_A -1
-    #define MOTOR4_ENCODER_B -1
-
-    #ifdef USE_BTS7960_MOTOR_DRIVER
-      #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
-      #define MOTOR3_IN_A -1
-      #define MOTOR3_IN_B -1
-
-      #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
-      #define MOTOR4_IN_A -1
-      #define MOTOR4_IN_B -1
-    #endif
-
-### [esp32-s2](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s2/hw-reference/esp32s2/user-guide-s2-devkitc-1.html) i/o pins assignment
-
-- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
-- i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
-- battery adc 1,  divider 12V-33k-10k-gnd
-- uart0 txd 43 rxd 44
-- led 18
-- lidar 2
-
-### esp32-s3 i/o pins assignment
-
-- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
-- i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
-- battery adc 1,  divider 12V-33k-10k-gnd
-- uart0 txd 43 rxd 44
-- led 48
-- lidar 2
-
-available i/o pins,
-
-- 3 18 21 35 36 37 38 45 46
-
-There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one marked as COM/UART.
-
-### gendrv i/o pins assignment
-
-- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612 (PWM, INA, INB), header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
-- encoder 34 35 16 27, power 5V gnd
-- i2c scl 33 sda 32, power 3.3v gnd
-- battery INA219
-- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
-
-### pico i/o pins assignment
-
-- motor 20 21 22 27 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 6 7 10 11 12 13 14 15, power 3.3V gnd, encoder pins pair must be consecutive
-- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 4.7k pull high to 3.3V
-- battery 28,  divider 12V-33k-10k-gnd
-- led 25
-
-available i/o pins,
-
-- adc0 26
-- i2c1 scl 3 sda 2
-- uart0 txd 0 rxd 1
-- uart1 txd 8 rxd 9
-
-## Supported robot types
-
-- 2wd - 2 wheel drive robot.
-- 4wd - 4 wheel drive robot.
-- mecanum - Mecanum drive robot.
-
-The PID algorithm is used to control the motors speed.
 
 ## Supported motor drivers
 
@@ -618,7 +533,91 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
-## Enable remote syslog server - Optional
+## i/o pins assignment
+
+Most i/o pins on the micro-controllers are configurable with some limitation. The following lists are the i/o pins assignments used in configuration examples. You may modify the i/o pins assignment for different robots.
+
+### esp32 i/o pins assignment
+
+- motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
+- i2c scl 22 sda 21, power 3.3v gnd, need 4.7k pull high to 3.3V
+- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
+- uart0 txd 1 rxd 3
+- led 2
+- lidar 14
+
+available i/o pins,
+
+- 5 15
+
+For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
+
+    #define MOTOR3_ENCODER_A -1
+    #define MOTOR3_ENCODER_B -1
+
+    #define MOTOR4_ENCODER_A -1
+    #define MOTOR4_ENCODER_B -1
+
+    #ifdef USE_BTS7960_MOTOR_DRIVER
+      #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR3_IN_A -1
+      #define MOTOR3_IN_B -1
+
+      #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR4_IN_A -1
+      #define MOTOR4_IN_B -1
+    #endif
+
+### [esp32-s2](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s2/hw-reference/esp32s2/user-guide-s2-devkitc-1.html) i/o pins assignment
+
+- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
+- i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
+- battery adc 1,  divider 12V-33k-10k-gnd
+- uart0 txd 43 rxd 44
+- led 18
+- lidar 2
+
+### esp32-s3 i/o pins assignment
+
+- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
+- i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
+- battery adc 1,  divider 12V-33k-10k-gnd
+- uart0 txd 43 rxd 44
+- led 48
+- lidar 2
+
+available i/o pins,
+
+- 3 18 21 35 36 37 38 45 46
+
+There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one marked as COM/UART.
+
+### gendrv i/o pins assignment
+
+- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612 (PWM, INA, INB), header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
+- encoder 34 35 16 27, power 5V gnd
+- i2c scl 33 sda 32, power 3.3v gnd
+- battery INA219
+- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
+
+### pico i/o pins assignment
+
+- motor 20 21 22 27 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 6 7 10 11 12 13 14 15, power 3.3V gnd, encoder pins pair must be consecutive
+- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 4.7k pull high to 3.3V
+- battery 28,  divider 12V-33k-10k-gnd
+- led 25
+
+available i/o pins,
+
+- adc0 26
+- i2c1 scl 3 sda 2
+- uart0 txd 0 rxd 1
+- uart1 txd 8 rxd 9
+
 
 Edit syslog server config on your PC. Add udp service and template to the end of this file.
 
