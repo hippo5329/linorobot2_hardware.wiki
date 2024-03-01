@@ -528,9 +528,9 @@ Build and upload the firmware.
     cd firmware
     pio run -e myrobot -t upload
 
-### teensy or pico with serial transport and ld19 lidar on the robot computer
+### teensy, esp32-s3 or pico with serial transport and ld19 lidar on the robot computer
 
-    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyACM0 lidar_serial_port:=/dev/ttyUSB0
+    ros2 launch linorobot2_bringup bringup.launch.py
 
 ### esp32 with micro-ROS wifi transport and ld19 lidar udp server without a robot computer
 
@@ -542,15 +542,81 @@ To use serial transport for both miro-ROS and lidar on a robot computer. You wil
 
     ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1
 
-## Navigation and SLAM
+## Drive the robot with a keyboard
+
+The robot listens to topic /cmdvel and move.
+You may run the teleop_twist_keyboard package and follow the instructions on the terminal to drive the robot:
+
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+You will see the keyboard command list.
+
+    This node takes keypresses from the keyboard and publishes them
+    as Twist messages. It works best with a US keyboard layout.
+    ---------------------------
+    Moving around:
+    u    i    o
+    j    k    l
+    m    ,    .
+
+    For Holonomic mode (strafing), hold down the shift key:
+    ---------------------------
+    U    I    O
+    J    K    L
+    M    <    >
+
+    t : up (+z)
+    b : down (-z)
+
+    anything else : stop
+
+    q/z : increase/decrease max speeds by 10%
+    w/x : increase/decrease only linear speed by 10%
+    e/c : increase/decrease only angular speed by 10%
+
+    CTRL-C to quit
+
+    currently:	speed 0.5	turn 1.0
+
+Press 'i' key, and the robot should move forward.
+
+## Drive the robot with a gamepad
+
+You may drive the robot with a gamepad. Check this guide on [using gamepad to move the robot](https://github.com/ros2/teleop_twist_joy). You may check the buttons assignment on the gamepad with the jstest-gtk utility.
+
+    sudo usermod -aG input ubuntu
+    sudo apt install -y jstest-gtk
+
+For Switch gamepad
+
+    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='atk3'
+
+On the Switch gamepad, the enable button is 'B'. Press and hold 'B' button and use the left stick to move the robot.
+
+For Xbox gamepad
+
+    ros2 launch teleop_twist_joy teleop-launch.py joy_config:='xbox'
+
+You can check the joy and cmdvel topic output.
+
+    ros2 topic echo /joy
+    ros2 topic echo /cmdvel
+
+## SLAM
 
 In another terminal, start slam.
 
     ros2 launch linorobot2_navigation slam.launch.py
 
+## Save the map
+
+    ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
+
+## Navigate
+
 In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
 
-    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true
+    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
 ## Enable remote syslog server - Optional
 
