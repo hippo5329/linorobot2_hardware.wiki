@@ -541,7 +541,7 @@ Most i/o pins on the micro-controllers are configurable with some limitation. Th
 
 - motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
-- i2c scl 22 sda 21, power 3.3v gnd, need 4.7k pull high to 3.3V
+- i2c scl 22 sda 21, power 3.3v gnd, need 2.2k pull high to 3.3V
 - battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
 - uart0 txd 1 rxd 3
 - led 2
@@ -573,17 +573,19 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 
 - motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
-- i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
+- i2c scl 9 sda 8, power 3.3v gnd, need 2.2k pull high to 3.3V
 - battery adc 1,  divider 12V-33k-10k-gnd
 - uart0 txd 43 rxd 44
 - led 18
 - lidar 2
 
+There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one marked as COM/UART.
+
 ### esp32-s3 i/o pins assignment
 
 - motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
-- i2c scl 9 sda 8, power 3.3v gnd, need 4.7k pull high to 3.3V
+- i2c scl 9 sda 8, power 3.3v gnd, need 2.2k pull high to 3.3V
 - battery adc 1,  divider 12V-33k-10k-gnd
 - uart0 txd 43 rxd 44
 - led 48
@@ -595,7 +597,7 @@ available i/o pins,
 
 There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one marked as COM/UART.
 
-### gendrv i/o pins assignment
+### waveshare general driver for robot esp32 i/o pins assignment
 
 - motor 25 21 17 26 22 23, power 12V gnd, driver TB6612 (PWM, INA, INB), header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
 - encoder 34 35 16 27, power 5V gnd
@@ -607,7 +609,7 @@ There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one mar
 
 - motor 20 21 22 27 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 6 7 10 11 12 13 14 15, power 3.3V gnd, encoder pins pair must be consecutive
-- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 4.7k pull high to 3.3V
+- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 2.2k pull high to 3.3V
 - battery 28,  divider 12V-33k-10k-gnd
 - led 25
 
@@ -618,6 +620,7 @@ available i/o pins,
 - uart0 txd 0 rxd 1
 - uart1 txd 8 rxd 9
 
+## Enable remote syslog server - Optional
 
 Edit syslog server config on your PC. Add udp service and template to the end of this file.
 
