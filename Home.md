@@ -410,7 +410,7 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The 
 
 ## Use ROS2 with Fast-DDS Discovery Server
 
-The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It is better to use a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
+The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It can be resolved with a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
 
 Start by launching a discovery server with id 0, port 11811 (default port) and listening on all available interfaces.
 Open a new terminal and run:
