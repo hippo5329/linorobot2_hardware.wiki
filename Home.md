@@ -459,7 +459,7 @@ To use serial transport for both miro-ROS and lidar on a robot computer. You wil
 
  If they have different USB ID, you may use udev rules to give them different device names to avoid confusion. If they have the same IDs, you may use by-path names.
 
-    ls -dl /dev/serial/by-path/*
+    ls -l /dev/serial/by-path/*
     lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 -> ../../ttyUSB0
     lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0 -> ../../ttyUSB1
 
@@ -877,8 +877,9 @@ Many serial devices use Silicon Labs CP2102. The factory programmed serial IDs a
 
 Then you can use the by-id names.
 
-    ls -dl /dev/serial/by-id/*
-    lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_6741f43656434eb68e1b47596e44a9f7-if00-port0 -> ../../ttyUSB1
+    ls -l /dev/serial/by-id/*
+    lrwxrwxrwx 1 root root 13 Mar  2 17:56 /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_6741f43656434eb68e1b47596e44a9f7-if00-port0 -> ../../ttyUSB1
+    lrwxrwxrwx 1 root root 13 Mar  2 17:55 /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_7d4f2bd23f644b619cc2a23a7102fd10-if00-port0 -> ../../ttyUSB0
 
 ## Configuration details
 
