@@ -408,7 +408,7 @@ Output
 
 Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
-## Use ROS2 with Fast-DDS Discovery Server
+## Use ROS2 with Fast-DDS Discovery Server - Optional
 
 The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It can be resolved with a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
 
@@ -453,9 +453,19 @@ Build and upload the firmware.
 
 ### esp32 with serial transport and ld19 lidar
 
-To use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which USB serial port will be used for each purpose. If they have different USB ID, you may use udev rules to give them different device names to avoid confusion.
+To use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which USB serial port will be used for each purpose.
 
     ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1
+
+ If they have different USB ID, you may use udev rules to give them different device names to avoid confusion. If they have the same IDs, you may use by-path names.
+
+    ls -dl /dev/serial/by-path/*
+    lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 -> ../../ttyUSB0
+    lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0 -> ../../ttyUSB1
+
+    ros2 launch linorobot2_bringup bringup.launch.py \
+        base_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 \
+        lidar_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0
 
 ## Drive the robot with a keyboard
 
@@ -533,7 +543,7 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
-## i/o pins assignment
+## I/O pins assignment
 
 Most i/o pins on the micro-controllers are configurable with some limitation. The following lists are the i/o pins assignments used in configuration examples. You may modify the i/o pins assignment for different robots.
 
@@ -853,6 +863,22 @@ It is based on PCA9685 and TB6612. The STBY pins must be set to HIGH to enable m
 
     #define SDA_PIN 20 // specify I2C pins
     #define SCL_PIN 21
+
+## Program the CP2102 to unique serial ID - Optional
+
+Many serial devices use Silicon Labs CP2102. The factory programmed serial IDs are often 1. Their serial IDs can be reprogrammed with an utility to an unique ID.
+
+1. Download and install the [Simplicity-Studio](https://www.silabs.com/developers/simplicity-studio) and 
+[USBXpressHostSDK](https://www.silabs.com/documents/public/software/USBXpressHostSDK-Linux.tar).
+2. Create a sample project of CP2102, which will generate a configuration file.
+3. Program the device.
+
+    cp210xsmt --device-count 1 --set-and-verify-config cp2102_gm.configuration --serial-nums GUID
+
+Then you can use the by-id names.
+
+    ls -dl /dev/serial/by-id/*
+    lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_6741f43656434eb68e1b47596e44a9f7-if00-port0 -> ../../ttyUSB1
 
 ## Configuration details
 
