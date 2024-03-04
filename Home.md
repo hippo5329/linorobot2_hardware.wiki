@@ -617,15 +617,15 @@ There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one mar
 
 ### pico i/o pins assignment
 
-- motor 20 21 22 27 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 6 7 10 11 12 13 14 15, power 3.3V gnd, encoder pins pair must be consecutive
+- motor 12 13 14 15 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 6 7 10 11 20 21 26 27, power 3.3V gnd, encoder pins pair must be consecutive
 - i2c0 scl 5 sda 4 default, power 3.3v gnd, need 2.2k pull high to 3.3V
 - battery 28,  divider 12V-33k-10k-gnd
 - led 25
 
 available i/o pins,
 
-- adc0 26
+- 22
 - i2c1 scl 3 sda 2
 - uart0 txd 0 rxd 1
 - uart1 txd 8 rxd 9
