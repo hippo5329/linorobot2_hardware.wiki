@@ -154,6 +154,27 @@ firmware/platformio.ini  // add myrobot
         -I ../config
         -D USE_MYROBOT_CONFIG
 
+## USB ports on esp32-s2 and esp32-s3
+
+The esp32-s2 and esp32-s3 have onchip USB CDC devices, which will be faster than USB uart bridge like CP2102. They will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. But the serial driver of esp32-s2 has issue with micro-ROS serial transport, though there is no problem with wifi transport. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB" for esp32-s3. And use "COM" for esp32-s2. If there is only one USB port, you should check the schematic to find out which is connected.
+
+esp32-s3
+
+- USB - /dev/ttyACM0 default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
+- COM - /dev/ttyACM0
+
+esp32-s2
+
+- USB - /dev/ttyACM0 no use, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag, but not stable with micro-ROS.
+- COM - /dev/ttyUSB0 default
+
+Build flag,
+
+    build_flags =
+        -I ../config
+        -D ARDUINO_USB_CDC_ON_BOOT
+        -D USE_ESP32S3_CONFIG
+
 ## Build, upload and connect esp32 to serial transport
 
 Copy esp32 configuration to create myrobot custom configuration.
@@ -172,6 +193,8 @@ Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, t
 
 After it is connected to the agent, you may check the topics it published.
 
+    ros2 node list
+    ros2 node info /myrobot
     ros2 topic list
     ros2 topic echo /imu/data
 
@@ -589,7 +612,7 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
 - led 18
 - lidar 2
 
-There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one marked as COM/UART.
+There may be two USB connectors on esp32-s2 boards. Use the one marked as COM/UART.
 
 ### esp32-s3 i/o pins assignment
 
@@ -605,7 +628,7 @@ available i/o pins,
 
 - 3 18 21 35 36 37 38 45 46
 
-There may be two USB connectors on esp32-s3 and esp32-s2 boards. Use the one marked as COM/UART.
+There may be two USB connectors on esp32-s3 boards. Use the one marked as USB.
 
 ### waveshare general driver for robot esp32 i/o pins assignment
 
