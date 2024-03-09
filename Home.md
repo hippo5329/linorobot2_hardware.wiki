@@ -490,6 +490,10 @@ To use serial transport for both miro-ROS and lidar on a robot computer. You wil
         base_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 \
         lidar_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0
 
+You may specify micro-ROS baudrate to higher speed.
+
+    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1 micro_ros_baudrate:=230400
+
 ## Drive the robot with a keyboard
 
 The robot listens to topic /cmdvel and move.
