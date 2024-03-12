@@ -431,6 +431,25 @@ Output
 
 Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
+### Test the motor acceleration rate
+
+While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds acceleration rate grounded with full load. Make sure there is enough space and put the robot on the ground. It will run the robot forward and backward twice at maximum power.
+
+    cd test_acc
+    pio run -e myrobot -t upload
+    pio device monitor -e myrobot
+
+Output
+
+    MAX VEL   0.55  -0.55 m/s
+    MAX ACC  11.32 -11.54 m/s2
+    IMU ACC   3.20  -3.40 m/s2
+    time to 0.9x max vel   0.12 sec
+    MAX VEL   0.55  -0.55 m/s
+    MAX ACC  11.13 -11.99 m/s2
+    IMU ACC   3.20  -4.32 m/s2
+    time to 0.9x max vel   0.12 sec
+
 ## Use ROS2 with Fast-DDS Discovery Server - Optional
 
 The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It can be resolved with a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
