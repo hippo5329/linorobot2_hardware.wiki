@@ -175,6 +175,18 @@ Build flag,
         -D ARDUINO_USB_CDC_ON_BOOT
         -D USE_ESP32S3_CONFIG
 
+## Serial transfer rate requirement
+
+For linorobot2, the serial baud rate needs to be high as 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in usb cdc protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
+
+The rate of control loop can be monitored with,
+
+    ros2 topic hz /imu/data
+
+## IMU calibration requirement
+
+Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
+
 ## Build, upload and connect esp32 to serial transport
 
 Copy esp32 configuration to create myrobot custom configuration.
@@ -593,6 +605,8 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
 Most i/o pins on the micro-controllers are configurable with some limitation. The following lists are the i/o pins assignments used in configuration examples. You may modify the i/o pins assignment for different robots.
 
+The i/o voltage of esp32 is 3.3V. It will need a logic level converter to interface to other voltage, such as 5V output from some encoders or 1.8V from some imu.
+
 ### esp32 i/o pins assignment
 
 - motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
@@ -908,6 +922,11 @@ It is based on PCA9685 and TB6612. The STBY pins must be set to HIGH to enable m
 
     #define SDA_PIN 20 // specify I2C pins
     #define SCL_PIN 21
+
+## Reset and read information of esp32 - optional
+
+    pip install esptool
+    esptool.py -p /dev/ttyUSB0 flash_id
 
 ## Program the CP2102 to unique serial ID - Optional
 
