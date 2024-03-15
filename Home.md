@@ -201,7 +201,7 @@ Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, t
 [micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
 
     # Open another terminal. Run the micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 115200
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
 After it is connected to the agent, you may check the topics it published.
 
@@ -521,9 +521,9 @@ To use serial transport for both miro-ROS and lidar on a robot computer. You wil
         base_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 \
         lidar_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0
 
-You may specify micro-ROS baudrate to higher speed.
+You may specify micro-ROS baudrate, default is 921600.
 
-    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1 micro_ros_baudrate:=230400
+    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1 micro_ros_baudrate:=921600
 
 ## Drive the robot with a keyboard
 
@@ -1080,7 +1080,7 @@ Wheel velocity can be computed as:
 
 #### Optional settings
 
-- **BAUDRATE** - serial baudrate. default 115200 is a bit tight. recommanded 230400.
+- **BAUDRATE** - serial baudrate. default 921600.
 
 - **NODE_NAME** - ROS2 node name. default "linorobot_base_node"
 
