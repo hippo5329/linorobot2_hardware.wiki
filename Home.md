@@ -281,10 +281,6 @@ hardware/platformio.ini
 
     ; board_microros_transport = wifi
 
-config/custom/myrobot_config.h
-
-    // #define USE_WIFI_TRANSPORT  // use micro-ROS wifi transport
-
 ### if you want to disable wifi, remote update, remote syslog and lidar udp forwarder
 
 config/custom/myrobot_config.h
@@ -932,7 +928,7 @@ It is based on PCA9685 and TB6612. The STBY pins must be set to HIGH to enable m
 
 Many serial devices use Silicon Labs CP2102. The factory programmed serial IDs are often 1. Their serial IDs can be reprogrammed with an utility to an unique ID.
 
-1. Download and install the [Simplicity-Studio](https://www.silabs.com/developers/simplicity-studio) and 
+1. Download and install the [Simplicity-Studio](https://www.silabs.com/developers/simplicity-studio) and
 [USBXpressHostSDK](https://www.silabs.com/documents/public/software/USBXpressHostSDK-Linux.tar).
 2. Create a sample project of CP2102, which will generate a configuration file.
 3. Program the device.
@@ -1047,8 +1043,6 @@ Wheel velocity can be computed as:
 - **PWM_FREQUENCY** - Frequency of the PWM signals used to control the motor drivers. You can use the default value if you're unsure what to put here. More info [here](https://www.pjrc.com/teensy/td_pulse.html).
 
 #### WIFI related settings, only for esp32
-
-- **USE_WIFI_TRANSPORT** - use micro-ROS wifi transport.
 
 - **AGENT_IP** - micro-ROS agent IP. eg. { 192, 168, 1, 100 }
 
