@@ -460,7 +460,7 @@ Output
     IMU ACC   3.20  -4.32 m/s2
     time to 0.9x max vel   0.12 sec
 
-### Reset and power on/off USB devices - Optional
+## Reset and power on/off USB devices - Optional
 
 During firmware development, you may need to reset the USB devices, such as esp32 or pic. You can use the usbreset command.
 
