@@ -175,7 +175,7 @@ Build flag,
         -D ARDUINO_USB_CDC_ON_BOOT
         -D USE_ESP32S3_CONFIG
 
-## Serial transfer rate requirement
+## Serial transport baud rate requirement
 
 For linorobot2, the serial baud rate needs to be high as 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in usb cdc protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
 
@@ -300,11 +300,11 @@ config/custom/myrobot_config.h
 
 - 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
 - 1 Direction pin(INA) and 1 PWM(ENABLE) pin
-- 2 PWM pins (INA, INB) - BTS7970, A4950 (<40V), DRV8833 (<10V), TB6612 (<15V) with PWM pin pull-high
+- 2 PWM pins (INA, INB) - BTS7970, L298, A4950 (<40V), L9110 DRV8833 (<10V), TB6612 (<15V) with PWM pins pull-high
 - ESC - brush-less motor
 
-The 2 PWM pins (INA, INB) driver is recommended to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB).
-The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender.
+The 2 PWM pins (INA, INB) driver is preferred to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB). The preferred PWM rate is 20KHz.
+The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 100Hz on PCA9685.
 
 The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
 
@@ -312,7 +312,7 @@ The 6 pins headers on motors with encoders and the controller PCBs may have diff
 
 - IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
 - compass - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
-- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven
+- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04
 - lidar - ldlidar LD19/D300
@@ -439,6 +439,8 @@ Output
 
 Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
+If you mount the IMU in different orientation (eg upside down), you will need to modify the imu link in URDF.
+
 ### Test the motor acceleration rate
 
 While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds acceleration rate grounded with full load. Make sure there is enough space and put the robot on the ground. It will run the robot forward and backward twice at maximum power.
@@ -457,6 +459,31 @@ Output
     MAX ACC  11.13 -11.99 m/s2
     IMU ACC   3.20  -4.32 m/s2
     time to 0.9x max vel   0.12 sec
+
+### Reset and power on/off USB devices - Optional
+
+During firmware development, you may need to reset the USB devices, such as esp32 or pic. You can use the usbreset command.
+
+    ubuntu@rpi5b:~$ usbreset
+    Usage:
+    usbreset PPPP:VVVV - reset by product and vendor id
+    usbreset BBB/DDD   - reset by bus and device number
+    usbreset "Product" - reset by product name
+
+    Devices:
+    Number 003/002  ID 2e8a:000a  Pico
+    Number 001/002  ID 05a3:9331  HD Web Camera
+    ubuntu@rpi5b:~$ which usbreset
+    /usr/bin/usbreset
+    ubuntu@rpi5b:~$ usbreset Pico
+    Resetting Pico ... ok
+
+You can [power on/off the USB devices with the uhubctl tool](https://funprojects.blog/2021/04/26/control-usb-powered-devices/).
+
+You may [use a button to power up and shutdown the rpi](https://embeddedcomputing.com/technology/open-source/development-kits/raspberry-pi-power-up-and-shutdown-with-a-physical-button).
+
+    sudo nano /boot/config.txt 
+    dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up,debounce=200
 
 ## Use ROS2 with Fast-DDS Discovery Server - Optional
 
