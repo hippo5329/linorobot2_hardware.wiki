@@ -35,6 +35,31 @@ In traditional robot builds, there are robot computers (such as raspberry pi, je
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
+## Overview
+
+1. Install the software.
+2. Design your robot and customize configuration file.
+3. Test micro-ROS agent connection.
+4. Build the robot.
+5. Test the motors and encoder. Test the sensors. Test the Lidar.
+6. Launch robot bringup.
+7. Use keyboard to move the robot. Optionally, use gamepad to move the robot.
+8. Launch slam and save the map.
+9. Launch navigation with the map.
+
+## Suggested robot configuration for beginners
+
+1. Lidar: Ldlidar LD19/300
+2. Controller: esp32 with wifi transport. No robot computer.
+3. Robot type: 2wd
+4. IMU: MPU6050
+5. Motor: 12V 150-200RPM brushed gear motor with hall encoder
+6. Motor driver: TB6612 L298
+7. Battery: 12.6V 3S Li-ion battery
+8. Chassis: TP200 Robotic Tank. It includes two gear motors with encoders.
+
+The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU and Lidar connector. Use gendrv_wifi configuration. Update the wifi keys and host ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
+
 ## Installation
 
 Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
@@ -331,9 +356,9 @@ The following sensors are required for a typical navigation robot setup:
 
 ### 2. power and motor driver
 
-- battery: e.g. 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
-- motor driver: e.g. A4950 (<40V), TB6612 (<15V>), DRV8833 (<10V)
-- motors: e.g. gear motors with encoder
+- battery: 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
+- motor driver: TB6612 L298
+- motors: gear motors with encoder
 - power regulator: for 5V supply
 - wheels
 - chassis
@@ -1190,7 +1215,7 @@ Constants' Meaning:
 [ldlidar LD19](https://www.amazon.com/gp/product/B0B1V8D36H/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
 ![61KEOAQzjoL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/6a3243a3-eb09-467f-8c00-1e34c017e7c3)
 
-[Robot tank chassis](https://www.amazon.com/gp/product/B09KL2DP68/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
+[Robot tank chassis TP200](https://www.amazon.com/gp/product/B09KL2DP68/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
 ![71kH5Hl2rhL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/85e640ee-41d3-44e5-9252-102b7244de80)
 
 Robot tank built with gendrv and ld19
