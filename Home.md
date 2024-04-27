@@ -42,6 +42,14 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 
 The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU and Lidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
 
+## Sample robot build
+
+Robot tank built with gendrv, tp200 and ld19
+![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
+![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
+
+Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
+
 ## Supported ROS2 distribution - Humble
 
 ## Supported Linux distribution - Ubuntu 22.04
@@ -1207,7 +1215,7 @@ Constants' Meaning:
 
 - **MOTORX_INV** - Flag used to invert the direction of the motor. More on that later.
 
-## Parts and sample robots builds
+## Parts
 
 [Waveshare General Driver for Robot](https://www.amazon.com/gp/product/B0BTBTLNFC/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
 ![81NATUuUNKL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/93bdd5fb-4970-4e39-8006-daab70f26e6a)
@@ -1217,12 +1225,6 @@ Constants' Meaning:
 
 [Robot tank chassis TP200](https://www.amazon.com/gp/product/B09KL2DP68/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
 ![71kH5Hl2rhL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/85e640ee-41d3-44e5-9252-102b7244de80)
-
-Robot tank built with gendrv and ld19
-![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
-![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
-
-Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
 ## URDF
 
