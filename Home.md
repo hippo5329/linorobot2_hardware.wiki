@@ -1,33 +1,15 @@
 # linorobot2_hardware with esp32 and pico support
 
-This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds firmware for micro-controllers to control mobile robots based on micro-ROS with various sensors support. The esp32 and pico supports are added in this fork.
-
-## Supported ROS2 distribution - Humble
-
-## Supported Linux distribution - Ubuntu 22.04
-
-## Supported micro-controllers
-
-- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
-- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
-
-## Supported robot types
-
-- 2wd - 2 wheel drive robot.
-- 4wd - 4 wheel drive robot.
-- mecanum - Mecanum drive robot.
-
-The PID algorithm is used to control the motors speed.
+This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds firmware for micro-controllers to control mobile robots based on micro-ROS with various sensors support.
 
 ## Why esp32
 
-The WIFI capability of the esp32 can be used to build low-cost mobile robots with navigation control under ROS2.
+The WIFI capability of the esp32 can be used to build low-cost mobile robots with navigation/slam on ROS2.
 
 - remote development - develop on your desktop with powerful [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode).
 - remote firmware update - with ArduinoOTA.
 - remote debug messages - with remote syslog.
-- remote lidar server - lidar raw data is forwarded to a server to publish laser scan data.
+- remote lidar server - lidar raw data is forwarded to a server to publish laser scan data. Ony LDlidar LD19 is supported.
 - remote ROS2/NAV2 stack - with micro-ROS wifi transport.
 - no robot computer is required - a single esp32 will serve the robot.
 
@@ -58,7 +40,25 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 7. Battery: 12.6V 3S Li-ion battery
 8. Chassis: TP200 Robotic Tank. It includes two gear motors with encoders.
 
-The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU and Lidar connector. Use gendrv_wifi configuration. Update the wifi keys and host ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
+The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU and Lidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
+
+## Supported ROS2 distribution - Humble
+
+## Supported Linux distribution - Ubuntu 22.04
+
+## Supported micro-controllers
+
+- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
+- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
+- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
+
+## Supported robot types
+
+- 2wd - 2 wheel drive robot.
+- 4wd - 4 wheel drive robot.
+- mecanum - Mecanum drive robot.
+
+The PID algorithm is used to control the motors speed.
 
 ## Installation
 
