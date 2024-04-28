@@ -593,8 +593,6 @@ You may specify micro-ROS baudrate, default is 921600.
 
 ## Enable Magnetometer
 
-The MPU9250 integrated a megnetometer AK8963. But MPU-9250 has been DISCONTINUED. Most MPU9250 on market is not genuine and dose not have AK8963. It will fail to read magnetometer data and return all zero.
-
 If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package.
 
     ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true
