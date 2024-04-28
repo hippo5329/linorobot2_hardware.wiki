@@ -479,9 +479,9 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The 
 
 If you mount the IMU in different orientation (eg upside down), you will need to modify the imu link in URDF.
 
-### Test the motor acceleration rate
+### Test the motor acceleration rate - Optional
 
-While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds acceleration rate grounded with full load. Make sure there is enough space and put the robot on the ground. It will run the robot forward and backward twice at maximum power.
+While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds acceleration rate grounded with full load. Make sure there is enough space and put the robot on the ground. It will run the robot forward and backward twice at maximum power then 1/2 power and 1/4 power.
 
     cd test_acc
     pio run -e myrobot -t upload
@@ -588,15 +588,7 @@ You may specify micro-ROS baudrate, default is 921600.
 
 ## Enable Magnetometer
 
-The MPU9250 integrated a megnetometer AK8963. You may enable them in the configuration file. But MPU-9250 has been DISCONTINUED. Most MPU9250 on market are not genuine and dose not have AK8963. It will fail to read magnetometer data and return all zero.
-
-    #define USE_MPU9250_IMU
-    #define USE_AK8963_MAG
-
-The Waveshare General Driver for Robot has on board IMU and magnetometer. You may enable them in the configuration file.
-
-    #define USE_QMI8658_IMU
-    #define USE_AK09918_MAG
+The MPU9250 integrated a megnetometer AK8963. But MPU-9250 has been DISCONTINUED. Most MPU9250 on market is not genuine and dose not have AK8963. It will fail to read magnetometer data and return all zero.
 
 If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be renamed to imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package.
 
