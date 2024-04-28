@@ -341,6 +341,8 @@ config/custom/myrobot_config.h
 The 2 PWM pins (INA, INB) driver is preferred to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB). The preferred PWM rate is 20KHz.
 The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 100Hz on PCA9685.
 
+L298 is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612 are preferred.
+
 The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
 
 ## Supported sensors
@@ -362,6 +364,7 @@ The following sensors are required for a typical navigation robot setup:
 
 - wheel encoder: e.g. motor with hall-effect encoders
 - IMU sensor: e.g. MPU6050
+- Magnetometer: e.g. QMC5883L
 - lidar sensor: e.g. ldlidar LD19
 
 ### 2. power and motor driver
