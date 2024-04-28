@@ -597,6 +597,13 @@ If you enable magnetometer device, you will need to enable Magdwick filter by ad
 
     ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true
 
+MPU6050 no mag, i2c addr 68
+MPU9150 = MPU6050 + AK8975, i2c addr 68 + 0c
+MPU6500 no mag, i2c addr 68
+MPU9250 = MPU6500 + AK8963, i2c addr 68 + 0c
+
+These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. Some do not have the magnetometers inside.
+
 ## Magnetometer calibration
 
 Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
