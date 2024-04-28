@@ -46,13 +46,13 @@ The Waveshare General Driver Board for Robots is a nice robot control board for 
 
 ## Sample robot build
 
-Robot tank built with gendrv, tp200 and ld19
+Robot tank built with gendrv esp32 wifi, TP200 chassis and ld19 lidar
 ![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
 ![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
-Mecanum drive robot built with rpi5, pico and ld19
+Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
 ![1714318119811](https://github.com/hippo5329/linorobot2_hardware/assets/3335/7d99e4ed-d7d9-4197-bc81-f9a9ed6822ce)
 
 Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pico](https://www.youtube.com/watch?v=m9L75anmx8Q)
