@@ -583,7 +583,7 @@ You may specify micro-ROS baudrate, default is 921600.
 
 ## Enable Magnetometer
 
-The MPU9250 integrated a megnetometer AK8963. You may enable them in the configuration file.
+The MPU9250 integrated a megnetometer AK8963. You may enable them in the configuration file. But MPU-9250 has been DISCONTINUED. Most MPU9250 on market are not genuine and dose not have AK8963. It will fail to read magnetometer data and return all zero.
 
     #define USE_MPU9250_IMU
     #define USE_AK8963_MAG
