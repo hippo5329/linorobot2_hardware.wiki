@@ -344,13 +344,13 @@ The 6 pins headers on motors with encoders and the controller PCBs may have diff
 ## Supported sensors
 
 - IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
-- compass - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
+- magnetometer - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
 - encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04
 - lidar - ldlidar LD19/D300
 
-The IMU and compass senors are directional. They must be mounted in correct orientation.
+The IMU and magnetometer senors are directional. They must be mounted in correct orientation.
 
 ## Hardware requirements to build mobile robots with navigation control under ROS2
 
@@ -580,6 +580,19 @@ To use serial transport for both miro-ROS and lidar on a robot computer. You wil
 You may specify micro-ROS baudrate, default is 921600.
 
     ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1 micro_ros_baudrate:=921600
+
+## Enable Magnetometer
+
+If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be renamed to imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package.
+
+    ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true
+
+## Magnetometer calibration - Optional
+
+Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard humble bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
+
+    sudo apt-get install ros-humble-robot-calibration -y
+    ros2 run robot_calibration magnetometer_calibration
 
 ## Drive the robot with a keyboard
 
@@ -867,13 +880,6 @@ You may install the the gitlens, code-spell-checker and markdownlint extensions.
 
 Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
 
-## Magnetometer calibration - Optional
-
-Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard humble bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
-
-    sudo apt-get install ros-humble-robot-calibration -y
-    ros2 run robot_calibration magnetometer_calibration
-
 ## Ultrasonic range sensor - Optional
 
 The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
@@ -1149,6 +1155,8 @@ Wheel velocity can be computed as:
 - **BATTERY_ADJUST** - ADC reading adjustment to battery voltage.
 
 - **USE_INA219** - use INA219 chip for battery voltage/current measurement.
+
+- **BATTERY_DIP** - If BATTERY_DIP is defined, the reading from adc will be sampled every control cycle and check for voltage dip resulted from motors current surge. When a voltage dip is deteced, a syslog warning and extra battery topic will be published. If not defined, it will sample only once per BATTERY_TIMER. Suggested value: 0.98.
 
 - **TRIG_PIN/ECHO_PIN** - HC-SR04 Ultrasonic sensor trigger and echo pins. The echo pin needs a 6.8K/10K voltage divider, because the esp32 I/O pins are 3.3V tolerance. The pulse width reading is hard coded timeout 5000uS in driver, so it is roughly 75cm range.
 
