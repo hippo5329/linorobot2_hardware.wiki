@@ -36,7 +36,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 2. Controller: esp32 with wifi transport. No robot computer.
 3. Robot type: 2wd (differential drive)
 4. IMU: MPU6050
-5. Magnetometer: HMC5883L
+5. Magnetometer: QMC5883L
 6. Motor: 12V 150-200RPM brushed gear motor with hall encoder
 7. Motor driver: TB6612 L298
 8. Battery: 12.6V 3S Li-ion battery
