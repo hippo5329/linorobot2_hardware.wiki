@@ -25,8 +25,8 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 4. Build the robot.
 5. Test the motors and encoder. Test the sensors. Test the Lidar.
 6. Launch robot bringup.
-7. Use a keyboard to move the robot. Use a gamepad to move the robot - optional.
-8. Calibrate magnetometer - optional.
+7. Calibrate magnetometer.
+8. Use a keyboard to move the robot. Use a gamepad to move the robot.
 9. Launch slam and save the map.
 10. Launch navigation with the map.
 
@@ -42,7 +42,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 8. Battery: 12.6V 3S Li-ion battery
 9. Chassis: TP200 Robotic Tank. It includes two gear motors with encoders.
 
-The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU and Lidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
+The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU QMI8658, magnetometer AK09918 and 4 pins Ldlidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
 
 ## Sample robot build
 
@@ -372,7 +372,7 @@ The following sensors are required for a typical navigation robot setup:
 - battery: 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
 - motor driver: TB6612 L298
 - motors: gear motors with encoder
-- power regulator: for 5V supply
+- power supply: 12V to 5V step-down converter, 5V to 3.3V LDO regulator
 - wheels
 - chassis
 
@@ -590,16 +590,24 @@ You may specify micro-ROS baudrate, default is 921600.
 
 The MPU9250 integrated a megnetometer AK8963. But MPU-9250 has been DISCONTINUED. Most MPU9250 on market is not genuine and dose not have AK8963. It will fail to read magnetometer data and return all zero.
 
-If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be renamed to imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package.
+If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package.
 
     ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true
 
-## Magnetometer calibration - Optional
+## Magnetometer calibration
 
-Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
+Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
 
     sudo apt-get install ros-humble-robot-calibration -y
     ros2 run robot_calibration magnetometer_calibration
+    ...
+    mag_bias_x: 1971.27
+    mag_bias_y: -1115.39
+    mag_bias_z: -2522.52
+
+Update the robot configuration MAG_BIAS. Then build and upload the firmware.
+
+    #define MAG_BIAS { 1971.27, -1115.39, -2522.52 }
 
 ## Drive the robot with a keyboard
 
