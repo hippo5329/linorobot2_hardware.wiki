@@ -25,7 +25,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 4. Build the robot.
 5. Test the motors and encoder. Test the sensors. Test the Lidar.
 6. Launch robot bringup.
-7. Calibrate magnetometer.
+7. Calibrate the magnetometer.
 8. Use a keyboard to move the robot. Use a gamepad to move the robot.
 9. Launch slam and save the map.
 10. Launch navigation with the map.
