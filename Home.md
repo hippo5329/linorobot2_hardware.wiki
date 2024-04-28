@@ -583,13 +583,23 @@ You may specify micro-ROS baudrate, default is 921600.
 
 ## Enable Magnetometer
 
+The MPU9250 integrated a megnetometer AK8963. You may enable them in the configuration file.
+
+    #define USE_MPU9250_IMU
+    #define USE_AK8963_MAG
+
+The Waveshare General Driver for Robot has on board IMU and magnetometer. You may enable them in the configuration file.
+
+    #define USE_QMI8658_IMU
+    #define USE_AK09918_MAG
+
 If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be renamed to imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package.
 
     ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true
 
 ## Magnetometer calibration - Optional
 
-Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard humble bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
+Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. Enter the bias into the configuration file, MAG_BIAS, eg { -352, -382, -10 }. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
 
     sudo apt-get install ros-humble-robot-calibration -y
     ros2 run robot_calibration magnetometer_calibration
