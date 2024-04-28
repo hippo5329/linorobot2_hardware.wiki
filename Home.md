@@ -17,7 +17,7 @@ In traditional robot builds, there are robot computers (such as raspberry pi, je
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
-## Overview
+## Workflow
 
 1. Install the software.
 2. Design your robot and customize configuration file.
@@ -25,20 +25,22 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 4. Build the robot.
 5. Test the motors and encoder. Test the sensors. Test the Lidar.
 6. Launch robot bringup.
-7. Use keyboard to move the robot. Optionally, use gamepad to move the robot.
-8. Launch slam and save the map.
-9. Launch navigation with the map.
+7. Use a keyboard to move the robot. Use a gamepad to move the robot - optional.
+8. Calibrate magnetometer - optional.
+9. Launch slam and save the map.
+10. Launch navigation with the map.
 
 ## Suggested robot configuration for beginners
 
 1. Lidar: Ldlidar LD19/300
 2. Controller: esp32 with wifi transport. No robot computer.
-3. Robot type: 2wd
+3. Robot type: 2wd (differential drive)
 4. IMU: MPU6050
-5. Motor: 12V 150-200RPM brushed gear motor with hall encoder
-6. Motor driver: TB6612 L298
-7. Battery: 12.6V 3S Li-ion battery
-8. Chassis: TP200 Robotic Tank. It includes two gear motors with encoders.
+5. Magnetometer: HMC5883L
+6. Motor: 12V 150-200RPM brushed gear motor with hall encoder
+7. Motor driver: TB6612 L298
+8. Battery: 12.6V 3S Li-ion battery
+9. Chassis: TP200 Robotic Tank. It includes two gear motors with encoders.
 
 The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU and Lidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
 
