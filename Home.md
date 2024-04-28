@@ -344,7 +344,7 @@ The 6 pins headers on motors with encoders and the controller PCBs may have diff
 ## Supported sensors
 
 - IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
-- magnetometer - HMC5883L, AK8963, AK 8975, AK09918, QMC5883L.
+- magnetometer - HMC5883L, AK8963, AK8975, AK09918, QMC5883L.
 - encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04
