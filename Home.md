@@ -407,7 +407,7 @@ For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_
 
 5. Mount the IMU and magnetometer in correct orientation. Mount the magnetometer away from the motors and battery as far as possible. Use plastic mount for magnetometer.
 
-6. Power the motors from battery. Do not use power regulator to motors.
+6. Power the motors from battery. Do not use power regulator to motors. In special cases, when the battery voltage is higher than the rating of motors, eg 24V battery to 12V motors, reduce the PWM_MAX to 1/2 the value in the configuration file. Do not use PWM controller such as PCA9685, though it is supported. The PWM frequency limit of 100Hz on PCA9685 is too slow while we run the control loop at 50Hz. The default/preferred PWM frequency is 20KHz.
 
 ### Robot orientation
 
@@ -423,7 +423,7 @@ WHEEL3 WHEEL4 (4WD)
 
 ## Test the motors and sensors
 
-You should test the motors and all the sensors after the robot hardware is assembled. There are two diagnosis utilities to test the motors and sensors, including encoder, IMU, MAG, battery and ultrasonic range sensors. The syslog and OTA are supported in these two utilities. You may switch between firmware and utilities with OTA and read the result from syslog without an USB cable connected.
+You should test the motors and all the sensors after the robot hardware is assembled. There are diagnosis utilities to test the motors and sensors, including encoder, IMU, MAG, battery and ultrasonic range sensors. The syslog and OTA are supported in these utilities. You may switch between firmware and utilities with OTA and read the result from syslog without an USB cable connected.
 
 ### Test the motors and encoders
 
