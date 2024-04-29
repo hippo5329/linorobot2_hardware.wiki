@@ -609,6 +609,7 @@ These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. S
 Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
 
     sudo apt-get install ros-humble-robot-calibration -y
+    rm -rf /tmp/magnetometer_calibration.bag
     ros2 run robot_calibration magnetometer_calibration
     ...
     mag_bias_x: 1971.27
