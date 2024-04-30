@@ -246,12 +246,15 @@ It is recommended to create a custom configuration for each of your robots. This
 1. Take the included example configuration as a template and add your custom configuration file to config/custom/myrobot_config.h.
 2. Add an entry to config/config.h between the user barriers near the end.
 3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
+4. Configure the URDF and velocity smoother param in the linorobot2 workspace.
 
 Copy and edit the following files. Take esp32 as example. Use the other example configuration matches your target.
 
     cp config/custom/esp32_config.h config/custom/myrobot_config.h
 
-config/custom/myrobot_config.h  // replace esp32 with myrobot. Update the i/o pins, motors and sensors configuration.
+Configure the i/o pins assignments, motors, drivers, encoder, IMU magnetometer sensors, robot size. If you use wifi, wifi keys and agent ip.
+
+config/custom/myrobot_config.h  // replace esp32 with myrobot.
 
     #ifndef MYROBOT_CONFIG_H
     #define MYROBOT_CONFIG_H
@@ -296,6 +299,22 @@ firmware/platformio.ini  // add myrobot
         -I ../config
         -D __PGMSPACE_H_
         -D USE_MYROBOT_CONFIG
+
+Configure the xarco which matches your target. eg.
+
+ros2_ws/src/linorobot2/linorobot2_description/urdf/2wd_properties.urdf.xacro
+
+If your robot is heavy (~10Kg) or RPM is slow, try lower the velocity and acceleration limits in velocity_smoother. If your robot uses Mecanum drive, set the Y limits as X. Otherwise, it will move like a 2wd.
+
+ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
+
+    velocity_smoother:
+    ros__parameters:
+        ...
+        max_velocity: [0.5, 0.0, 2.5]
+        min_velocity: [-0.5, 0.0, -2.5]
+        max_accel: [2.5, 0.0, 3.2]
+        max_decel: [-2.5, 0.0, -3.2]
 
 Build and upload with USB cable connected to the esp32 board.
 
@@ -342,6 +361,8 @@ If you use MPU9250/MPU9150, you will need to connect EDA to SDA and ECL to SCL o
     MPU9250 = MPU6500 + AK8963, i2c addr 68 + 0c
 
 These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. Some do not have the magnetometers inside.
+
+If the IMU is not detected, the firmware will stop and flash the LED 3 times.
 
 ## I2C bus pull up requirement
 
