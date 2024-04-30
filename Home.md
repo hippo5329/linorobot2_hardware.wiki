@@ -300,7 +300,16 @@ firmware/platformio.ini  // add myrobot
         -D __PGMSPACE_H_
         -D USE_MYROBOT_CONFIG
 
-Configure the xarco which matches your target. eg.
+Build and upload with USB cable connected to the esp32 board.
+
+    cd firmware
+    pio run -e myrobot -t upload
+
+Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo).
+
+## Configure the linorobot2
+
+Configure the URDF xarco which matches your target. eg.
 
 ros2_ws/src/linorobot2/linorobot2_description/urdf/2wd_properties.urdf.xacro
 
@@ -311,17 +320,24 @@ ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
     velocity_smoother:
     ros__parameters:
         ...
+
+For 2wd/4wd, set Y=0.
+
         max_velocity: [0.5, 0.0, 2.5]
         min_velocity: [-0.5, 0.0, -2.5]
         max_accel: [2.5, 0.0, 3.2]
         max_decel: [-2.5, 0.0, -3.2]
 
-Build and upload with USB cable connected to the esp32 board.
+For mecanum, set Y=X.
 
-    cd firmware
-    pio run -e myrobot -t upload
+        max_velocity: [0.5, 0.5, 2.5]
+        min_velocity: [-0.5, -0.5, -2.5]
+        max_accel: [2.5, 2.5, 3.2]
+        max_decel: [-2.5, -2.5, -3.2]
 
-Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo).
+Then build and install.
+
+    colcon build
 
 ## Supported motor drivers
 
