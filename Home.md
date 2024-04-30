@@ -334,6 +334,15 @@ Most sensors have on board LM1117 5V to 3.3V LDO. Some do not. Check out careful
 
 The IMU and magnetometer senors are directional. They must be mounted in correct orientation. Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
 
+If you use MPU9250/MPU9150, you will need to connect EDA to SDA and ECL to SCL on the module, to access the magnetometer. The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. You may check the I2C devices detected.
+
+    MPU6050 no mag, i2c addr 68
+    MPU9150 = MPU6050 + AK8975, i2c addr 68 + 0c
+    MPU6500 no mag, i2c addr 68
+    MPU9250 = MPU6500 + AK8963, i2c addr 68 + 0c
+
+These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. Some do not have the magnetometers inside.
+
 ## I2C bus pull up requirement
 
 The esp32/pico require external 2K or 2.2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico. Because I2C interfaces of esp32/pico can be assign to other I/O pins, there are no I2C pull up on the esp32/pico modules.
@@ -564,13 +573,6 @@ You may specify micro-ROS baudrate, default is 921600.
 If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package.
 
     ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true
-
-MPU6050 no mag, i2c addr 68
-MPU9150 = MPU6050 + AK8975, i2c addr 68 + 0c
-MPU6500 no mag, i2c addr 68
-MPU9250 = MPU6500 + AK8963, i2c addr 68 + 0c
-
-These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. Some do not have the magnetometers inside.
 
 ## Magnetometer calibration
 
