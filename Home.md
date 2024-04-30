@@ -20,46 +20,46 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 ## Workflow
 
 1. Install the software.
-2. Design your robot and customize configuration file.
-3. Test micro-ROS agent connection.
+2. Test micro-ROS agent connection.
+3. Design your robot and customize configuration file.
 4. Build the robot.
 5. Test the motors and encoder. Test the sensors. Test the Lidar.
 6. Launch robot bringup.
-7. Calibrate the magnetometer.
-8. Use a keyboard to move the robot. Use a gamepad to move the robot.
+7. Use a keyboard to move the robot. Use a gamepad to move the robot.
+8. Calibrate the magnetometer.
 9. Launch slam and save the map.
 10. Launch navigation with the map.
 
 ## Suggested robot configuration for beginners
 
-If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm) and light weight (<3Kg). You won't need high power motors or battery. A basic Lidar is needed to run navigation and SLAM.
+If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm), light weight (<3Kg) and most importantly FUN.
 
 1. Lidar: Ldlidar LD19/300
-2. Controller: esp32 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
-3. Robot type: 2wd (differential drive)
-4. IMU: MPU6050
-5. Magnetometer: QMC5883L
-6. Battery: 12.6V 3S Li-ion battery or 8.4V 2S
-7. Motor: 12V 150-200RPM brushed gear motor with hall encoder
-8. Motor driver: TB6612 L298 for 12.6V battery, L9110 DRV8833 for 8.4V battery
-9. Chassis: TP200 Robotic Tank. It includes two gear motors with encoders.
+2. Controller: esp32 or esp32-s3 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
+3. IMU: MPU6050
+4. Magnetometer: QMC5883L
+5. Battery: 12.6V 3S Li-ion battery
+6. Motor: 12V 150-200RPM brushed gear motor with hall encoder
+7. Motor driver: TB6612
+8. Robot type: mecanum
+9. Chassis: MC200 robot chassis. It includes four gear motors with encoders and Mecanum wheels.
 
-The Waveshare General Driver Board for Robots is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU QMI8658, magnetometer AK09918 and 4 pins Ldlidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Just plug and play.
-
-If you use the other Lidar, you will need a Pi with 4GB memory on the robot to connect the Lidar. Then Pico (or esp32-s3) is suggested for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
+A Lidar is required to run navigation and SLAM. Only LD19 supports the wifi forwarding. If you use the other Lidar, you will need a Pi with 4GB memory on the robot to connect the Lidar. Then Pico or esp32-s3 are suggested for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
 
 ## Sample robot build
 
+Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
+
+![1714318119811](https://github.com/hippo5329/linorobot2_hardware/assets/3335/7d99e4ed-d7d9-4197-bc81-f9a9ed6822ce)
+
+Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pico](https://www.youtube.com/watch?v=m9L75anmx8Q)
+
 Robot tank built with gendrv esp32 wifi, TP200 chassis and ld19 lidar
+
 ![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
 ![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
-
-Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
-![1714318119811](https://github.com/hippo5329/linorobot2_hardware/assets/3335/7d99e4ed-d7d9-4197-bc81-f9a9ed6822ce)
-
-Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pico](https://www.youtube.com/watch?v=m9L75anmx8Q)
 
 ## Supported ROS2 distribution - Humble
 
@@ -79,7 +79,7 @@ Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pi
 
 The PID algorithm is used to control the motors speed.
 
-## Installation
+## Install the software
 
 Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
 
@@ -138,16 +138,110 @@ Try build to verify the installation.
 
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
 
-- esp32_config.h - serial transport, 2WD, esp32 dev board and MPU6050.
-- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board and MPU6050.
-- esp32s3_wifi_config.h - wifi transport, 2WD, esp32-s3 dev board and MPU6050.
-- pico_config.h - serial transport, 2WD, pico and MPU6050.
-- gendrv_config.h - serial transport, 2WD, [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- gendrv_wifi_config.h - wifi transport, 2WD, waveshare general driver for robots.
+- esp32_config.h - serial transport, 2WD, esp32 dev board.
+- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board.
+- esp32s2_config.h - serial transport, 2WD, esp32-s2 dev board.
+- esp32_wifi_config.h - wifi transport, 2WD, esp32-s2 dev board.
+- esp32s3_config.h - serial transport, 2WD, esp32-s3 dev board.
+- esp32s3_wifi_config.h - wifi transport, 2WD, esp32-s3 dev board.
+- pico_config.h - serial transport, 2WD, pico.
+- gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
+- gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
+
+Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured.
+
+## Test micro-ROS agent connection
+
+Choose the configuration you will use to build your robot.
+
+### esp32 with micro-ROS serial transport
+
+Build and upload with USB cable connected to the esp32 board.
+
+    cd firmware
+    pio run -e esp32 -t upload
+
+After upload and reset, it will try to connect to the
+[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
+
+    # Open another terminal. Run the micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
+
+After it is connected to the agent, you may check the topics it published.
+
+    ros2 node list
+    ros2 node info /esp32
+    ros2 topic list
+    ros2 topic echo /imu/data
+    ros2 topic hz /imu/data
+
+Since we didn't connect an IMU to the esp32, the IMU reading will be zero.
+
+### pico with micro-ROS serial transport
+
+    cd firmware
+    pio run -e pico -t upload
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
+
+### esp32 with micro-ROS wifi transport
+
+Update the configuration file with your wifi keys and servers IP.
+
+config/custom/esp32_wifi_config.h
+
+    #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
+    #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+    #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
+
+Build and upload with USB cable connected to the esp32 board.
+
+    cd firmware
+    pio run -e esp32_wifi -t upload
+    # Open another terminal. Run the micro-ROS agent
+    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+
+After upload and reset, it will try to connect to the wifi and micro-ROS agent. The IP address of esp32 will be displayed in the micro-ROS agent message.
+
+    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
+    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
+    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
+    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
+    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
+    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
+
+## Serial transport baud rate requirement
+
+For linorobot2, the serial baud rate needs to be high as 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
+
+The rate of control loop can be monitored with the following command. It should be close the 50.
+
+    ros2 topic hz /imu/data
+
+## USB ports on esp32-s2 and esp32-s3
+
+The esp32-s2 and esp32-s3 have onchip USB CDC devices, which will be faster than serial USB bridge like CP2102. They will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
+
+esp32-s3
+
+- USB - /dev/ttyACM0 default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
+- COM - /dev/ttyACM0
+
+esp32-s2
+
+- USB - /dev/ttyACM0  default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
+- COM - /dev/ttyUSB0
+
+Build flag,
+
+    build_flags =
+        -I ../config
+        -D ARDUINO_USB_CDC_ON_BOOT
+        -D USE_ESP32S3_CONFIG
 
 ## Custom configuration file
 
-It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board and MPU6050.
+It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board, MPU6050 and QMC5883L.
 
 1. Take the included example configuration as a template and add your custom configuration file to config/custom/myrobot_config.h.
 2. Add an entry to config/config.h between the user barriers near the end.
@@ -161,6 +255,10 @@ config/custom/myrobot_config.h  // replace esp32 with myrobot. Update the i/o pi
 
     #ifndef MYROBOT_CONFIG_H
     #define MYROBOT_CONFIG_H
+    ...
+    #define USE_MPU6050_IMU
+    ...
+    #define USE_QMC5883L_MAG
     ...
     #define DEVICE_HOSTNAME "myrobot"
     ...
@@ -196,166 +294,32 @@ firmware/platformio.ini  // add myrobot
     ...
     build_flags =
         -I ../config
+        -D __PGMSPACE_H_
         -D USE_MYROBOT_CONFIG
-
-## USB ports on esp32-s2 and esp32-s3
-
-The esp32-s2 and esp32-s3 have onchip USB CDC devices, which will be faster than serial USB bridge like CP2102. They will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
-
-esp32-s3
-
-- USB - /dev/ttyACM0 default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
-- COM - /dev/ttyACM0
-
-esp32-s2
-
-- USB - /dev/ttyACM0  default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
-- COM - /dev/ttyUSB0
-
-Build flag,
-
-    build_flags =
-        -I ../config
-        -D ARDUINO_USB_CDC_ON_BOOT
-        -D USE_ESP32S3_CONFIG
-
-## Serial transport baud rate requirement
-
-For linorobot2, the serial baud rate needs to be high as 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
-
-The rate of control loop can be monitored with the following command. It should be close the 50.
-
-    ros2 topic hz /imu/data
-
-## IMU calibration requirement
-
-Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
-
-## Build, upload and connect esp32 to serial transport
-
-Copy esp32 configuration to create myrobot custom configuration.
 
 Build and upload with USB cable connected to the esp32 board.
 
     cd firmware
     pio run -e myrobot -t upload
 
-The LED on esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
-Connect the IMU with jumper wires or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
-[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
-
-    # Open another terminal. Run the micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
-
-After it is connected to the agent, you may check the topics it published.
-
-    ros2 node list
-    ros2 node info /myrobot
-    ros2 topic list
-    ros2 topic echo /imu/data
-    ros2 topic hz /imu/data
-
-You should test the micro-ROS connection with the esp32/pico module alone before you build the controller board or build the robot. The hz reading should be close to 50.
-
-## Build, upload and connect pico to serial transport
-
-Copy pico configuration to create myrobot custom configuration.
-
-Build and upload with USB cable connected to the pico board.
-
-    cd firmware
-    pio run -e myrobot -t upload
-
-The LED on pico dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
-Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
-[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
-
-    # Open another terminal. Run the micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
-
-After it is connected to the agent, you may check the topics it published.
-
-    ros2 topic list
-    ros2 topic echo /imu/data
-
-## Build, upload and connect esp32 to wifi transport
-
-Copy esp32_wifi configuration to create myrobot custom configuration. Update the configuration file with your wifi keys and servers IP.
-
-config/custom/myrobot_config.h
-
-    #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
-    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
-    #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
-    #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
-
-Build and upload with USB cable connected to the esp32 board. You should try this on a esp32 dev board before building the robot.
-
-    cd firmware
-    pio run -e myrobot -t upload
-
-Open serial monitor. It will print the IP of esp32 (here 192.168.1.101) after connected to the wifi.
-
-    pio device monitor -e myrobot
-
-    WIFI connected
-    IP address: 192.168.1.101
-
-The LED on esp32 dev board may flash three times per second, that means the IMU (MPU6050) is not detected.
-Add the IMU or comment out the USE_MPU6050_IMU line in the configuration file, then the it will try to connect to the
-[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with wifi transport.
-
-    # Open another terminal. Run the micro-ROS agent
-    ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-
-The IP address is also displayed in the micro-ROS agent message.
-
-    [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
-    [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
-    [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
-    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
-    [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
-    [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
-
-After it is connected to the agent, you may check the topics it published.
-
-    ros2 topic list
-    ros2 topic echo /imu/data
-
-### if you want to switch to micro-ROS serial transport, but keep the wifi, remote update etc
-
-hardware/platformio.ini
-
-    ; board_microros_transport = wifi
-
-### if you want to disable wifi, remote update, remote syslog and lidar udp forwarder
-
-config/custom/myrobot_config.h
-
-    // #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
-    // #define USE_ARDUINO_OTA
-    // #define USE_SYSLOG
-    // #define USE_LIDAR_UDP
-
-### if you do not want to use on-chip ADC to monitor battery voltage
-
-config/custom/myrobot_config.h
-
-    // #define BATTERY_PIN 33
+Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo).
 
 ## Supported motor drivers
 
 - 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
 - 1 Direction pin(INA) and 1 PWM(ENABLE) pin
-- 2 PWM pins (INA, INB) - BTS7970, L298, A4950 (<40V), L9110 DRV8833 (<10V), TB6612 (<15V) with PWM pins pull-high
+- 2 PWM pins (INA, INB) - BTS7960, L298, A4950 (<40V), L9110 DRV8833 (<10V), TB6612 (<15V) with PWM pins pull-high
 - ESC - brush-less motor
 
-The 2 PWM pins (INA, INB) driver is preferred to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB). The preferred PWM rate is 20KHz.
-The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 100Hz on PCA9685.
+The BTS7960_MOTOR_DRIVER (2 PWM pins INA, INB) is preferred to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB). The preferred PWM rate is 20KHz.
+
+The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 100Hz. It is too slow as we run the control loop at 50Hz.
 
 L298 is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612 are preferred.
 
 The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
+
+Some encoders are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic level shifter should be used in this case.
 
 ## Supported sensors
 
@@ -366,48 +330,33 @@ The 6 pins headers on motors with encoders and the controller PCBs may have diff
 - ultrasonic - HC-SR04
 - lidar - ldlidar LD19/D300
 
-The IMU and magnetometer senors are directional. They must be mounted in correct orientation.
+Most sensors have on board LM1117 5V to 3.3V LDO. Some do not. Check out carefully before connect the power.
 
-## Hardware requirements to build mobile robots with navigation control under ROS2
+The IMU and magnetometer senors are directional. They must be mounted in correct orientation. Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
 
-### 1. odometry and localization sensors
+## I2C bus pull up requirement
 
-The following sensors are required for a typical navigation robot setup:
+The esp32/pico require external 2K or 2.2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico. Because I2C interfaces of esp32/pico can be assign to other I/O pins, there are no I2C pull up on the esp32/pico modules.
 
-- wheel encoder: e.g. motor with hall-effect encoders
-- IMU sensor: e.g. MPU6050
-- Magnetometer: e.g. QMC5883L
-- lidar sensor: e.g. ldlidar LD19
+## controller boards
 
-### 2. power and motor driver
+- all-in-one: e.g. [Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU QMI8658, magnetometer AK09918 and 4 pins Ldlidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
 
-- battery: 3s (12.6V) or 2s (8.4V) li-ion rechargeable battery
-- motor driver: TB6612 L298
-- motors: gear motors with encoder
-- power supply: 12V to 5V step-down converter, 5V to 3.3V LDO regulator
-- wheels
-- chassis
-
-### 3. controller boards
-
-- all-in-one: e.g. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recommended if you are new to esp32 and micro-ROS. This board is supported using the *gendrv* configuration to build the firmware.
-- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experienced designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
+- build-it-yourself: you may build controller on prototyping boards or design your own PCBs. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
 ## Build the robot
 
 For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_hardware#building-the-robot).
 
-1. The esp32/pico need external 2K or 2.2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico. Because I2C interfaces of esp32/pico can be assign to other I/O pins, there are no I2C pull up on the esp32/pico modules.
+1. If you have robot computer (such as pi or laptop) on the robot, power the esp32/pico from the USB and power the IMU from the 5V output of esp32/pico. The motors are very noisy. And the IMU, which contains precision ADCs, is subject to power noise.
 
-2. If you have robot computer (such as pi or laptop) on the robot, power the esp32/pico from the USB and power the IMU from the 5V output of esp32/pico. The motors are very noisy. And the IMU, which contains precision ADCs, is subject to power noise.
+2. Use a step down converter or LDO to 3.3V for the motor drivers and encoders. Do not use the 3.3V output of esp32/pico for them. The I/O pins on the esp32/pico are 3.3V tolerant. Use logic level shifter to other logic level.
 
-3. Use a step down converter or LDO to 3.3V for the motor drivers and encoders. Do not use the 3.3V output of esp32/pico for them. The I/O pins on the esp32/pico are 3.3V tolerant. Use logic level shifter to other logic level.
+3. Add 220-470uF low ESR capacitors to every power line to reduce the power noise. Add the capacitors for motor power close to the motor drivers.
 
-4. Add 220-470uF low ESR capacitors to every power line to reduce the power noise. Add the capacitors for motor power close to the motor drivers.
+4. Mount the IMU and magnetometer in correct orientation. Mount the magnetometer away from the motors and battery as far as possible. Use plastic mount for magnetometer.
 
-5. Mount the IMU and magnetometer in correct orientation. Mount the magnetometer away from the motors and battery as far as possible. Use plastic mount for magnetometer.
-
-6. Power the motors from battery. Do not use power regulator to motors. In special cases, when the battery voltage is higher than the rating of motors, eg 24V battery to 12V motors, reduce the PWM_MAX to 1/2 the value in the configuration file. Avoid PWM controller such as PCA9685, though it is supported. The PWM frequency limit of 100Hz on PCA9685 is too slow while we run the control loop at 50Hz. The default/preferred PWM frequency is 20KHz.
+5. Power the motors from battery. Do not use power regulator to motors. In special cases, when the battery voltage is higher than the rating of motors, eg 24V battery to 12V motors, reduce the PWM_MAX to 1/2 the value in the configuration file. Avoid PWM controller such as PCA9685, though it is supported. The PWM frequency limit of 100Hz on PCA9685 is too slow while we run the control loop at 50Hz. The default/preferred PWM frequency is 20KHz.
 
 ### Robot orientation
 
