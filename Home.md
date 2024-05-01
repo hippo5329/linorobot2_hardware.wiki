@@ -498,24 +498,37 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The 
 
 If you mount the IMU in different orientation (eg upside down), you will need to modify the imu link in URDF.
 
-### Test the motor acceleration rate - Optional
+### Test the robot at maximum velocity and acceleration with full load
 
-While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds acceleration rate grounded with full load. Make sure there is enough space and put the robot on the ground. It will run the robot forward and backward twice at maximum power then 1/2 power and 1/4 power.
+While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded at full load. Make sure there is enough space for the robot and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop should be checked.
 
     cd test_acc
     pio run -e myrobot -t upload
     pio device monitor -e myrobot
 
-Output
+Output from moving forward and backward at full power,
 
-    MAX VEL   0.55  -0.55 m/s
-    MAX ACC  11.32 -11.54 m/s2
-    IMU ACC   3.20  -3.40 m/s2
-    time to 0.9x max vel   0.12 sec
-    MAX VEL   0.55  -0.55 m/s
-    MAX ACC  11.13 -11.99 m/s2
-    IMU ACC   3.20  -4.32 m/s2
-    time to 0.9x max vel   0.12 sec
+    MAX PWM 1023.0 -1023.0
+    MAX VEL   0.55   0.00 m/s    0.23 rad/s
+    MIN VEL  -0.54   0.00 m/s   -0.15 rad/s
+    MAX ACC  10.50   0.00 m/s2    7.68 rad/s2
+    MIN ACC -10.39   0.00 m/s2  -11.42 rad/s2
+    IMU ACC   3.45  -4.68 m/s2
+    time to 0.9x max vel   0.14 sec
+    distance to stop   0.02 m
+    BAT 11.47V MIN 10.79V
+
+Output from spinning counterclockwise and clockwise at full power,
+
+    MAX PWM 1023.0 -1023.0
+    MAX VEL   0.02   0.00 m/s    4.81 rad/s
+    MIN VEL  -0.01   0.00 m/s   -4.66 rad/s
+    MAX ACC   1.26   0.00 m/s2   87.94 rad/s2
+    MIN ACC  -0.85   0.00 m/s2  -91.83 rad/s2
+    IMU ACC   1.88  -2.22 m/s2
+    time to 0.9x max vel   0.10 sec
+    distance to stop   0.20 rad
+    BAT 11.46V MIN 10.78V
 
 ## Reset and power on/off USB devices - Optional
 
