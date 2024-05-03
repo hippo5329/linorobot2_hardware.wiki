@@ -42,14 +42,14 @@ If you are new to ROS/micro-ROS, you should start from the basic. The first robo
 6. Motor: 12V 150-200RPM brushed gear motor with hall encoder
 7. Motor driver: TB6612
 8. Robot type: mecanum
-9. Chassis: MC200 robot chassis. It includes four gear motors with encoders and Mecanum wheels.
+9. Chassis: MC200 Mecanum robot chassis. It includes four gear motors with encoders and Mecanum wheels.
 
 Or for differential drive,
 
 8. Robot type: 2wd
-9. Chassis: TP200 robot chassis. It includes two gear motors with encoders.
+9. Chassis: TP200 robot tank chassis. It includes two gear motors with encoders.
 
-A Lidar is required to run navigation and SLAM. Only LD19/LD06/STL27L supports the wifi UDP forwarding on esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
+A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
 
 ## Sample robot build
 
