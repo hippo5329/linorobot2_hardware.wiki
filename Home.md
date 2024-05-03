@@ -368,7 +368,9 @@ Some encoders are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic le
 - encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04
-- lidar - ldlidar LD19/LD06/STL27L
+- lidar forwarder - ldlidar LD19/LD06/STL27L
+
+A simple battery voltage monitor built with resistors voltage divider and on-chip ADC is very helpful to diagnosis motors and battery issus. When motors start running, there will be a strong current which causes the battery voltage dropped. If the voltage drops too much, it might be a system problem.
 
 Most sensors have on board LM1117 5V to 3.3V LDO. Some do not. Check out carefully before connect the power.
 
