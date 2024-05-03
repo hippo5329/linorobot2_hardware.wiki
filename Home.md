@@ -562,6 +562,13 @@ You may [use a button to power up and shutdown the rpi](https://embeddedcomputin
     sudo nano /boot/config.txt 
     dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up,debounce=200
 
+## Cyclone-DDS - Optional
+
+The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) is suggested to replace the default Fast-DDS.
+
+    sudo apt install ros-humble-rmw-cyclonedds-cpp
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
 ## Use ROS2 with Fast-DDS Discovery Server - Optional
 
 The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It can be resolved with a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
