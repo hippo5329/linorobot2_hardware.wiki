@@ -32,7 +32,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 
 ## Suggested robot configuration for beginners
 
-If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm), light weight (<3Kg) and most importantly FUN.
+If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm), light weight (<3Kg) and most importantly FUN. Since it is light weight, you won't need high power motors and battery for this first robot.
 
 1. Lidar: Ldlidar LD19
 2. Controller: esp32 or esp32-s3 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
