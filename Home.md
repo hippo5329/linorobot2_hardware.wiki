@@ -564,7 +564,7 @@ You may [use a button to power up and shutdown the rpi](https://embeddedcomputin
 
 ## Cyclone-DDS - Optional
 
-The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) is suggested to replace the default Fast-DDS.
+The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) can be used instead of the default Fastrtsp-DDS.
 
     sudo apt install ros-humble-rmw-cyclonedds-cpp
     export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
