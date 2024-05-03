@@ -34,7 +34,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 
 If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm), light weight (<3Kg) and most importantly FUN.
 
-1. Lidar: Ldlidar LD19/300
+1. Lidar: Ldlidar LD19
 2. Controller: esp32 or esp32-s3 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
 3. IMU: MPU6050
 4. Magnetometer: QMC5883L
@@ -44,7 +44,12 @@ If you are new to ROS/micro-ROS, you should start from the basic. The first robo
 8. Robot type: mecanum
 9. Chassis: MC200 robot chassis. It includes four gear motors with encoders and Mecanum wheels.
 
-A Lidar is required to run navigation and SLAM. Only LD19 supports the wifi forwarding. If you use the other Lidar, you will need a Pi with 4GB memory on the robot to connect the Lidar. Then Pico or esp32-s3 are suggested for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
+Or for differential drive,
+
+8. Robot type: 2wd
+9. Chassis: TP200 robot chassis. It includes two gear motors with encoders.
+
+A Lidar is required to run navigation and SLAM. Only LD19/LD06/STL27L supports the wifi UDP forwarding on esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
 
 ## Sample robot build
 
@@ -54,7 +59,7 @@ Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
 
 Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pico](https://www.youtube.com/watch?v=m9L75anmx8Q)
 
-Robot tank built with gendrv esp32 wifi, TP200 chassis and ld19 lidar
+Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chassis and ld19 lidar
 
 ![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
 ![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
@@ -343,7 +348,7 @@ Then build and install.
 
 - 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
 - 1 Direction pin(INA) and 1 PWM(ENABLE) pin
-- 2 PWM pins (INA, INB) - BTS7960, L298, A4950 (<40V), L9110 DRV8833 (<10V), TB6612 (<15V) with PWM pins pull-high
+- 2 PWM pins (INA, INB) - BTS7960, L298, DRV8871, A4950 (<40V), L9110 DRV8833 (<10V), TB6612 (<15V) with PWM pins pull-high
 - ESC - brush-less motor
 
 The BTS7960_MOTOR_DRIVER (2 PWM pins INA, INB) is preferred to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB). The preferred PWM rate is 20KHz.
@@ -363,7 +368,7 @@ Some encoders are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic le
 - encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04
-- lidar - ldlidar LD19/D300
+- lidar - ldlidar LD19/LD06/STL27L
 
 Most sensors have on board LM1117 5V to 3.3V LDO. Some do not. Check out carefully before connect the power.
 
@@ -491,10 +496,10 @@ Build and upload with
 
 Output
 
-    ACC -0.77  0.69  9.47 GYR  0.00 -0.01  0.00 MAG -239.00 -326.00 -3.00
-     BAT 12.59V RANGE  0.22m
+    ACC -0.25 -0.32  9.01 GYR  0.00  0.00  0.00 MAG 12.45 42.45 -52.65
+     BAT 11.10V RANGE  0.00m
 
-Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. Make sure the IMU and MAG sensors reading are in the correct orientation.
+Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. The MAG reading should be in the range of +-50 uTesla. Pointing the front to north, the reading of x should be positive and close to the maximum. Pointing left side to north, the reading of y should be positive and close to the maximum. The opposite sides should be negative. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
 If you mount the IMU in different orientation (eg upside down), you will need to modify the imu link in URDF.
 
@@ -632,13 +637,13 @@ Magnetometer calibration should be taken on board with all hardware installed, i
     rm -rf /tmp/magnetometer_calibration.bag
     ros2 run robot_calibration magnetometer_calibration
     ...
-    mag_bias_x: 1971.27
-    mag_bias_y: -1115.39
-    mag_bias_z: -2522.52
+    mag_bias_x: -7.94713e-06
+    mag_bias_y: 3.49388e-05
+    mag_bias_z: -5.40286e-05
 
-Update the robot configuration MAG_BIAS. Then build and upload the firmware.
+Set the MAG_BIAS to these values in robot configuration file. Then build and upload the firmware.
 
-    #define MAG_BIAS { 1971.27, -1115.39, -2522.52 }
+    #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
 ## Drive the robot with a keyboard
 
