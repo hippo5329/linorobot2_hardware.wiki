@@ -582,9 +582,18 @@ In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the loca
     export ROS_DISCOVERY_SERVER=192.168.1.100:11811
     ros2 ...
 
-But the discovery server has default filters to reduce network load. The ros2 topic commands need a super client configuration to bypass the filters.
+But the discovery server has default filters to reduce network load. The ros2 topic commands need a super client configuration to bypass the filters. The other nodes running nav2/slam/rviz do not need to become super clinets.
 
     curl -O https://fast-dds.docs.eprosima.com/en/latest/_downloads/9f9e92b14612364b742c8ecde24b3d24/super_client_configuration_file.xml
+
+Change the IP 127.0.0.1 to your discovery server in the xml.
+
+    <udpv4>
+        <address>127.0.0.1</address>  ==> <address>192.168.1.100</address>
+        <port>11811</port>
+    </udpv4>
+
+Become super clients ONLY for ros2 topci and rqt_graph commands,
 
     export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml
     ros2 daemon stop
