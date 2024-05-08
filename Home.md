@@ -36,8 +36,8 @@ If you are new to ROS/micro-ROS, you should start from the basic. The first robo
 
 1. Lidar: Ldlidar LD19
 2. Controller: esp32 or esp32-s3 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
-3. IMU: MPU6050
-4. Magnetometer: QMC5883L
+3. IMU: None (or MPU6050 - optional)
+4. Magnetometer: None ( or QMC5883L - optional)
 5. Battery: 12.6V 3S Li-ion battery
 6. Motor: 12V 150-200RPM brushed gear motor with hall encoder
 7. Motor driver: TB6612
@@ -50,6 +50,8 @@ Or for differential drive,
 9. Chassis: TP200 robot tank chassis. It includes two gear motors with encoders.
 
 A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
+
+An IMU (with or without magnetometer) is optional. Though an IMU is often used to improve odometry accuracy. An inaccurate IMU or mounting issues may cause problem to beginners. You may install an IMU, but you should disable it during initial SLAM tests. You may enable the IMU later. That's said, the cheap MPU6050 will serve well. There is no need to use more expensive ones in most cases.
 
 ## Sample robot build
 
@@ -246,7 +248,7 @@ Build flag,
 
 ## Custom configuration file
 
-It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board, MPU6050 and QMC5883L.
+It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board.
 
 1. Take the included example configuration as a template and add your custom configuration file to config/custom/myrobot_config.h.
 2. Add an entry to config/config.h between the user barriers near the end.
@@ -257,16 +259,12 @@ Copy and edit the following files. Take esp32 as example. Use the other example 
 
     cp config/custom/esp32_config.h config/custom/myrobot_config.h
 
-Configure the i/o pins assignments, motors, drivers, encoder, IMU magnetometer sensors, robot size. If you use wifi, wifi keys and agent ip.
+Configure the i/o pins assignments, motors, drivers, encoder, IMU magnetometer sensors (if any), robot size. If you use wifi, wifi keys and agent ip.
 
 config/custom/myrobot_config.h  // replace esp32 with myrobot.
 
     #ifndef MYROBOT_CONFIG_H
     #define MYROBOT_CONFIG_H
-    ...
-    #define USE_MPU6050_IMU
-    ...
-    #define USE_QMC5883L_MAG
     ...
     #define DEVICE_HOSTNAME "myrobot"
     ...
