@@ -318,32 +318,6 @@ Configure the URDF xarco which matches your target. eg.
 
 ros2_ws/src/linorobot2/linorobot2_description/urdf/2wd_properties.urdf.xacro
 
-If your robot is heavy (~10Kg) or RPM is slow, try lower the velocity and acceleration limits in velocity_smoother. If your robot uses Mecanum drive, set the Y limits as X. Otherwise, it will move like a 2wd.
-
-ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
-
-    velocity_smoother:
-    ros__parameters:
-        ...
-
-For 2wd/4wd, set Y=0.
-
-        max_velocity: [0.5, 0.0, 2.5]
-        min_velocity: [-0.5, 0.0, -2.5]
-        max_accel: [2.5, 0.0, 3.2]
-        max_decel: [-2.5, 0.0, -3.2]
-
-For mecanum, set Y=X.
-
-        max_velocity: [0.5, 0.5, 2.5]
-        min_velocity: [-0.5, -0.5, -2.5]
-        max_accel: [2.5, 2.5, 3.2]
-        max_decel: [-2.5, -2.5, -3.2]
-
-Then build and install.
-
-    colcon build
-
 ## Supported motor drivers
 
 - 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
@@ -537,75 +511,6 @@ Output from spinning counterclockwise and clockwise at full power,
     distance to stop   0.20 rad
     BAT 11.46V MIN 10.78V
 
-## Reset and power on/off USB devices - Optional
-
-During firmware development, you may need to reset the USB devices, such as esp32 or pic. You can use the usbreset command.
-
-    ubuntu@rpi5b:~$ usbreset
-    Usage:
-    usbreset PPPP:VVVV - reset by product and vendor id
-    usbreset BBB/DDD   - reset by bus and device number
-    usbreset "Product" - reset by product name
-
-    Devices:
-    Number 003/002  ID 2e8a:000a  Pico
-    Number 001/002  ID 05a3:9331  HD Web Camera
-    ubuntu@rpi5b:~$ which usbreset
-    /usr/bin/usbreset
-    ubuntu@rpi5b:~$ usbreset Pico
-    Resetting Pico ... ok
-
-You can [power on/off the USB devices with the uhubctl tool](https://funprojects.blog/2021/04/26/control-usb-powered-devices/).
-
-You may [use a button to power up and shutdown the rpi](https://embeddedcomputing.com/technology/open-source/development-kits/raspberry-pi-power-up-and-shutdown-with-a-physical-button).
-
-    sudo nano /boot/config.txt 
-    dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up,debounce=200
-
-## Cyclone-DDS - Optional
-
-The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) can be used instead of the default Fastrtsp-DDS.
-
-    sudo apt install ros-humble-rmw-cyclonedds-cpp
-    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-
-## Use ROS2 with Fast-DDS Discovery Server - Optional
-
-The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It can be resolved with a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
-
-Start by launching a discovery server with id 0, port 11811 (default port) and listening on all available interfaces.
-Open a new terminal and run:
-
-    fastdds discovery --server-id 0
-
-Setup clients.
-In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server. eg, 192.168.1.100
-
-    export ROS_DISCOVERY_SERVER=192.168.1.100:11811
-    ros2 ...
-
-But the discovery server has default filters to reduce network load. The ros2 topic commands need a super client configuration to bypass the filters. The other nodes running nav2/slam/rviz do not need to become super clinets.
-
-    curl -O https://fast-dds.docs.eprosima.com/en/latest/_downloads/9f9e92b14612364b742c8ecde24b3d24/super_client_configuration_file.xml
-
-Change the IP 127.0.0.1 to your discovery server in the xml.
-
-    <udpv4>
-        <address>127.0.0.1</address>  ==> <address>192.168.1.100</address>
-        <port>11811</port>
-    </udpv4>
-
-Become super clients ONLY for ros2 topci and rqt_graph commands,
-
-    export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml
-    ros2 daemon stop
-    ros2 daemon start
-    ros2 topic list
-    ros2 node info /esp32
-    ros2 topic info /imu/data
-    ros2 topic echo /imu/data
-    rqt_graph
-
 ## Bring up the robot
 
 Build and upload the firmware.
@@ -644,51 +549,6 @@ To use serial transport for both miro-ROS and lidar on a robot computer. You wil
 You may specify micro-ROS baudrate, default is 921600.
 
     ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1 micro_ros_baudrate:=921600
-
-## Enable Magnetometer
-
-If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package. You may visualize the IMU and manetometer by [enable the IMU and magetometer plug-ins](https://automaticaddison.com/how-to-publish-imu-data-using-ros-and-the-bno055-imu-sensor/) in RVIZ2.
-
-    ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true orientation_stddev:=0.01
-
-The ekf filter configuration will need update to enable magnetometer, as only 'vyaw' is enabled in the default configuration. Both IMU and magnetometer must be calibrated, otherwise the robot's pose will rotate.
-
-linorobot2_ws/src/linorobot2/linorobot2_base/config/ekf.yaml
-
-        #x     , y     , z,
-        #roll  , pitch , yaw,
-        #vx    , vy    , vz,
-        #vroll , vpitch, vyaw,
-        #ax    , ay    , az
-        odom0: odom/unfiltered
-        odom0_config: [false, false, false,
-                       false, false, false,
-                       true, true, false,
-                       false, false, true,
-                       false, false, false]
-
-        imu0: imu/data
-        imu0_config: [false, false, false,
-                      false, false, true,
-                      false, false, false,
-                      false, false, true,
-                      true, true, false]
-
-## Magnetometer calibration
-
-Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
-
-    sudo apt-get install ros-humble-robot-calibration -y
-    rm -rf /tmp/magnetometer_calibration.bag
-    ros2 run robot_calibration magnetometer_calibration
-    ...
-    mag_bias_x: -7.94713e-06
-    mag_bias_y: 3.49388e-05
-    mag_bias_z: -5.40286e-05
-
-Set the MAG_BIAS to these values in robot configuration file. Then build and upload the firmware.
-
-    #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
 ## Drive the robot with a keyboard
 
@@ -749,6 +609,51 @@ You can check the joy and cmdvel topic output.
 
     ros2 topic echo /joy
     ros2 topic echo /cmdvel
+
+## Enable Magnetometer
+
+If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package. You may visualize the IMU and manetometer by [enable the IMU and magetometer plug-ins](https://automaticaddison.com/how-to-publish-imu-data-using-ros-and-the-bno055-imu-sensor/) in RVIZ2.
+
+    ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true orientation_stddev:=0.01
+
+The ekf filter configuration will need update to enable magnetometer, as only 'vyaw' is enabled in the default configuration. Both IMU and magnetometer must be calibrated, otherwise the robot's pose will rotate.
+
+linorobot2_ws/src/linorobot2/linorobot2_base/config/ekf.yaml
+
+        #x     , y     , z,
+        #roll  , pitch , yaw,
+        #vx    , vy    , vz,
+        #vroll , vpitch, vyaw,
+        #ax    , ay    , az
+        odom0: odom/unfiltered
+        odom0_config: [false, false, false,
+                       false, false, false,
+                       true, true, false,
+                       false, false, true,
+                       false, false, false]
+
+        imu0: imu/data
+        imu0_config: [false, false, false,
+                      false, false, true,
+                      false, false, false,
+                      false, false, true,
+                      true, true, false]
+
+## Magnetometer calibration
+
+Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
+
+    sudo apt-get install ros-humble-robot-calibration -y
+    rm -rf /tmp/magnetometer_calibration.bag
+    ros2 run robot_calibration magnetometer_calibration
+    ...
+    mag_bias_x: -7.94713e-06
+    mag_bias_y: 3.49388e-05
+    mag_bias_z: -5.40286e-05
+
+Set the MAG_BIAS to these values in robot configuration file. Then build and upload the firmware.
+
+    #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
 ## SLAM
 
@@ -853,6 +758,116 @@ available i/o pins,
 - 22 26 27
 - uart0 txd 0 rxd 1
 - uart1 txd 8 rxd 9
+
+## Velocity Smoother
+
+If your robot is heavy (~10Kg) or RPM is slow, try lower the velocity and acceleration limits in velocity_smoother. If your robot uses Mecanum drive, set the Y limits as X. Otherwise, it will move like a 2wd.
+
+ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
+
+    velocity_smoother:
+    ros__parameters:
+        ...
+
+For 2wd/4wd, set Y=0.
+
+        max_velocity: [0.5, 0.0, 2.5]
+        min_velocity: [-0.5, 0.0, -2.5]
+        max_accel: [2.5, 0.0, 3.2]
+        max_decel: [-2.5, 0.0, -3.2]
+
+For mecanum, set Y=X.
+
+        max_velocity: [0.5, 0.5, 2.5]
+        min_velocity: [-0.5, -0.5, -2.5]
+        max_accel: [2.5, 2.5, 3.2]
+        max_decel: [-2.5, -2.5, -3.2]
+
+Then build and install.
+
+    colcon build
+
+## Fine tune covariance
+
+The covariance of various sensors messages is important to the navigation stack. You may fine tune the covariance in the configuration file for best estimation of robot's pose.
+
+    #define ACCEL_COV { 0.01, 0.01, 0.01 }
+    #define GYRO_COV { 0.001, 0.001, 0.001 }
+    #define ORI_COV { 0.01, 0.01, 0.01 }
+    #define MAG_COV { 1e-12, 1e-12, 1e-12 }
+    #define POSE_COV { 0.001, 0.001, 0.001, 0.001, 0.001, 0.001 }
+    #define TWIST_COV { 0.001, 0.001, 0.001, 0.003, 0.003, 0.003 }
+
+If you install a magnetometer, you may adjust the covariance of the pose output from madgwick filter with the orientation_stddev parameter.
+
+## Reset and power on/off USB devices - Optional
+
+During firmware development, you may need to reset the USB devices, such as esp32 or pic. You can use the usbreset command.
+
+    ubuntu@rpi5b:~$ usbreset
+    Usage:
+    usbreset PPPP:VVVV - reset by product and vendor id
+    usbreset BBB/DDD   - reset by bus and device number
+    usbreset "Product" - reset by product name
+
+    Devices:
+    Number 003/002  ID 2e8a:000a  Pico
+    Number 001/002  ID 05a3:9331  HD Web Camera
+    ubuntu@rpi5b:~$ which usbreset
+    /usr/bin/usbreset
+    ubuntu@rpi5b:~$ usbreset Pico
+    Resetting Pico ... ok
+
+You can [power on/off the USB devices with the uhubctl tool](https://funprojects.blog/2021/04/26/control-usb-powered-devices/).
+
+You may [use a button to power up and shutdown the rpi](https://embeddedcomputing.com/technology/open-source/development-kits/raspberry-pi-power-up-and-shutdown-with-a-physical-button).
+
+    sudo nano /boot/config.txt 
+    dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up,debounce=200
+
+## Cyclone-DDS - Optional
+
+The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) can be used instead of the default Fastrtsp-DDS.
+
+    sudo apt install ros-humble-rmw-cyclonedds-cpp
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+## Use ROS2 with Fast-DDS Discovery Server - Optional
+
+The default ROS2 setup using simple discovery is not reliable over wifi. Topics may be missing or communication stalls. It can be resolved with a fast-DDS [Discovery Server](https://fast-dds.docs.eprosima.com/en/latest/fastdds/ros2/discovery_server/ros2_discovery_server.html).
+
+Start by launching a discovery server with id 0, port 11811 (default port) and listening on all available interfaces.
+Open a new terminal and run:
+
+    fastdds discovery --server-id 0
+
+Setup clients.
+In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server. eg, 192.168.1.100
+
+    export ROS_DISCOVERY_SERVER=192.168.1.100:11811
+    ros2 ...
+
+But the discovery server has default filters to reduce network load. The ros2 topic commands need a super client configuration to bypass the filters. The other nodes running nav2/slam/rviz do not need to become super clinets.
+
+    curl -O https://fast-dds.docs.eprosima.com/en/latest/_downloads/9f9e92b14612364b742c8ecde24b3d24/super_client_configuration_file.xml
+
+Change the IP 127.0.0.1 to your discovery server in the xml.
+
+    <udpv4>
+        <address>127.0.0.1</address>  ==> <address>192.168.1.100</address>
+        <port>11811</port>
+    </udpv4>
+
+Become super clients ONLY for ros2 topci and rqt_graph commands,
+
+    export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml
+    ros2 daemon stop
+    ros2 daemon start
+    ros2 topic list
+    ros2 node info /esp32
+    ros2 topic info /imu/data
+    ros2 topic echo /imu/data
+    rqt_graph
 
 ## Enable remote syslog server - Optional
 
