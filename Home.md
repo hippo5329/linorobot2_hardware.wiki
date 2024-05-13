@@ -36,8 +36,8 @@ If you are new to ROS/micro-ROS, you should start from the basic. The first robo
 
 1. Lidar: Ldlidar LD19
 2. Controller: esp32 or esp32-s3 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
-3. IMU: None (or MPU6050 - optional)
-4. Magnetometer: None ( or QMC5883L - optional)
+3. IMU: MPU6050
+4. Magnetometer: QMC5883L - optional
 5. Battery: 12.6V 3S Li-ion battery
 6. Motor: 12V 150-200RPM brushed gear motor with hall encoder
 7. Motor driver: TB6612
@@ -51,7 +51,7 @@ Or for differential drive,
 
 A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
 
-An IMU (with or without magnetometer) is optional. Though an IMU is often used to improve odometry accuracy. An inaccurate IMU or mounting issues may cause problem to beginners. You may install an IMU, but you should disable it during initial SLAM tests. You may enable the IMU later. That's said, the cheap MPU6050 will serve well. There is no need to use more expensive ones in most cases.
+An IMU (with or without magnetometer) is recommended. An IMU is often used to improve odometry accuracy. However, an inaccurate IMU or mounting issues may cause problem to beginners. You should install an IMU, but you may disable it during initial SLAM tests. You can enable the IMU later. The cheap MPU6050 will serve well. There is no need to use more expensive ones in most cases.
 
 ## Sample robot build
 
@@ -266,6 +266,8 @@ config/custom/myrobot_config.h  // replace esp32 with myrobot.
     #ifndef MYROBOT_CONFIG_H
     #define MYROBOT_CONFIG_H
     ...
+    #define USE_MPU6050_IMU
+    ...
     #define DEVICE_HOSTNAME "myrobot"
     ...
     #define NODE_NAME "myrobot"
@@ -405,7 +407,7 @@ For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_
 
 3. Add 220-470uF low ESR capacitors to every power line to reduce the power noise. Add the capacitors for motor power close to the motor drivers.
 
-4. Mount the IMU and magnetometer in correct orientation. Mount the magnetometer away from the motors and battery as far as possible. Use plastic mount for magnetometer.
+4. Mount the IMU and magnetometer in correct orientation. Mount the magnetometer away from the motors, Lidar and battery as far as possible. Use plastic mount for magnetometer.
 
 5. Power the motors from battery. Do not use power regulator to motors. In special cases, when the battery voltage is higher than the rating of motors, eg 24V battery to 12V motors, reduce the PWM_MAX to 1/2 the value in the configuration file. Avoid PWM controller such as PCA9685, though it is supported. The PWM frequency limit of 100Hz on PCA9685 is too slow while we run the control loop at 50Hz. The default/preferred PWM frequency is 20KHz.
 
