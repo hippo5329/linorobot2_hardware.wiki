@@ -363,7 +363,7 @@ If the IMU is not detected, the firmware will stop and flash the LED 3 times.
 
 ## I2C bus pull up requirement
 
-The esp32/pico require external 2K or 2.2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico. Because I2C interfaces of esp32/pico can be assign to other I/O pins, there are no I2C pull up on the esp32/pico modules.
+The esp32/pico require external 2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico. Because I2C interfaces of esp32/pico can be assign to other I/O pins, there are no I2C pull up on the esp32/pico modules.
 
 ## controller boards
 
@@ -761,7 +761,9 @@ available i/o pins,
 
 ## Velocity Smoother
 
-If your robot is heavy (~10Kg) or RPM is slow, try lower the velocity and acceleration limits in velocity_smoother. If your robot uses Mecanum drive, set the Y limits as X. Otherwise, it will move like a 2wd.
+For Mecanum drive, the parameters of velocity_smoother must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
+
+If your robot is heavy (~10Kg) or RPM is slow, try lower the velocity and acceleration limits in velocity_smoother. Otherwise, the robot may rotate in RVIZ.
 
 ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
 
