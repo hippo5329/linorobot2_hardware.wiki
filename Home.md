@@ -619,6 +619,10 @@ Build and upload the firmware.
 
     ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=udp4 micro_ros_port:=8888 lidar_transport:=udp_server lidar_server_port:=8889
 
+Or, you may keep the micro-ROS wifi agent running in another terminal. And set micro_ros_transport to 'none' to skip the launch of micro-ROS agent during robot bringup.
+
+    ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=none lidar_transport:=udp_server lidar_server_port:=8889
+
 ### esp32 with serial transport and ld19 lidar
 
 To use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which USB serial port will be used for each purpose.
