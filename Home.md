@@ -550,6 +550,10 @@ You may specify micro-ROS baudrate, default is 921600.
 
     ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1 micro_ros_baudrate:=921600
 
+## Check odomtry and IMU messages after bringup
+
+Bring up the robot. Do not move the robot. Check the messages of /odom/unfiltered. pose.position should be 0,0,0. pose.orientation should close to 0,0,0,1. twist.linear and twist.angular should be all zeros. Check the /imu/data, when the robot does not move, angular_velocity should be all zero, linear_acceleration should be close to 0,0,9.8. If you have a magnetometer, check the /imu/data_raw instead of /imu/data. Then check the /imu/mag, magnetic_field should be in the range of +0.00005 ~ -0.00005 (Tesla).
+
 ## Drive the robot with a keyboard
 
 The robot listens to topic /cmdvel and move.
@@ -616,7 +620,7 @@ If you enable magnetometer device, you will need to enable Magdwick filter by ad
 
     ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true orientation_stddev:=0.01
 
-The ekf filter configuration will need update to enable magnetometer, as only 'vyaw' is enabled in the default configuration. Both IMU and magnetometer must be calibrated, otherwise the robot's pose will rotate.
+The EKF (ekf.yaml) takes vx vy yaw of /odom/unfiltered and yaw of /imu/data to compute the /odom. The ekf filter configuration will need update to enable magnetometer, as only 'vyaw' is enabled in the default configuration. Both IMU and magnetometer must be calibrated, otherwise the robot's pose will rotate.
 
 linorobot2_ws/src/linorobot2/linorobot2_base/config/ekf.yaml
 
@@ -671,7 +675,49 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
-## I/O pins assignment
+## Velocity Smoother
+
+For Mecanum drive, the parameters of velocity_smoother must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
+
+If your robot is heavy (~10Kg) or RPM is slow, try lower the max/min velocity and acceleration limits in velocity_smoother. Otherwise, the robot may rotate in RVIZ.
+
+ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
+
+    velocity_smoother:
+    ros__parameters:
+        ...
+
+For 2wd/4wd, set Y=0.
+
+        max_velocity: [0.5, 0.0, 2.5]
+        min_velocity: [-0.5, 0.0, -2.5]
+        max_accel: [2.5, 0.0, 3.2]
+        max_decel: [-2.5, 0.0, -3.2]
+
+For mecanum, set Y=X.
+
+        max_velocity: [0.5, 0.5, 2.5]
+        min_velocity: [-0.5, -0.5, -2.5]
+        max_accel: [2.5, 2.5, 3.2]
+        max_decel: [-2.5, -2.5, -3.2]
+
+Then build and install.
+
+    colcon build
+
+## Fine tune covariance
+
+The covariance of various sensors messages is important to the navigation stack. You may fine tune the covariance in the configuration file for best estimation of robot's pose.
+
+    #define ACCEL_COV { 0.01, 0.01, 0.01 }
+    #define GYRO_COV { 0.001, 0.001, 0.001 }
+    #define ORI_COV { 0.01, 0.01, 0.01 }
+    #define MAG_COV { 1e-12, 1e-12, 1e-12 }
+    #define POSE_COV { 0.001, 0.001, 0.001, 0.001, 0.001, 0.001 }
+    #define TWIST_COV { 0.001, 0.001, 0.001, 0.003, 0.003, 0.003 }
+
+If you install a magnetometer, you may adjust the covariance of the pose output from madgwick filter with the orientation_stddev parameter.
+
 
 Most i/o pins on the micro-controllers are configurable with some limitation. The following lists are the i/o pins assignments used in configuration examples. You may modify the i/o pins assignment for different robots.
 
@@ -758,49 +804,6 @@ available i/o pins,
 - 22 26 27
 - uart0 txd 0 rxd 1
 - uart1 txd 8 rxd 9
-
-## Velocity Smoother
-
-For Mecanum drive, the parameters of velocity_smoother must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
-
-If your robot is heavy (~10Kg) or RPM is slow, try lower the velocity and acceleration limits in velocity_smoother. Otherwise, the robot may rotate in RVIZ.
-
-ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
-
-    velocity_smoother:
-    ros__parameters:
-        ...
-
-For 2wd/4wd, set Y=0.
-
-        max_velocity: [0.5, 0.0, 2.5]
-        min_velocity: [-0.5, 0.0, -2.5]
-        max_accel: [2.5, 0.0, 3.2]
-        max_decel: [-2.5, 0.0, -3.2]
-
-For mecanum, set Y=X.
-
-        max_velocity: [0.5, 0.5, 2.5]
-        min_velocity: [-0.5, -0.5, -2.5]
-        max_accel: [2.5, 2.5, 3.2]
-        max_decel: [-2.5, -2.5, -3.2]
-
-Then build and install.
-
-    colcon build
-
-## Fine tune covariance
-
-The covariance of various sensors messages is important to the navigation stack. You may fine tune the covariance in the configuration file for best estimation of robot's pose.
-
-    #define ACCEL_COV { 0.01, 0.01, 0.01 }
-    #define GYRO_COV { 0.001, 0.001, 0.001 }
-    #define ORI_COV { 0.01, 0.01, 0.01 }
-    #define MAG_COV { 1e-12, 1e-12, 1e-12 }
-    #define POSE_COV { 0.001, 0.001, 0.001, 0.001, 0.001, 0.001 }
-    #define TWIST_COV { 0.001, 0.001, 0.001, 0.003, 0.003, 0.003 }
-
-If you install a magnetometer, you may adjust the covariance of the pose output from madgwick filter with the orientation_stddev parameter.
 
 ## Reset and power on/off USB devices - Optional
 
