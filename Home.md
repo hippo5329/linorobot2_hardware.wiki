@@ -35,7 +35,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm), light weight (<3Kg) and most importantly FUN. Since it is light weight, you won't need high power motors and battery for this first robot.
 
 1. Lidar: Ldlidar LD19
-2. Controller: esp32 or esp32-s3 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
+2. Controller: esp32 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
 3. IMU: MPU6050
 4. Magnetometer: QMC5883L - optional
 5. Battery: 12.6V 3S Li-ion battery
@@ -49,7 +49,7 @@ Or for differential drive,
 8. Robot type: 2wd
 9. Chassis: TP200 robot tank chassis. It includes two gear motors with encoders.
 
-A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32.
+A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32. You should use serial transport instead of wifi when you have a robot computer. Serial transport is not subject to wifi interference. A pico might work better than esp32 in this case. esp32-s3 is good though it has fewer pwm available. esp32 and pico have 16 pwm, which esp32-s3 and esp32-s2 have only 8 pwm. If you use esp32 series, you may still enable wifi even using serial transport to have the option of OTA update and remote syslog.
 
 An IMU (with or without magnetometer) is recommended. An IMU is often used to improve odometry accuracy. However, an inaccurate IMU or mounting issues may cause problem to beginners. You should install an IMU, but you may disable it during initial SLAM tests. You can enable the IMU later. The cheap MPU6050 will serve well. There is no need to use more expensive ones in most cases.
 
