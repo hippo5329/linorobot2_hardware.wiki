@@ -63,6 +63,8 @@ Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pi
 
 Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chassis and ld19 lidar
 
+Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf).
+
 ![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
 ![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
 
