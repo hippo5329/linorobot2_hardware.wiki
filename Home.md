@@ -90,6 +90,10 @@ The PID algorithm is used to control the motors speed.
 
 ## Install the software
 
+Install low latency kernel.
+
+    sudo apt-get install --install-recommends apt install linux-lowlatency-hwe-22.04
+
 Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
 
     sudo apt remove brltty -y
