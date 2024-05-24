@@ -70,7 +70,11 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
-## Supported ROS2 distribution - Humble
+## Supported ROS2 distribution - Iron Humble (Foxy)
+
+If you use Foxy, you may build the firmware with Humble setting. It will work with micro-ROS agaent on Foxy. Just uncomment the line of your board env in platformio.ini.
+
+    board_microros_distro = humble
 
 ## Supported Linux distribution - Ubuntu 22.04
 
