@@ -53,6 +53,8 @@ A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease o
 
 An IMU (with or without magnetometer) is recommended. An IMU is often used to improve odometry accuracy. However, an inaccurate IMU or mounting issues may cause problem to beginners. You should install an IMU, but you may disable it during initial SLAM tests. You can enable the IMU later. The cheap MPU6050 will serve well. There is no need to use more expensive ones in most cases.
 
+Esp32 and pico are suggested because they are cheaper than teensy and have hardware encoder counters instead of the interrupt-driven on teensy. The hardware encoder counters can count up to MHz. It will be almost impossible for the more expensive teensy to reach this speed.
+
 ## Sample robot build
 
 Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
@@ -193,7 +195,7 @@ After it is connected to the agent, you may check the topics it published.
 
 Since we didn't connect an IMU to the esp32, the IMU reading will be zero.
 
-### pico with micro-ROS serial transport
+### pico and teensy with micro-ROS serial transport
 
     cd firmware
     pio run -e pico -t upload
