@@ -162,12 +162,13 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - pico_config.h - serial transport, 2WD, pico.
 - gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
 - gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
+- lino_base_config.h - serial transport, 2WD, GY85, teensy.
 
 Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured.
 
-## Test micro-ROS agent connection
+## Test micro-ROS agent connection - Recommended
 
-Choose the configuration you will use to build your robot.
+It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot. If you use teensy and lino_base_config, comment out the "#define USE_GY85_IMU" in lino_base_config.h.
 
 ### esp32 with micro-ROS serial transport
 
