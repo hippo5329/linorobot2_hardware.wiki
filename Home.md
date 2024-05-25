@@ -1169,6 +1169,42 @@ Then you can use the by-id names.
     lrwxrwxrwx 1 root root 13 Mar  2 17:56 /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_6741f43656434eb68e1b47596e44a9f7-if00-port0 -> ../../ttyUSB1
     lrwxrwxrwx 1 root root 13 Mar  2 17:55 /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_7d4f2bd23f644b619cc2a23a7102fd10-if00-port0 -> ../../ttyUSB0
 
+## CH341 I2C USB dongle - Optional
+
+To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can be used. It costs around USD3 on Amazon.
+
+    git clone https://github.com/frank-zago/ch341-i2c-spi-gpio
+    cd ch341-i2c-spi-gpio
+    make
+    sudo make install
+
+    sudo su -
+    echo 'blacklist ch341' >> /etc/modprobe.d/blacklist.conf
+    groupadd ch341
+    adduser ubuntu ch341  ; use your user name
+    echo 'SUBSYSTEMS=="usb" ATTRS{idProduct}=="5512" ATTRS{idVendor}=="1a86" GROUP="ch341" MODE="0660"' > /etc/udev/rules.d/99-ch341.rules
+    service udev restart
+    exit
+
+    root@cc187:~# i2cdetect -l
+    i2c-0   smbus       SMBus I801 adapter at 5040          SMBus adapter
+    i2c-1   i2c         i915 gmbus dpc                      I2C adapter
+    i2c-2   i2c         i915 gmbus dpb                      I2C adapter
+    i2c-3   i2c         i915 gmbus dpd                      I2C adapter
+    i2c-4   i2c         AUX A/DDI A/PHY A                   I2C adapter
+    i2c-5   i2c         AUX D/DDI D/PHY D                   I2C adapter
+    i2c-6   i2c         CH341 I2C USB bus 001 device 029    I2C adapter
+    root@cc187:~# i2cdetect -y 6
+        0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+    00:                         -- -- -- -- -- -- -- -- 
+    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
+    70: -- -- -- -- -- -- -- --                         
+
 ## Configuration details
 
 ### 1. Robot Settings
