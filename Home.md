@@ -70,9 +70,9 @@ Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chass
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
-## Supported ROS2 distribution - Iron Humble (Foxy)
+## Supported ROS2 distribution - Humble (Foxy)
 
-If you use Foxy, you may build the firmware with Humble setting. It will work with micro-ROS agaent on Foxy. Just uncomment the line of your board env in platformio.ini.
+If you use Foxy, you may build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Just uncomment the line of your board env in platformio.ini.
 
     board_microros_distro = humble
 
