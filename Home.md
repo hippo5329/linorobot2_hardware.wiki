@@ -121,7 +121,7 @@ Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to 
 
     source /opt/ros/humble/setup.bash
     cd /tmp
-    curl-O https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
+    wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
     bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
 
