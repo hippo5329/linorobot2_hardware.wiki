@@ -147,6 +147,17 @@ Try build to verify the installation.
     cd linorobot2_hardware/firmware
     pio run -e esp32
 
+### Firmware update
+
+To get firmware updates.
+
+    # save your changes
+    git add .
+    git commit -m "my changes"
+    # rebase the updates
+    git fetch
+    git rebase origin/master
+
 ### Add this fork to existing linorobot/linorobot2_hardware
 
 If you cloned linorobot/linorobot2_hardware before, you can add this fork as remote and check out.
@@ -159,6 +170,15 @@ If you cloned linorobot/linorobot2_hardware before, you can add this fork as rem
     git remote add hippo https://github.com/hippo5329/linorobot2_hardware.git
     git fetch hippo
     git checkout -b hippo hippo/master
+
+To get firmware updates.
+
+    # save your changes
+    git add .
+    git commit -m "my changes"
+    # rebase the updates
+    git fetch hippo
+    git rebase hippo/master
 
 ### Install linorobot2 on Ubuntu 20.04 and Foxy
 
