@@ -121,7 +121,7 @@ Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to 
 
     source /opt/ros/humble/setup.bash
     cd /tmp
-    wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
+    curl-O https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
     bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
 
@@ -348,7 +348,7 @@ Some encoders are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic le
 
 ## Supported sensors
 
-- IMU - GY85, MPU6050, MPU9150, MPU9250, QMI8658.
+- IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, QMI8658.
 - magnetometer - HMC5883L, AK8963, AK8975, AK09918, QMC5883L.
 - encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
