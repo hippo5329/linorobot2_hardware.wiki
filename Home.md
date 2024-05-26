@@ -151,6 +151,15 @@ Try build to verify the installation.
     cd linorobot2_hardware/firmware
     pio run -e esp32
 
+### Install linorobot2 on Ubuntu 20.04 and Foxy
+
+Use the same procedures as humble and replace humble with foxy. However, rosdep seems failed to work. The packages dependency need to be handled manually before linorobot2 installation.
+
+    sudo apt install -y ros-foxy-imu-tools ros-foxy-robot-localization ros-foxy-joy-linux \
+        ros-foxy-xacro ros-foxy-depth-image-proc ros-foxy-joint-state-publisher \
+        ros-foxy-image-proc ros-foxy-laser-filters ros-foxy-navigation2 \
+        ros-foxy-nav2-bringup ros-foxy-turtlebot3-gazebo
+
 ## Configuration examples
 
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
