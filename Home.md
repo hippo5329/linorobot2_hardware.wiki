@@ -147,6 +147,19 @@ Try build to verify the installation.
     cd linorobot2_hardware/firmware
     pio run -e esp32
 
+### Add this fork to existing linorobot/linorobot2_hardware
+
+If you cloned linorobot/linorobot2_hardware before, you can add this fork as remote and check out.
+
+    cd linorobot2_hardware/firmware
+    # commit your previous changes
+    git add .
+    git commit -m "my lino"
+    # add this fork as remote
+    git remote add hippo https://github.com/hippo5329/linorobot2_hardware.git
+    git fetch hippo
+    git checkout -b hippo hippo/master
+
 ### Install linorobot2 on Ubuntu 20.04 and Foxy
 
 Use the same procedures as humble and replace humble with foxy. However, rosdep seems failed to work. The packages dependency need to be handled manually before linorobot2 installation.
