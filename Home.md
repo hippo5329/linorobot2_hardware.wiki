@@ -70,11 +70,7 @@ Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chass
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
-## Supported ROS2 distribution - Humble (Foxy)
-
-If you use Foxy, you may build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Just uncomment the line of your board env in platformio.ini.
-
-    board_microros_distro = humble
+## Supported ROS2 distribution - Humble Foxy
 
 ## Supported Linux distribution - Ubuntu 22.04
 
@@ -159,6 +155,10 @@ Use the same procedures as humble and replace humble with foxy. However, rosdep 
         ros-foxy-xacro ros-foxy-depth-image-proc ros-foxy-joint-state-publisher \
         ros-foxy-image-proc ros-foxy-laser-filters ros-foxy-navigation2 \
         ros-foxy-nav2-bringup ros-foxy-turtlebot3-gazebo
+
+Build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Uncomment the line of your board env in platformio.ini.
+
+    board_microros_distro = humble
 
 ## Configuration examples
 
