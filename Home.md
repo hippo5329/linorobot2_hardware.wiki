@@ -379,11 +379,11 @@ Some encoders are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic le
 
 A simple battery voltage monitor built with resistors voltage divider and on-chip ADC is very helpful to diagnosis motors and battery issus. When motors start running, there will be a strong current which causes the battery voltage dropped. If the voltage drops too much, it might be a system problem.
 
-Most sensors have on board LM1117 5V to 3.3V LDO. Some do not. Check out carefully before connect the power.
+Most sensors have on board LM1117 5V to 3.3V LDO. Some don't have the LDO. Check out carefully before connecting the power. If it has the LDO, connect the VCC on the sensor module to 5V. If it does not have the LDO, connect the VCC to 3.3V.
 
 The IMU and magnetometer senors are directional. They must be mounted in correct orientation. Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
 
-If you use MPU9250/MPU9150, you will need to connect EDA to SDA and ECL to SCL on the module, to access the magnetometer. The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. You may check the I2C devices detected.
+If you use MPU9250/MPU9150, you will need to connect EDA to SDA and ECL to SCL on the module, to access the magnetometer.You may check the I2C devices detected.
 
     MPU6050 no mag, i2c addr 68
     MPU9150 = MPU6050 + AK8975, i2c addr 68 + 0c
@@ -394,9 +394,28 @@ These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. S
 
 If the IMU is not detected, the firmware will stop and flash the LED 3 times.
 
-## I2C bus pull up requirement
+### i2cdetect debug message
 
-The esp32/pico require external 2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico. Because I2C interfaces of esp32/pico can be assign to other I/O pins, there are no I2C pull up on the esp32/pico modules.
+ The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. If IMU (eg MPU6050) is detected, serial message should be like this.
+
+    # run the device monitor in platformio cli or run "upload and monitor" in vscode
+    pio device monitor -e myrobot
+
+        0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+    00:                         -- -- -- -- -- -- -- -- 
+    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
+    70: -- -- -- -- -- -- -- --
+
+Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
+
+### I2C bus pull up requirement - Important
+
+The esp32/pico/teensy require external 2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico/teensy. Because I2C interfaces of esp32/pico/teensy can be assign to other I/O pins, there are no I2C pull up on the esp32/pico/teensy modules. The pull up have to be added externally.
 
 ## controller boards
 
