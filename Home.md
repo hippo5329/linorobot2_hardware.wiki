@@ -147,52 +147,6 @@ Try build to verify the installation.
     cd linorobot2_hardware/firmware
     pio run -e esp32
 
-### Firmware update
-
-To get firmware updates.
-
-    # save your changes
-    git add .
-    git commit -m "my changes"
-    # rebase the updates
-    git fetch
-    git rebase origin/master
-
-### Add this fork to existing linorobot/linorobot2_hardware
-
-If you cloned linorobot/linorobot2_hardware before, you can add this fork as remote and check out.
-
-    cd linorobot2_hardware/firmware
-    # commit your previous changes
-    git add .
-    git commit -m "my lino"
-    # add this fork as remote
-    git remote add hippo https://github.com/hippo5329/linorobot2_hardware.git
-    git fetch hippo
-    git checkout -b hippo hippo/master
-
-To get firmware updates.
-
-    # save your changes
-    git add .
-    git commit -m "my changes"
-    # rebase the updates
-    git fetch hippo
-    git rebase hippo/master
-
-### Install linorobot2 on Ubuntu 20.04 and Foxy
-
-Use the same procedures as humble and replace humble with foxy. However, rosdep seems failed to work. The packages dependency need to be handled manually before linorobot2 installation.
-
-    sudo apt install -y ros-foxy-imu-tools ros-foxy-robot-localization ros-foxy-joy-linux \
-        ros-foxy-xacro ros-foxy-depth-image-proc ros-foxy-joint-state-publisher \
-        ros-foxy-image-proc ros-foxy-laser-filters ros-foxy-navigation2 \
-        ros-foxy-nav2-bringup ros-foxy-turtlebot3-gazebo
-
-Build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Uncomment the line of your board env in platformio.ini.
-
-    board_microros_distro = humble
-
 ## Configuration examples
 
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
@@ -208,7 +162,9 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
 - lino_base_config.h - serial transport, 2WD, GY85, teensy.
 
-Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured.
+### WARNING: IMU is not configured in these examples
+
+Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you used. eg. "#define USE_MPU6050_IMU".
 
 ## Test micro-ROS agent connection - Recommended
 
@@ -313,6 +269,10 @@ Copy and edit the following files. Take esp32 as example. Use the other example 
     cp config/custom/esp32_config.h config/custom/myrobot_config.h
 
 Configure the i/o pins assignments, motors, drivers, encoder, IMU magnetometer sensors (if any), robot size. If you use wifi, wifi keys and agent ip.
+
+### NOTE: IMU is not configured in these examples
+
+Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you used. eg. "#define USE_MPU6050_IMU".
 
 config/custom/myrobot_config.h  // replace esp32 with myrobot.
 
@@ -882,6 +842,52 @@ available i/o pins,
 - 22 26 27
 - uart0 txd 0 rxd 1
 - uart1 txd 8 rxd 9
+
+## Firmware update
+
+To get firmware updates.
+
+    # save your changes
+    git add .
+    git commit -m "my changes"
+    # rebase the updates
+    git fetch
+    git rebase origin/master
+
+## Add this fork to existing linorobot/linorobot2_hardware
+
+If you cloned linorobot/linorobot2_hardware before, you can add this fork as remote and check out.
+
+    cd linorobot2_hardware/firmware
+    # commit your previous changes
+    git add .
+    git commit -m "my lino"
+    # add this fork as remote
+    git remote add hippo https://github.com/hippo5329/linorobot2_hardware.git
+    git fetch hippo
+    git checkout -b hippo hippo/master
+
+To get firmware updates.
+
+    # save your changes
+    git add .
+    git commit -m "my changes"
+    # rebase the updates
+    git fetch hippo
+    git rebase hippo/master
+
+## Install linorobot2 on Ubuntu 20.04 and Foxy
+
+Use the same procedures as humble and replace humble with foxy. However, rosdep seems failed to work. The packages dependency need to be handled manually before linorobot2 installation.
+
+    sudo apt install -y ros-foxy-imu-tools ros-foxy-robot-localization ros-foxy-joy-linux \
+        ros-foxy-xacro ros-foxy-depth-image-proc ros-foxy-joint-state-publisher \
+        ros-foxy-image-proc ros-foxy-laser-filters ros-foxy-navigation2 \
+        ros-foxy-nav2-bringup ros-foxy-turtlebot3-gazebo
+
+Build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Uncomment the line of your board env in platformio.ini.
+
+    board_microros_distro = humble
 
 ## Reset and power on/off USB devices - Optional
 
