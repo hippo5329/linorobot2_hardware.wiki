@@ -235,6 +235,7 @@ Screen output.
 
     ubuntu@cc187:~$ ros2 node list
     /esp32
+
     ubuntu@cc187:~$ ros2 node info /esp32
     /esp32
     Subscribers:
@@ -258,6 +259,7 @@ Screen output.
     /odom/unfiltered [nav_msgs/msg/Odometry]
     /parameter_events [rcl_interfaces/msg/ParameterEvent]
     /rosout [rcl_interfaces/msg/Log]
+
     ubuntu@cc187:~$ ros2 topic echo /imu/data
     header:
     stamp:
@@ -515,7 +517,7 @@ The esp32/pico/teensy require external 2K Ohm resisters pull up on the I2C SDA S
 
 ### i2cdetect debug message
 
- The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. If IMU (eg MPU6050) is detected, serial message should be like this.
+ The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. If IMU (eg MPU6050) is detected, serial message should be like this. If you missed the message, press RESET button on esp32.
 
     # run the device monitor in platformio cli or run "upload and monitor" in vscode
     pio device monitor -e myrobot
@@ -703,6 +705,309 @@ Build and upload the firmware.
 
     ros2 launch linorobot2_bringup bringup.launch.py
 
+Screen output.
+
+    ubuntu@cc187:~$ ros2 launch linorobot2_bringup bringup.launch.py
+    [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2024-05-28-10-22-38-917812-cc187-170377
+    [INFO] [launch]: Default logging verbosity is set to INFO
+    [INFO] [ekf_node-1]: process started with pid [170379]
+    [INFO] [micro_ros_agent-2]: process started with pid [170381]
+    [INFO] [joint_state_publisher-3]: process started with pid [170383]
+    [INFO] [robot_state_publisher-4]: process started with pid [170392]
+    [INFO] [ldlidar_stl_ros2_node-5]: process started with pid [170396]
+    [micro_ros_agent-2] [1716916960.293585] info     | TermiosAgentLinux.cpp | init                     | running...             | fd: 3
+    [micro_ros_agent-2] [1716916960.293837] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336181034] [ld19]: LDLiDAR SDK Pack Version is: v3.0.3
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336292574] [ld19]: <product_name>: LDLiDAR_LD19
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336313025] [ld19]: <topic_name>: scan
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336327662] [ld19]: <frame_id>: laser
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336341563] [ld19]: <comm_mode>: serial
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336355283] [ld19]: <port_name>: /dev/ttyUSB0
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336369115] [ld19]: <port_baudrate>: 230400
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336382710] [ld19]: <server_ip>: 0.0.0.0
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336396143] [ld19]: <server_port>: 8889
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336409761] [ld19]: <laser_scan_dir>: Counterclockwise
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336423576] [ld19]: <enable_angle_crop_func>: false
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336437080] [ld19]: <angle_crop_min>: 135.000000
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336455058] [ld19]: <angle_crop_max>: 225.000000
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336470307] [ld19]: <bins>: 456
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336485130] [ld19]: <enable_box_crop_func>: false
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336500125] [ld19]: <x_crop_min>: 0.000000
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336518785] [ld19]: <x_crop_max>: 0.000000
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336533399] [ld19]: <y_crop_min>: 0.000000
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336547697] [ld19]: <y_crop_max>: 0.000000
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.336562007] [ld19]: <pub_rate>: 10.000000
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.338877084] [ld19]: ldlidar node start is success
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.344272276] [ld19]: ldlidar communication is normal.
+    [ldlidar_stl_ros2_node-5] [INFO] [1716916960.346040144] [ld19]: Publish topic message:ldlidar scan data.
+    [robot_state_publisher-4] [INFO] [1716916960.352140476] [robot_state_publisher]: got segment base_footprint
+    [robot_state_publisher-4] [INFO] [1716916960.352253461] [robot_state_publisher]: got segment base_link
+    [robot_state_publisher-4] [INFO] [1716916960.352273291] [robot_state_publisher]: got segment camera_depth_link
+    [robot_state_publisher-4] [INFO] [1716916960.352287425] [robot_state_publisher]: got segment camera_link
+    [robot_state_publisher-4] [INFO] [1716916960.352300992] [robot_state_publisher]: got segment front_caster_wheel_link
+    [robot_state_publisher-4] [INFO] [1716916960.352315075] [robot_state_publisher]: got segment imu_link
+    [robot_state_publisher-4] [INFO] [1716916960.352329027] [robot_state_publisher]: got segment laser
+    [robot_state_publisher-4] [INFO] [1716916960.352342915] [robot_state_publisher]: got segment left_wheel_link
+    [robot_state_publisher-4] [INFO] [1716916960.352356542] [robot_state_publisher]: got segment rear_caster_wheel_link
+    [robot_state_publisher-4] [INFO] [1716916960.352370202] [robot_state_publisher]: got segment right_wheel_link
+    [joint_state_publisher-3] [INFO] [1716916960.684028436] [joint_state_publisher]: Waiting for robot_description to be published on the robot_description topic...
+    [micro_ros_agent-2] [1716916960.783111] info     | Root.cpp           | create_client            | create                 | client_key: 0x3FE028A5, session_id: 0x81
+    [micro_ros_agent-2] [1716916960.783159] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x3FE028A5, address: 0
+    [micro_ros_agent-2] [1716916960.801364] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x3FE028A5, participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.804886] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x3FE028A5, topic_id: 0x000(2), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.808010] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x3FE028A5, publisher_id: 0x000(3), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.811465] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x3FE028A5, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+    [micro_ros_agent-2] [1716916960.815189] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x3FE028A5, topic_id: 0x001(2), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.818239] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x3FE028A5, publisher_id: 0x001(3), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.821501] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x3FE028A5, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+    [micro_ros_agent-2] [1716916960.825721] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x3FE028A5, topic_id: 0x002(2), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.828824] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x3FE028A5, publisher_id: 0x002(3), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.832197] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x3FE028A5, datawriter_id: 0x002(5), publisher_id: 0x002(3)
+    [micro_ros_agent-2] [1716916960.836300] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x3FE028A5, topic_id: 0x003(2), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.839269] info     | ProxyClient.cpp    | create_subscriber        | subscriber created     | client_key: 0x3FE028A5, subscriber_id: 0x000(4), participant_id: 0x000(1)
+    [micro_ros_agent-2] [1716916960.842803] info     | ProxyClient.cpp    | create_datareader        | datareader created     | client_key: 0x3FE028A5, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+
+The bringup launch will pause and wait for initial pose, which will be set by navigation lauch.
+
+    [joint_state_publisher]: Waiting for robot_description to be published on the robot_description topic...
+
+On another terminal, check the node and topic.
+
+    ubuntu@cc187:~$ ros2 node list
+    /ekf_filter_node
+    /joint_state_publisher
+    /ld19
+    /pico
+    /robot_state_publisher
+    /transform_listener_impl_610ff0739b50
+
+    ubuntu@cc187:~$ ros2 topic list -t
+    /battery [sensor_msgs/msg/BatteryState]
+    /cmd_vel [geometry_msgs/msg/Twist]
+    /diagnostics [diagnostic_msgs/msg/DiagnosticArray]
+    /imu/data [sensor_msgs/msg/Imu]
+    /joint_states [sensor_msgs/msg/JointState]
+    /odom [nav_msgs/msg/Odometry]
+    /odom/unfiltered [nav_msgs/msg/Odometry]
+    /parameter_events [rcl_interfaces/msg/ParameterEvent]
+    /robot_description [std_msgs/msg/String]
+    /rosout [rcl_interfaces/msg/Log]
+    /scan [sensor_msgs/msg/LaserScan]
+    /set_pose [geometry_msgs/msg/PoseWithCovarianceStamped]
+    /tf [tf2_msgs/msg/TFMessage]
+    /tf_static [tf2_msgs/msg/TFMessage]
+
+Check /imu/data. linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero. If you have a magnetometer, check /imu/data_raw instead of /imu/data. Then check the /imu/mag, magnetic_field should be in the range of +0.00005 ~ -0.00005 (Tesla), and the Madgwick filtered /imu/data.
+
+    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    header:
+    stamp:
+        sec: 1716918508
+        nanosec: 47000000
+    frame_id: imu_link
+    orientation:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 0.0
+    orientation_covariance:
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    angular_velocity:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    angular_velocity_covariance:
+    - 0.0010000000474974513
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0010000000474974513
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0010000000474974513
+    linear_acceleration:
+    x: -0.004790039267390966
+    y: -0.0718505890108645
+    z: 9.769285085843876
+    linear_acceleration_covariance:
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    ---
+
+Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should close to 0,0,0,1. pose.position, twist.linear and twist.angular should be all zero. The /odom will change when the robot moves.
+
+    ubuntu@cc187:~$ ros2 topic echo /odom
+    header:
+    stamp:
+        sec: 1716918599
+        nanosec: 390000000
+    frame_id: odom
+    child_frame_id: base_footprint
+    pose:
+    pose:
+        position:
+        x: 0.0
+        y: 0.0
+        z: 0.0
+        orientation:
+        x: 0.0
+        y: 0.0
+        z: -0.05265238706350413
+        w: 0.9986129010465041
+    covariance:
+    - 7.394473076915929
+    - -1.522012327097571e-22
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.9852334701272664e-23
+    - 7.394473076915929
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 4.99818971766944e-07
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 4.996382054193254e-07
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 4.996382054193254e-07
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 8.871597938581186
+    twist:
+    twist:
+        linear:
+        x: 0.0
+        y: 0.0
+        z: 0.0
+        angular:
+        x: 0.0
+        y: 0.0
+        z: -5.0e-324
+    covariance:
+    - 0.0005247624066372413
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0005247624066372413
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 4.997285559031791e-07
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 4.989177430895882e-07
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 4.989177430895882e-07
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0003969137640789713
+    ---
+
+Check /joint_states. There should be left_wheel_joint and right_wheel_joint. There will be no changes in position. You will notice that the wheels do not rotate on RVIZ when the robot moves, because the robot does not send joint updates (not implemented). In simulation, the wheeels rotate becuase Gazebo generates the tf.
+
+    ubuntu@cc187:~$ ros2 topic echo /joint_states
+    header:
+    stamp:
+        sec: 1716920212
+        nanosec: 99621935
+    frame_id: ''
+    name:
+    - left_wheel_joint
+    - right_wheel_joint
+    position:
+    - 0.0
+    - 0.0
+    velocity: []
+    effort: []
+    ---
+
+Check the rate of topic. /imu/data should be close to 50. /odom should be close to 50. /joint_states should be close to 10. /scan should be close to 10 (depend on lidar).
+
+    ubuntu@cc187:~$ ros2 topic hz /imu/data
+    average rate: 49.911
+        min: 0.017s max: 0.023s std dev: 0.00086s window: 51
+    average rate: 50.011
+        min: 0.017s max: 0.023s std dev: 0.00072s window: 102
+    average rate: 50.007
+        min: 0.017s max: 0.023s std dev: 0.00084s window: 153
+
+    ubuntu@cc187:~$ ros2 topic hz /odom
+    average rate: 47.124
+        min: 0.020s max: 0.040s std dev: 0.00480s window: 49
+    average rate: 47.552
+        min: 0.020s max: 0.040s std dev: 0.00442s window: 97
+    average rate: 48.027
+        min: 0.020s max: 0.040s std dev: 0.00397s window: 146
+
+    ubuntu@cc187:~$ ros2 topic hz /joint_states
+    average rate: 9.999
+        min: 0.100s max: 0.100s std dev: 0.00010s window: 12
+    average rate: 9.999
+        min: 0.100s max: 0.100s std dev: 0.00011s window: 22
+    average rate: 10.000
+        min: 0.100s max: 0.100s std dev: 0.00011s window: 32
+
+    ubuntu@cc187:~$ ros2 topic hz /scan
+    average rate: 10.001
+        min: 0.100s max: 0.100s std dev: 0.00011s window: 12
+    average rate: 10.001
+        min: 0.100s max: 0.100s std dev: 0.00010s window: 23
+    average rate: 10.000
+        min: 0.100s max: 0.100s std dev: 0.00010s window: 33
+
 ### esp32 with micro-ROS wifi transport and ld19 lidar udp server without a robot computer
 
     ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=udp4 micro_ros_port:=8888 lidar_transport:=udp_server lidar_server_port:=8889
@@ -711,29 +1016,30 @@ Or, you may keep the micro-ROS wifi agent running in another terminal. And set m
 
     ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=none lidar_transport:=udp_server lidar_server_port:=8889
 
-### esp32 with serial transport and ld19 lidar
+### esp32 with serial transport and ld19 lidar on the robot computer
 
-To use serial transport for both miro-ROS and lidar on a robot computer. You will need to specify which USB serial port will be used for each purpose.
+It will be a bit confusing, because both the esp32 and lidar use the same interface, ttyUSBx. The sequence of ttyUSB0 and ttyUSB1 does not persist. It will be difficult to find who is who. So we can not use ttyUSBx to identify them. The safe way is using the by-path names.
 
-    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1
+First, plug only the esp32.
 
- If they have different USB ID, you may use udev rules to give them different device names to avoid confusion. If they have the same IDs, you may use by-path names.
+    $ ls -l /dev/serial/by-path/*
+    lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 -> ../../ttyUSB0
 
-    ls -l /dev/serial/by-path/*
+The long name, /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0, will identify the USB port which esp32 pluged.
+
+Next, plug the lidar.
+
+    $ ls -l /dev/serial/by-path/*
     lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 -> ../../ttyUSB0
     lrwxrwxrwx 1 root root 13 Mar  2 16:49 /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0 -> ../../ttyUSB1
+
+The long name, /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0, will idntify the USB port which lidar pluged.
+
+Now we can launch bringup without mistakes.
 
     ros2 launch linorobot2_bringup bringup.launch.py \
         base_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 \
         lidar_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0
-
-You may specify micro-ROS baudrate, default is 921600.
-
-    ros2 launch linorobot2_bringup bringup.launch.py base_serial_port:=/dev/ttyUSB0 lidar_serial_port:=/dev/ttyUSB1 micro_ros_baudrate:=921600
-
-## Check odomtry and IMU messages after bringup
-
-Bring up the robot. Do not move the robot. Check the messages of /odom/unfiltered. pose.position should be 0,0,0. pose.orientation should close to 0,0,0,1. twist.linear and twist.angular should be all zeros. Check the /imu/data, when the robot does not move, angular_velocity should be all zero, linear_acceleration should be close to 0,0,9.8. If you have a magnetometer, check the /imu/data_raw instead of /imu/data. Then check the /imu/mag, magnetic_field should be in the range of +0.00005 ~ -0.00005 (Tesla).
 
 ## Drive the robot with a keyboard
 
@@ -799,8 +1105,6 @@ You can check the joy and cmdvel topic output.
 
 If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package. You may visualize the IMU and manetometer by [enable the IMU and magetometer plug-ins](https://automaticaddison.com/how-to-publish-imu-data-using-ros-and-the-bno055-imu-sensor/) in RVIZ2.
 
-    ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true orientation_stddev:=0.01
-
 The EKF (ekf.yaml) takes vx vy yaw of /odom/unfiltered and yaw of /imu/data to compute the /odom. The ekf filter configuration will need update to enable magnetometer, as only 'vyaw' is enabled in the default configuration. Both IMU and magnetometer must be calibrated, otherwise the robot's pose will rotate.
 
 linorobot2_ws/src/linorobot2/linorobot2_base/config/ekf.yaml
@@ -824,6 +1128,12 @@ linorobot2_ws/src/linorobot2/linorobot2_base/config/ekf.yaml
                       false, false, true,
                       true, true, false]
 
+After the update, run "colcon build" in linorobot2_ws dir. The launch bringup. Depend on the robot configuration, you may need additional parameters for micro-ROS and lidar.
+
+    cd linorobot2_ws
+    colcon build
+    ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true orientation_stddev:=0.01
+
 ## Magnetometer calibration
 
 Magnetometer calibration should be taken on board with all hardware installed, inlcuding all connectors, battery and motors. The calibration package will rotate the robot slowly for 60 sec. And compute the hard iron bias. More info [here](https://github.com/mikeferguson/robot_calibration#the-magnetometer_calibration-node).
@@ -844,9 +1154,11 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
 In another terminal, start slam.
 
-    ros2 launch linorobot2_navigation slam.launch.py
+    ros2 launch linorobot2_navigation slam.launch.py rviz:=true
 
 ## Save the map
+
+In another terminal, save the map.
 
     ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
 
@@ -884,6 +1196,7 @@ For mecanum, set Y=X.
 
 Then build and install.
 
+    cd linorobot2_ws
     colcon build
 
 ## Fine tune covariance
@@ -899,8 +1212,9 @@ The covariance of various sensors messages is important to the navigation stack.
 
 If you install a magnetometer, you may adjust the covariance of the pose output from madgwick filter with the orientation_stddev parameter.
 
+## I/O pins assignment
 
-Most i/o pins on the micro-controllers are configurable with some limitation. The following lists are the i/o pins assignments used in configuration examples. You may modify the i/o pins assignment for different robots.
+Most i/o pins on the micro-controllers are configurable with some constrain. The following lists are the i/o pins assignments used in examples configuration. You may modify the i/o pins assignment for different robots.
 
 The i/o voltage of esp32 is 3.3V. It will need a logic level converter to interface to other voltage, such as 5V output from some encoders or 1.8V from some imu.
 
