@@ -701,7 +701,7 @@ Build and upload the firmware.
     cd firmware
     pio run -e myrobot -t upload
 
-### teensy, esp32-s3 or pico with serial transport and ld19 lidar on the robot computer
+### teensy, esp32-s3 or pico with serial transport and lidar on the robot computer
 
     ros2 launch linorobot2_bringup bringup.launch.py
 
@@ -1016,7 +1016,7 @@ Or, you may keep the micro-ROS wifi agent running in another terminal. And set m
 
     ros2 launch linorobot2_bringup bringup.launch.py micro_ros_transport:=none lidar_transport:=udp_server lidar_server_port:=8889
 
-### esp32 with serial transport and ld19 lidar on the robot computer
+### esp32 with serial transport and lidar on the robot computer
 
 It will be a bit confusing, because both the esp32 and lidar use the same interface, ttyUSBx. The sequence of ttyUSB0 and ttyUSB1 does not persist. It will be difficult to find who is who. So we can not use ttyUSBx to identify them. The safe way is using the by-path names.
 
