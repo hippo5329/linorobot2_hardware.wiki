@@ -132,9 +132,10 @@ laser_sensor:
 - `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
 - `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
 
-Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors. eg.
-
+ eg.
     bash install_linorobot2.bash 2wd ld19
+
+Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
 ### Install platformio (and vscode - optional)
 
@@ -181,7 +182,7 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
 - lino_base_config.h - serial transport, 2WD, teensy.
 
-### IMPORTANT NOTE: IMU is NOT configured in these examples
+**IMPORTANT NOTE**: IMU is NOT configured in these examples
 
 Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use. eg. "#define USE_MPU6050_IMU".
 
@@ -390,7 +391,7 @@ Copy and edit the following files. Take esp32 as example. Use the other example 
 
     cp config/custom/esp32_config.h config/custom/myrobot_config.h
 
-### NOTE: IMU is not configured in these examples
+**NOTE**: IMU is not configured in these examples configuration files.
 
 Change only the IMU setting. Uncomment the IMU you will use. eg. "#define USE_MPU6050_IMU". You will update the other setting after a test build.
 
@@ -461,26 +462,17 @@ After a successful build. You can update the other settings, such as robot size,
 
 For brush-less motors, the ESC motor driver is often used. However, some BLDC motor controllers such as Odrive are more powerful than esp32. They should be connected to robot computer directly. There is no need for esp32 micro-ROS controller in such use cases.
 
-### Preferred brushed motor driver setting is USE_BTS7960_MOTOR_DRIVER
+Preferred brushed motor driver setting is USE_BTS7960_MOTOR_DRIVER.
 
 For brushed DC motors, USE_BTS7960_MOTOR_DRIVER 2 PWM pins (INA, INB) is preferred to reduce the number of I/O pins used. Most full bridge motor drivers can be used in this mode with PWM/ENABLE pins pulled high.
 
 The choice of motor controller depends on battery voltage, motor current rating and robot/load weight.
 
-- for 8.4V 2S li-ion battery - L9110 (12V 0.8A) DRV8833 (10V, 1A)
+- for 8.4V 2S li-ion battery - L9110 (12V 0.8A) DRV8833 (10.8V, 1A)
 - for 12.6V 2S li-ion battery - TB6612 (15V 1.2A)
 - for higher voltage, higher current - L298N A4950 VNH5019 DRV8871 BTS7960
 
 L298N is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612 are preferred.
-
-The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
-
-- M+ M- GND VCC A B
-- M- VCC A B GND M+
-
-Most hall encoders can work with VCC = 3.3V. But some encoders output are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic level shifter should be used in this case.
-
-The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 1.5KHz.
 
 ## Supported sensors
 
@@ -495,6 +487,13 @@ A simple battery voltage monitor built with resistors voltage divider and on-chi
 
 Most sensors have on board LM1117 5V to 3.3V LDO. Some don't have the LDO. Check out carefully before connecting the power. If it has the LDO, connect the VCC on the sensor module to 5V. If it does not have the LDO, connect the VCC to 3.3V.
 
+The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
+
+- M+ M- GND VCC A B
+- M- VCC A B GND M+
+
+Most hall encoders can work with VCC = 3.3V. But some encoders output are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic level shifter should be used in this case.
+
 The IMU and magnetometer senors are directional. They must be mounted in correct orientation. Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
 
 If you use MPU9250/MPU9150, you will need to connect EDA to SDA and ECL to SCL on the module, to access the magnetometer.You may check the I2C devices detected.
@@ -507,6 +506,12 @@ If you use MPU9250/MPU9150, you will need to connect EDA to SDA and ECL to SCL o
 These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. Some do not have the magnetometers inside.
 
 If the IMU is not detected, the firmware will stop and flash the LED 3 times.
+
+### I2C bus pull up requirement - Important
+
+The esp32/pico/teensy require external 2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico/teensy. Because I2C interfaces of esp32/pico/teensy can be assign to other I/O pins, there are no I2C pull up on the esp32/pico/teensy modules. The pull up have to be added externally.
+
+[teensy i2c](https://www.pjrc.com/teensy/td_libs_Wire.html)
 
 ### i2cdetect debug message
 
@@ -527,12 +532,6 @@ If the IMU is not detected, the firmware will stop and flash the LED 3 times.
 
 Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
 
-### I2C bus pull up requirement - Important
-
-The esp32/pico/teensy require external 2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico/teensy. Because I2C interfaces of esp32/pico/teensy can be assign to other I/O pins, there are no I2C pull up on the esp32/pico/teensy modules. The pull up have to be added externally.
-
-[teensy i2c](https://www.pjrc.com/teensy/td_libs_Wire.html)
-
 ## controller boards
 
 - all-in-one: e.g. [Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU QMI8658, magnetometer AK09918 and 4 pins Ldlidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
@@ -542,6 +541,8 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
 [ESP hardware Design Guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/index.html)
+
+The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 1.5KHz. The default/preferred PWM frequency is 20KHz.
 
 ## Build the robot
 
@@ -555,7 +556,7 @@ For teensy, please check [teensy build](https://github.com/linorobot/linorobot2_
 
 4. Mount the IMU and magnetometer in correct orientation. Mount the magnetometer away from the motors, Lidar and battery as far as possible. Use plastic mount for magnetometer.
 
-5. Power the motors from battery. Do not use power regulator to motors. In special cases, when the battery voltage is higher than the rating of motors, eg 24V battery to 12V motors, reduce the PWM_MAX to 1/2 the value in the configuration file. Avoid PWM controller such as PCA9685, though it is supported. The PWM frequency limit of 100Hz on PCA9685 is too slow while we run the control loop at 50Hz. The default/preferred PWM frequency is 20KHz.
+5. Power the motors from battery. Do not use power regulator to motors. In special cases, when the battery voltage is higher than the rating of motors, eg 24V battery to 12V motors, reduce the PWM_MAX to 1/2 the value in the configuration file.
 
 ### Robot orientation
 
@@ -653,7 +654,7 @@ If you mount the IMU in different orientation (eg upside down), you will need to
 
 ### Test the robot at maximum velocity and acceleration with full load
 
-While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. Make sure there is enough space for the robot and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop should be checked.
+While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop should be checked.
 
     cd test_acc
     pio run -e myrobot -t upload
