@@ -20,7 +20,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 ## Workflow
 
 1. Install the software.
-2. Test micro-ROS agent connection.
+2. Test micro-ROS agent connection before wiring and building the robot.
 3. Design your robot and customize configuration file.
 4. Build the robot.
 5. Test the motors and encoder. Test the sensors. Test the Lidar.
@@ -70,7 +70,7 @@ Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chass
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
-## Supported ROS2 distribution - Humble Foxy
+## Supported ROS2 distribution - Humble (Foxy EOL)
 
 ## Supported Linux distribution - Ubuntu 22.04
 
@@ -80,15 +80,9 @@ Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.co
 - [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
 - [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
 
-## Supported robot types
-
-- 2wd - 2 wheel drive robot.
-- 4wd - 4 wheel drive robot.
-- mecanum - Mecanum drive robot.
-
-The PID algorithm is used to control the motors speed.
-
 ## Install the software
+
+### Prepare
 
 Install low latency kernel.
 
@@ -98,6 +92,8 @@ Install essential build tools. Remove brltty package which interferes with CH340
 
     sudo apt remove brltty -y
     sudo apt install python3-venv build-essential cmake git curl -y
+
+### Install ROS2
 
 Install [ROS2](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html). Make sure the ROS2 setup is sourced.
 
@@ -113,13 +109,34 @@ Install [ROS2](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debian
     echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
     source ~/.bashrc
 
+### Install linorobot2
+
 Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
 
     source /opt/ros/humble/setup.bash
     cd /tmp
     wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
-    bash install_linorobot2.bash 2wd ld19
+    bash install_linorobot2.bash <robot_type> <laser_sensor> <depth_sensor>
     source ~/.bashrc
+
+robot_type:
+
+- `2wd` - 2 wheel drive robot.
+- `4wd` - 4 wheel drive robot.
+- `mecanum` - Mecanum drive robot.
+
+laser_sensor:
+
+- `a1` - [RPLIDAR A1](https://www.slamtec.com/en/Lidar/A1)
+- `a2` - [RPLIDAR A2](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
+- `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
+- `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
+
+Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors. eg.
+
+    bash install_linorobot2.bash 2wd ld19
+
+### Install platformio and vscode (optionally)
 
 Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode) (which will install PlatformIO CLI automatically). Or install only [PlatformIO CLI](https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html#super-quick-macos-linux) with the following,
 
@@ -137,6 +154,8 @@ Install [PlatformIO udev rules](https://docs.platformio.org/en/latest/core/insta
     sudo service udev restart
     sudo usermod -a -G dialout $USER
     sudo usermod -a -G plugdev $USER
+
+### Install firmware source
 
 Clone the source.
 
@@ -160,38 +179,141 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - pico_config.h - serial transport, 2WD, pico.
 - gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
 - gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
-- lino_base_config.h - serial transport, 2WD, GY85, teensy.
+- lino_base_config.h - serial transport, 2WD, teensy.
 
-### WARNING: IMU is not configured in these examples
+### IMPORTANT NOTE: IMU is NOT configured in these examples
 
-Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you used. eg. "#define USE_MPU6050_IMU".
+Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use. eg. "#define USE_MPU6050_IMU".
 
-## Test micro-ROS agent connection - Recommended
+## Test micro-ROS agent connection before wiring and building the robots - Recommended
 
-It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot. If you use teensy and lino_base_config, comment out the "#define USE_GY85_IMU" in lino_base_config.h.
+It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot.
 
 ### esp32 with micro-ROS serial transport
 
-Build and upload with USB cable connected to the esp32 board.
+Build and upload with USB cable connected to the esp32 board. Do not connect the lidar.
 
     cd firmware
     pio run -e esp32 -t upload
 
-After upload and reset, it will try to connect to the
-[micro-ROS agent](https://github.com/micro-ROS/micro_ros_setup?tab=readme-ov-file#building-micro-ros-agent) with serial transport.
+After upload and reset, it will try to connect to the micro-ROS agent with serial transport.
 
     # Open another terminal. Run the micro-ROS agent
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
-After it is connected to the agent, you may check the topics it published.
+Screen output.
+
+    $ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
+    [1716860362.641698] info     | TermiosAgentLinux.cpp | init                     | running...             | fd: 3
+    [1716860362.641922] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
+    [1716860362.959510] info     | Root.cpp           | create_client            | create                 | client_key: 0x6A54364B, session_id: 0x81
+    [1716860362.959549] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x6A54364B, address: 0
+    [1716860362.971085] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x6A54364B, participant_id: 0x000(1)
+    [1716860362.975931] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x6A54364B, topic_id: 0x000(2), participant_id: 0x000(1)
+    [1716860362.979719] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x6A54364B, publisher_id: 0x000(3), participant_id: 0x000(1)
+    [1716860362.983797] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x6A54364B, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+    [1716860362.988079] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x6A54364B, topic_id: 0x001(2), participant_id: 0x000(1)
+    [1716860362.991661] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x6A54364B, publisher_id: 0x001(3), participant_id: 0x000(1)
+    [1716860362.995709] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x6A54364B, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+    [1716860363.000219] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x6A54364B, topic_id: 0x002(2), participant_id: 0x000(1)
+    [1716860363.003886] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x6A54364B, publisher_id: 0x002(3), participant_id: 0x000(1)
+    [1716860363.007945] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x6A54364B, datawriter_id: 0x002(5), publisher_id: 0x002(3)
+    [1716860363.012393] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x6A54364B, topic_id: 0x003(2), participant_id: 0x000(1)
+    [1716860363.016055] info     | ProxyClient.cpp    | create_subscriber        | subscriber created     | client_key: 0x6A54364B, subscriber_id: 0x000(4), participant_id: 0x000(1)
+    [1716860363.020072] info     | ProxyClient.cpp    | create_datareader        | datareader created     | client_key: 0x6A54364B, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+
+After it is connected to the agent, you may check the topics it published in another terminal.
 
     ros2 node list
     ros2 node info /esp32
-    ros2 topic list
+    ros2 topic list -t
     ros2 topic echo /imu/data
     ros2 topic hz /imu/data
 
-Since we didn't connect an IMU to the esp32, the IMU reading will be zero.
+Screen output.
+
+    ubuntu@cc187:~$ ros2 node list
+    /esp32
+    ubuntu@cc187:~$ ros2 node info /esp32
+    /esp32
+    Subscribers:
+        /cmd_vel: geometry_msgs/msg/Twist
+    Publishers:
+        /battery: sensor_msgs/msg/BatteryState
+        /imu/data: sensor_msgs/msg/Imu
+        /odom/unfiltered: nav_msgs/msg/Odometry
+    Service Servers:
+
+    Service Clients:
+
+    Action Servers:
+
+    Action Clients:
+
+    ubuntu@cc187:~$ ros2 topic list -t
+    /battery [sensor_msgs/msg/BatteryState]
+    /cmd_vel [geometry_msgs/msg/Twist]
+    /imu/data [sensor_msgs/msg/Imu]
+    /odom/unfiltered [nav_msgs/msg/Odometry]
+    /parameter_events [rcl_interfaces/msg/ParameterEvent]
+    /rosout [rcl_interfaces/msg/Log]
+    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    header:
+    stamp:
+        sec: 1716860695
+        nanosec: 122109000
+    frame_id: imu_link
+    orientation:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 0.0
+    orientation_covariance:
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    angular_velocity:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    angular_velocity_covariance:
+    - 0.0010000000474974513
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0010000000474974513
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0010000000474974513
+    linear_acceleration:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    linear_acceleration_covariance:
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    ...
+    ubuntu@cc187:~$ ros2 topic hz /imu/data
+    average rate: 49.999
+        min: 0.019s max: 0.023s std dev: 0.00095s window: 51
+    average rate: 49.951
+        min: 0.019s max: 0.023s std dev: 0.00096s window: 102
+
+As we didn't connect an IMU to the esp32, the IMU reading x,y,z,w will be all zero. The hz of /imu/data should be close to 50Hz.
 
 ### pico and teensy with micro-ROS serial transport
 
@@ -201,7 +323,7 @@ Since we didn't connect an IMU to the esp32, the IMU reading will be zero.
 
 ### esp32 with micro-ROS wifi transport
 
-Update the configuration file with your wifi keys and servers IP.
+Update the configuration file with your wifi keys and servers IP, ie IP of your laptop or robot computer.
 
 config/custom/esp32_wifi_config.h
 
@@ -255,7 +377,7 @@ Build flag,
         -D ARDUINO_USB_CDC_ON_BOOT
         -D USE_ESP32S3_CONFIG
 
-## Custom configuration file
+## Custom configuration file - Recommended
 
 It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board.
 
@@ -268,11 +390,9 @@ Copy and edit the following files. Take esp32 as example. Use the other example 
 
     cp config/custom/esp32_config.h config/custom/myrobot_config.h
 
-Configure the i/o pins assignments, motors, drivers, encoder, IMU magnetometer sensors (if any), robot size. If you use wifi, wifi keys and agent ip.
-
 ### NOTE: IMU is not configured in these examples
 
-Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you used. eg. "#define USE_MPU6050_IMU".
+Change only the IMU setting. Uncomment the IMU you will use. eg. "#define USE_MPU6050_IMU". You will update the other setting after a test build.
 
 config/custom/myrobot_config.h  // replace esp32 with myrobot.
 
@@ -316,37 +436,51 @@ firmware/platformio.ini  // add myrobot
     build_flags =
         -I ../config
         -D __PGMSPACE_H_
+        -D WITH_POSIX
         -D USE_MYROBOT_CONFIG
 
-Build and upload with USB cable connected to the esp32 board.
+Build to check the initial configuration.
 
     cd firmware
-    pio run -e myrobot -t upload
+    pio run -e myrobot
 
-Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo).
+Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo). You may use vscode to commit or use command line.
 
-## Configure the linorobot2
+    git add ../config/custom/myrobot_config.h
+    git add .
+    git commit -m "create myrobot initial configuration"
 
-Configure the URDF xarco which matches your target. eg.
+After a successful build. You can update the other settings, such as robot size, wheels, motors, motor drivers, sensors and pins assignments. Then git commit to save your changes.
 
-ros2_ws/src/linorobot2/linorobot2_description/urdf/2wd_properties.urdf.xacro
+## Motor driver configuration
 
-## Supported motor drivers
+- USE_GENERIC_2_IN_MOTOR_DRIVER : 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin
+- USE_GENERIC_1_IN_MOTOR_DRIVER : 1 Direction pin(INA) and 1 PWM(ENABLE) pin
+- USE_BTS7960_MOTOR_DRIVER : 2 PWM pins (INA, INB)
+- USE_ESC_MOTOR_DRIVER : 1 ESC Servo pin for brush-less motor
 
-- 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin - L298, L293, VNH5019, TB6612
-- 1 Direction pin(INA) and 1 PWM(ENABLE) pin
-- 2 PWM pins (INA, INB) - BTS7960, L298, DRV8871, A4950 (<40V), L9110 DRV8833 (<10V), TB6612 (<15V) with PWM pins pull-high
-- ESC - brush-less motor
+For brush-less motors, the ESC motor driver is often used. However, some BLDC motor controllers such as Odrive are more powerful than esp32. They should be connected to robot computer directly. There is no need for esp32 micro-ROS controller in such use cases.
 
-The BTS7960_MOTOR_DRIVER (2 PWM pins INA, INB) is preferred to reduce the number of I/O pins used. If you use TB6612, you may pull high the PWM and STBY pins to use this mode (INA, INB). The preferred PWM rate is 20KHz.
+### Preferred brushed motor driver setting is USE_BTS7960_MOTOR_DRIVER
 
-The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 100Hz. It is too slow as we run the control loop at 50Hz.
+For brushed DC motors, USE_BTS7960_MOTOR_DRIVER 2 PWM pins (INA, INB) is preferred to reduce the number of I/O pins used. Most full bridge motor drivers can be used in this mode with PWM/ENABLE pins pulled high.
 
-L298 is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612 are preferred.
+The choice of motor controller depends on battery voltage, motor current rating and robot/load weight.
+
+- for 8.4V 2S li-ion battery - L9110 (12V 0.8A) DRV8833 (10V, 1A)
+- for 12.6V 2S li-ion battery - TB6612 (15V 1.2A)
+- for higher voltage, higher current - L298N A4950 VNH5019 DRV8871 BTS7960
+
+L298N is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612 are preferred.
 
 The 6 pins headers on motors with encoders and the controller PCBs may have different pins assignments. Check the specifications before wiring.
 
-Some encoders are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic level shifter should be used in this case.
+- M+ M- GND VCC A B
+- M- VCC A B GND M+
+
+Most hall encoders can work with VCC = 3.3V. But some encoders output are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic level shifter should be used in this case.
+
+The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 1.5KHz.
 
 ## Supported sensors
 
@@ -548,6 +682,14 @@ Output from spinning counterclockwise and clockwise at full power,
     time to 0.9x max vel   0.10 sec
     distance to stop   0.20 rad
     BAT 11.46V MIN 10.78V
+
+## Configure URDF in linorobot2
+
+Configure the URDF xarco which matches your target. eg. 2wd
+
+ros2_ws/src/linorobot2/linorobot2_description/urdf/2wd_properties.urdf.xacro
+
+ONLY "base_length" and "base_width" needs to be changed to the size of your robot. The other parameters can keep intact.
 
 ## Bring up the robot
 
