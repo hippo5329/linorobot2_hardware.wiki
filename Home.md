@@ -136,7 +136,7 @@ Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of
 
     bash install_linorobot2.bash 2wd ld19
 
-### Install platformio and vscode (optionally)
+### Install platformio (and vscode - optional)
 
 Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode) (which will install PlatformIO CLI automatically). Or install only [PlatformIO CLI](https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html#super-quick-macos-linux) with the following,
 
