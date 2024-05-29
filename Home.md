@@ -86,10 +86,6 @@ NOTE: Rpi 3B 3B+ 1GB does not have enough memory and speed to build and run lino
 
 ### Prepare
 
-Install low latency kernel.
-
-    sudo apt-get install --install-recommends linux-lowlatency-hwe-22.04
-
 Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
 
     sudo apt remove brltty -y
@@ -360,27 +356,6 @@ For linorobot2, the serial baud rate needs to be high as 921600 (default) for es
 The rate of control loop can be monitored with the following command. It should be close the 50.
 
     ros2 topic hz /imu/data
-
-## USB ports on esp32-s2 and esp32-s3
-
-The esp32-s2 and esp32-s3 have onchip USB CDC devices, which will be faster than serial USB bridge like CP2102. They will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
-
-esp32-s3
-
-- USB - /dev/ttyACM0 default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
-- COM - /dev/ttyACM0
-
-esp32-s2
-
-- USB - /dev/ttyACM0  default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
-- COM - /dev/ttyUSB0
-
-Build flag,
-
-    build_flags =
-        -I ../config
-        -D ARDUINO_USB_CDC_ON_BOOT
-        -D USE_ESP32S3_CONFIG
 
 ## Custom configuration file - Recommended
 
@@ -1302,6 +1277,27 @@ available i/o pins,
 - uart0 txd 0 rxd 1
 - uart1 txd 8 rxd 9
 
+## USB ports on esp32-s2 and esp32-s3
+
+The esp32-s2 and esp32-s3 have onchip USB CDC devices, which will be faster than serial USB bridge like CP2102. They will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
+
+esp32-s3
+
+- USB - /dev/ttyACM0 default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
+- COM - /dev/ttyACM0
+
+esp32-s2
+
+- USB - /dev/ttyACM0  default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
+- COM - /dev/ttyUSB0
+
+Build flag,
+
+    build_flags =
+        -I ../config
+        -D ARDUINO_USB_CDC_ON_BOOT
+        -D USE_ESP32S3_CONFIG
+
 ## Firmware update
 
 To get firmware updates.
@@ -1347,6 +1343,12 @@ Use the same procedures as humble and replace humble with foxy. However, rosdep 
 Build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Uncomment the line of your board env in platformio.ini.
 
     board_microros_distro = humble
+
+## Low latency kernel - Optional
+
+Install low latency kernel.
+
+    sudo apt-get install --install-recommends linux-lowlatency-hwe-22.04
 
 ## Reset and power on/off USB devices - Optional
 
