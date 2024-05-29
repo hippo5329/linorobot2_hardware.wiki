@@ -74,6 +74,8 @@ Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.co
 
 ## Supported Linux distribution - Ubuntu 22.04
 
+NOTE: Rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
+
 ## Supported micro-controllers
 
 - [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
@@ -86,7 +88,7 @@ Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.co
 
 Install low latency kernel.
 
-    sudo apt-get install --install-recommends apt install linux-lowlatency-hwe-22.04
+    sudo apt-get install --install-recommends linux-lowlatency-hwe-22.04
 
 Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
 
