@@ -49,11 +49,13 @@ Or for differential drive,
 8. Robot type: 2wd
 9. Chassis: TP200 robot tank chassis. It includes two gear motors with encoders.
 
-A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar. In this case, Pico or esp32-s3 are preferred for the controller. The USB CDC (ttyACM0) on them are faster than the serial USB bridge (ttyUSB0) on esp32. You should use serial transport instead of wifi when you have a robot computer. Serial transport is not subject to wifi interference. A pico might work better than esp32 in this case. esp32-s3 is good though it has fewer pwm available. esp32 and pico have 16 pwm, while esp32-s3 and esp32-s2 have only 8 pwm. If you use esp32 series, you may still enable wifi even using serial transport to have the option of OTA update and remote syslog.
+A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar.
+
+NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
 
 An IMU (with or without magnetometer) is recommended. An IMU is often used to improve odometry accuracy. However, an inaccurate IMU or mounting issues may cause problem to beginners. You should install an IMU, but you may disable it during initial SLAM tests. You can enable the IMU later. The cheap MPU6050 will serve well. There is no need to use more expensive ones in most cases.
 
-Esp32 and pico are suggested because they are cheaper than teensy and have hardware encoder counters instead of the interrupt-driven on teensy. The hardware encoder counters can count up to MHz. It will be almost impossible for the more expensive teensy to reach this speed.
+Esp32 and pico are suggested because they are cheaper than teensy and have hardware encoder counters instead of the interrupt-driven on teensy. These hardware encoder counters can count up to MHz.
 
 ## Sample robot build
 
@@ -73,8 +75,6 @@ Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.co
 ## Supported ROS2 distribution - Humble (Foxy EOL)
 
 ## Supported Linux distribution - Ubuntu 22.04
-
-NOTE: Rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
 
 ## Supported micro-controllers
 
@@ -187,6 +187,8 @@ Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other 
 ## Test micro-ROS agent connection before wiring and building the robots - Recommended
 
 It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot.
+
+NOTE: Upload, device monitor, micro-ros agent serial transport can not run at the same time. They use the same serial port. Only one at a time. Remember to stop the micro-ROS agent with ctrl-C after connection test.
 
 ### esp32 with micro-ROS serial transport
 
@@ -351,11 +353,13 @@ After upload and reset, it will try to connect to the wifi and micro-ROS agent. 
 
 ## Serial transport baud rate requirement
 
-For linorobot2, the serial baud rate needs to be high as 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
+For linorobot2, the serial baud rate needs to be higher than 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
 
 The rate of control loop can be monitored with the following command. It should be close the 50.
 
     ros2 topic hz /imu/data
+
+While esp32 modules with CP2102 serial USB bridges support baud rate up to 921600, those esp32 modules with CH341/CH343 and CP2102N as serial bridges work well at 2000000 baud. The micro-ROS middle ware will run even smoother at this speed.
 
 ## Custom configuration file - Recommended
 
@@ -416,7 +420,6 @@ firmware/platformio.ini  // add myrobot
     build_flags =
         -I ../config
         -D __PGMSPACE_H_
-        -D WITH_POSIX
         -D USE_MYROBOT_CONFIG
 
 Build to check the initial configuration.
@@ -1017,6 +1020,8 @@ Now we can launch bringup without mistakes.
     ros2 launch linorobot2_bringup bringup.launch.py \
         base_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 \
         lidar_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0
+
+You may add "micro_ros_baudrate" pararmeter, eg, micro_ros_baudrate:=921600.
 
 ## Drive the robot with a keyboard
 
