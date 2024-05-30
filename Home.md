@@ -442,11 +442,7 @@ After a successful build. You can update the other settings, such as robot size,
 - USE_BTS7960_MOTOR_DRIVER : 2 PWM pins (INA, INB)
 - USE_ESC_MOTOR_DRIVER : 1 ESC Servo pin for brush-less motor
 
-For brush-less motors, the ESC motor driver is often used. However, some BLDC motor controllers such as Odrive are more powerful than esp32. They should be connected to robot computer directly. There is no need for esp32 micro-ROS controller in such use cases.
-
-Preferred brushed motor driver setting is USE_BTS7960_MOTOR_DRIVER.
-
-For brushed DC motors, USE_BTS7960_MOTOR_DRIVER 2 PWM pins (INA, INB) is preferred to reduce the number of I/O pins used. Most full bridge motor drivers can be used in this mode with PWM/ENABLE pins pulled high.
+For brushed DC motors, USE_BTS7960_MOTOR_DRIVER, 2 PWM pins (INA, INB) is preferred to reduce the number of I/O pins used. Most full bridge motor drivers can be used in this mode with PWM/ENABLE pins pulled high.
 
 The choice of motor controller depends on battery voltage, motor current rating and robot/load weight.
 
@@ -455,6 +451,8 @@ The choice of motor controller depends on battery voltage, motor current rating 
 - for higher voltage, higher current - L298N A4950 VNH5019 DRV8871 BTS7960
 
 L298N is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612 are preferred.
+
+For brush-less motors, ESC motor driver is often used. However, some BLDC motor controllers such as Odrive are more powerful than esp32. They should be connected to robot computer directly. There is no need for esp32 micro-ROS controller in such use cases.
 
 ## Supported sensors
 
