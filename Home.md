@@ -2,19 +2,6 @@
 
 This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds motor controller firmware for micro-controllers to control mobile robots based on micro-ROS. The esp32/esp32-s2/esp32-s3 and pico support has been merged to linorobot upstream. This fork has more drivers/features not available in the upstream yet.
 
-## Why esp32
-
-The WIFI capability of the esp32 can be used to build low-cost mobile robots with navigation/slam on ROS2.
-
-- remote development - develop on your desktop with powerful [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode).
-- remote firmware update - with ArduinoOTA.
-- remote debug messages - with remote syslog.
-- remote lidar server - lidar raw data is forwarded to a server to publish laser scan data. Ony LDlidar LD19 is supported.
-- remote ROS2/NAV2 stack - with micro-ROS wifi transport.
-- no robot computer is required - a single esp32 will serve the robot.
-
-In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro-ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
-
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
 ## Workflow
@@ -54,31 +41,6 @@ Or for differential drive,
 A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar.
 
 NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
-
-## Sample robot build
-
-Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
-
-![1714318119811](https://github.com/hippo5329/linorobot2_hardware/assets/3335/7d99e4ed-d7d9-4197-bc81-f9a9ed6822ce)
-
-Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pico](https://www.youtube.com/watch?v=m9L75anmx8Q)
-
-Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chassis and ld19 lidar
-
-![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
-![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
-
-Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
-
-## Supported ROS2 distribution - Humble (Foxy EOL)
-
-## Supported Linux distribution - Ubuntu 22.04
-
-## Supported micro-controllers
-
-- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
-- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
 
 ## Install the software
 
@@ -364,12 +326,12 @@ Build and upload with
 
 Output
 
-    ACC -0.25 -0.32  9.01 GYR  0.00  0.00  0.00 MAG 12.45 42.45 -52.65
-     BAT 11.10V RANGE  0.00m
+    ACC -0.25 -0.32  9.01 GYR  0.00  0.00  0.00 MAG  0.00  0.00  0.00
+     BAT  0.10V RANGE  0.00m
 
 Because only the IMU is connected and enabled in this step, only IMU data is valid and the other values may be zero. You should run test_sensors again when you connect the other sensors.
 
-Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. The MAG reading should be in the range of +-50 uTesla. Pointing the front to north, the reading of x should be positive and close to the maximum. Pointing left side to north, the reading of y should be positive and close to the maximum. The opposite sides should be negative. Make sure the IMU and MAG sensors reading are in the correct orientation.
+Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed.
 
 ### i2cdetect debug message
 
@@ -517,7 +479,7 @@ The esp32/pico/teensy require external 2K Ohm resisters pull up on the I2C SDA S
 
 - all-in-one: e.g. [Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU QMI8658, magnetometer AK09918 and 4 pins Ldlidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
 
-Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf).
+Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf). You may use the schematic as a reference design.
 
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
@@ -525,15 +487,93 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 
 The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 1.5KHz. The default/preferred PWM frequency is 20KHz.
 
-## Serial transport baud rate requirement
+## I/O pins assignment
 
-For linorobot2, the serial baud rate needs to be higher than 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
+Most i/o pins on the micro-controllers are configurable with some constrain. The following lists are the i/o pins assignments used in examples configuration. You may modify the i/o pins assignment for different robots.
 
-The rate of control loop can be monitored with the following command. It should be close the 50.
+The i/o voltage of esp32 is 3.3V. It will need a logic level converter to interface to other voltage, such as 5V output from some encoders or 1.8V from some imu.
 
-    ros2 topic hz /imu/data
+### esp32 i/o pins assignment
 
-While esp32 modules with CP2102 serial USB bridges support baud rate up to 921600, those esp32 modules with CH341/CH343 and CP2102N as serial bridges work well at 2000000 baud. The micro-ROS middle ware will run even smoother at this speed.
+- motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
+- i2c scl 22 sda 21, power 3.3v gnd, need 2.2k pull high to 3.3V
+- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
+- uart0 txd 1 rxd 3
+- led 2
+- lidar 14
+
+available i/o pins,
+
+- 5 15
+
+For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
+
+    #define MOTOR3_ENCODER_A -1
+    #define MOTOR3_ENCODER_B -1
+
+    #define MOTOR4_ENCODER_A -1
+    #define MOTOR4_ENCODER_B -1
+
+    #ifdef USE_BTS7960_MOTOR_DRIVER
+      #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR3_IN_A -1
+      #define MOTOR3_IN_B -1
+
+      #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
+      #define MOTOR4_IN_A -1
+      #define MOTOR4_IN_B -1
+    #endif
+
+### [esp32-s2](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s2/hw-reference/esp32s2/user-guide-s2-devkitc-1.html) i/o pins assignment
+
+- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
+- i2c scl 9 sda 8, power 3.3v gnd, need 2.2k pull high to 3.3V
+- battery adc 1,  divider 12V-33k-10k-gnd
+- uart0 txd 43 rxd 44
+- led 18
+- lidar 2
+
+There may be two USB connectors on esp32-s2 boards. Use the one marked as COM/UART.
+
+### esp32-s3 i/o pins assignment
+
+- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
+- i2c scl 9 sda 8, power 3.3v gnd, need 2.2k pull high to 3.3V
+- battery adc 1,  divider 12V-33k-10k-gnd
+- uart0 txd 43 rxd 44
+- led 48
+- lidar 2
+
+available i/o pins,
+
+- 3 18 21 35 36 37 38 45 46
+
+There may be two USB connectors on esp32-s3 boards. Use the one marked as USB.
+
+### waveshare general driver for robot esp32 i/o pins assignment
+
+- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612 (PWM, INA, INB), header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
+- encoder 34 35 16 27, power 5V gnd
+- i2c scl 33 sda 32, power 3.3v gnd
+- battery INA219
+- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
+
+### pico i/o pins assignment
+
+- motor 12 13 14 15 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 6 7 10 11 20 21 2 3, power 3.3V gnd, encoder pins pair must be consecutive
+- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 2.2k pull high to 3.3V
+- battery 28,  divider 12V-33k-10k-gnd
+- led 25
+
+available i/o pins,
+
+- 22 26 27
+- uart0 txd 0 rxd 1
+- uart1 txd 8 rxd 9
 
 ## Build the robot
 
@@ -1184,94 +1224,6 @@ The covariance of various sensors messages is important to the navigation stack.
 
 If you install a magnetometer, you may adjust the covariance of the pose output from madgwick filter with the orientation_stddev parameter.
 
-## I/O pins assignment
-
-Most i/o pins on the micro-controllers are configurable with some constrain. The following lists are the i/o pins assignments used in examples configuration. You may modify the i/o pins assignment for different robots.
-
-The i/o voltage of esp32 is 3.3V. It will need a logic level converter to interface to other voltage, such as 5V output from some encoders or 1.8V from some imu.
-
-### esp32 i/o pins assignment
-
-- motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
-- i2c scl 22 sda 21, power 3.3v gnd, need 2.2k pull high to 3.3V
-- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
-- uart0 txd 1 rxd 3
-- led 2
-- lidar 14
-
-available i/o pins,
-
-- 5 15
-
-For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
-
-    #define MOTOR3_ENCODER_A -1
-    #define MOTOR3_ENCODER_B -1
-
-    #define MOTOR4_ENCODER_A -1
-    #define MOTOR4_ENCODER_B -1
-
-    #ifdef USE_BTS7960_MOTOR_DRIVER
-      #define MOTOR3_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
-      #define MOTOR3_IN_A -1
-      #define MOTOR3_IN_B -1
-
-      #define MOTOR4_PWM -1 //DON'T TOUCH THIS! This is just a placeholder
-      #define MOTOR4_IN_A -1
-      #define MOTOR4_IN_B -1
-    #endif
-
-### [esp32-s2](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s2/hw-reference/esp32s2/user-guide-s2-devkitc-1.html) i/o pins assignment
-
-- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
-- i2c scl 9 sda 8, power 3.3v gnd, need 2.2k pull high to 3.3V
-- battery adc 1,  divider 12V-33k-10k-gnd
-- uart0 txd 43 rxd 44
-- led 18
-- lidar 2
-
-There may be two USB connectors on esp32-s2 boards. Use the one marked as COM/UART.
-
-### esp32-s3 i/o pins assignment
-
-- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
-- i2c scl 9 sda 8, power 3.3v gnd, need 2.2k pull high to 3.3V
-- battery adc 1,  divider 12V-33k-10k-gnd
-- uart0 txd 43 rxd 44
-- led 48
-- lidar 2
-
-available i/o pins,
-
-- 3 18 21 35 36 37 38 45 46
-
-There may be two USB connectors on esp32-s3 boards. Use the one marked as USB.
-
-### waveshare general driver for robot esp32 i/o pins assignment
-
-- motor 25 21 17 26 22 23, power 12V gnd, driver TB6612 (PWM, INA, INB), header H3 motor1 H4 motor2, note the 6 pins headers pins assignment are different from that of motors.
-- encoder 34 35 16 27, power 5V gnd
-- i2c scl 33 sda 32, power 3.3v gnd
-- battery INA219
-- lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
-
-### pico i/o pins assignment
-
-- motor 12 13 14 15 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 6 7 10 11 20 21 2 3, power 3.3V gnd, encoder pins pair must be consecutive
-- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 2.2k pull high to 3.3V
-- battery 28,  divider 12V-33k-10k-gnd
-- led 25
-
-available i/o pins,
-
-- 22 26 27
-- uart0 txd 0 rxd 1
-- uart1 txd 8 rxd 9
-
 ## USB ports on esp32-s2 and esp32-s3
 
 The esp32-s2 and esp32-s3 have onchip USB CDC devices, which will be faster than serial USB bridge like CP2102. They will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
@@ -1292,6 +1244,16 @@ Build flag,
         -I ../config
         -D ARDUINO_USB_CDC_ON_BOOT
         -D USE_ESP32S3_CONFIG
+
+## Serial transport baud rate requirement
+
+For linorobot2, the serial baud rate needs to be higher than 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
+
+The rate of control loop can be monitored with the following command. It should be close the 50.
+
+    ros2 topic hz /imu/data
+
+While esp32 modules with CP2102 serial USB bridges support baud rate up to 921600, those esp32 modules with CH341/CH343 and CP2102N as serial bridges work well at 2000000 baud. The micro-ROS middle ware will run even smoother at this speed.
 
 ## Firmware update
 
@@ -1412,6 +1374,44 @@ Git is a very important development management tool. You should stage your chang
     git commit -m "create myrobot initial configuration"
 
 After a successful build. You can update the other settings, such as robot size, wheels, motors, motor drivers, sensors and pins assignments. Then git commit to save your changes.
+
+## Sample robot build
+
+Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
+
+![1714318119811](https://github.com/hippo5329/linorobot2_hardware/assets/3335/7d99e4ed-d7d9-4197-bc81-f9a9ed6822ce)
+
+Video of [linorobot2 Mecanum drive with Ros2 obstacle avoidance on Raspi5 and pico](https://www.youtube.com/watch?v=m9L75anmx8Q)
+
+Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chassis and ld19 lidar
+
+![IMG_20240203_224554](https://github.com/hippo5329/linorobot2_hardware/assets/3335/e4509655-2c05-4ad1-b637-f772fa85056c)
+![IMG_20240203_224519](https://github.com/hippo5329/linorobot2_hardware/assets/3335/9a57b145-7298-47d8-a88d-9b6d5e5f5921)
+
+Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
+
+## Supported ROS2 distribution - Humble (Foxy EOL)
+
+## Supported Linux distribution - Ubuntu 22.04
+
+## Supported micro-controllers
+
+- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
+- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
+- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
+
+## Why esp32
+
+The WIFI capability of the esp32 can be used to build low-cost mobile robots with navigation/slam on ROS2.
+
+- remote development - develop on your desktop with powerful [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode).
+- remote firmware update - with ArduinoOTA.
+- remote debug messages - with remote syslog.
+- remote lidar server - lidar raw data is forwarded to a server to publish laser scan data. Ony LDlidar LD19 is supported.
+- remote ROS2/NAV2 stack - with micro-ROS wifi transport.
+- no robot computer is required - a single esp32 will serve the robot.
+
+In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro-ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
 
 ## Low latency kernel - Optional
 
