@@ -55,10 +55,6 @@ A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease o
 
 NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
 
-An IMU (with or without magnetometer) is recommended. An IMU is often used to improve odometry accuracy. However, an inaccurate IMU or mounting issues may cause problem to beginners. You should install an IMU, but you may disable it during initial SLAM tests. You can enable the IMU later. The cheap MPU6050 will serve well. There is no need to use more expensive ones in most cases.
-
-Esp32 and pico are suggested because they are cheaper than teensy and have hardware encoder counters instead of the interrupt-driven on teensy. These hardware encoder counters can count up to MHz.
-
 ## Sample robot build
 
 Mecanum drive robot built with rpi5, pico, MC200 chassis and ld19 lidar
@@ -182,9 +178,11 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
 - lino_base_config.h - serial transport, 2WD, teensy.
 
-**IMPORTANT NOTE**: IMU is NOT configured in these examples
+The configuration file is selected with platformio [env]. eg, "pio run -e esp32" selects esp32_config.h and "pio run -e pico" selects pico_config.h. Use the env and configuration file which you will use for your robot. For teensy v4.0, use "pio run -e teensy40" and lino_base_config.h.
 
-Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use. eg. "#define USE_MPU6050_IMU".
+**IMPORTANT NOTE**: IMU is NOT enabled in these examples
+
+Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
 
 ## Test micro-ROS agent connection before wiring and building the robots - Recommended
 
