@@ -21,14 +21,16 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 
 1. Install the software.
 2. Test micro-ROS agent connection before wiring and building the robot.
-3. Design your robot and customize configuration file.
-4. Build the robot.
-5. Test the motors and encoder. Test the sensors. Test the Lidar.
-6. Launch robot bringup.
-7. Use a keyboard to move the robot. Use a gamepad to move the robot.
-8. Calibrate the magnetometer.
-9. Launch slam and save the map.
-10. Launch navigation with the map.
+3. Connect IMU and run test_sensors.
+4. Connect to micro-ROS agent again and check /imu/data topic.
+5. Design your robot and customize configuration file.
+6. Build the robot.
+7. Test the motors and encoder. Test the sensors. Test the Lidar.
+8. Launch robot bringup.
+9. Use a keyboard to move the robot. Use a gamepad to move the robot.
+10. Calibrate the magnetometer.
+11. Launch slam and save the map.
+12. Launch navigation with the map.
 
 ## Suggested robot configuration for beginners
 
@@ -190,7 +192,7 @@ It is recommended to test the micro-ROS agent connection with the micro-controll
 
 NOTE: Upload, device monitor, micro-ros agent serial transport can not run at the same time. They use the same serial port. Only one at a time. Remember to stop the micro-ROS agent with ctrl-C after connection test.
 
-### esp32 with micro-ROS serial transport
+### esp32 with micro-ROS serial transport on /dev/ttyUSB0
 
 Build and upload with USB cable connected to the esp32 board. Do not connect the lidar.
 
@@ -199,7 +201,6 @@ Build and upload with USB cable connected to the esp32 board. Do not connect the
 
 After upload and reset, it will try to connect to the micro-ROS agent with serial transport.
 
-    # Open another terminal. Run the micro-ROS agent
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
 Screen output.
@@ -316,9 +317,9 @@ Screen output.
     average rate: 49.951
         min: 0.019s max: 0.023s std dev: 0.00096s window: 102
 
-As we didn't connect an IMU to the esp32, the IMU reading x,y,z,w will be all zero. The hz of /imu/data should be close to 50Hz.
+As we didn't connect an IMU to the esp32 yet, the IMU reading x,y,z,w will be all zero. The hz of /imu/data should be close to 50Hz.
 
-### pico and teensy with micro-ROS serial transport
+### pico, esp32s3 and teensy with micro-ROS serial transport on /dev/ttyACM0
 
     cd firmware
     pio run -e pico -t upload
@@ -351,89 +352,112 @@ After upload and reset, it will try to connect to the wifi and micro-ROS agent. 
     [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
     [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
 
-## Serial transport baud rate requirement
+## Connect the IMU and test_sensors
 
-For linorobot2, the serial baud rate needs to be higher than 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
+Uncomment the IMU you will use to enable the IMU driver, eg. "#define USE_MPU6050_IMU" for MPU6050, in the configuration file you will use, eg. config/custom/esp32_config.h.
 
-The rate of control loop can be monitored with the following command. It should be close the 50.
+Connect VCC,GND,SCL,SDA on the MPU6050 (GY521) to VIN(5V),GND,D22,D21 on the esp32 module. Add a 2K resistor between D21 and 3V3. Add another 2K resistor between D22 and 3V3.
 
-    ros2 topic hz /imu/data
+### Build and run test_sensors
 
-While esp32 modules with CP2102 serial USB bridges support baud rate up to 921600, those esp32 modules with CH341/CH343 and CP2102N as serial bridges work well at 2000000 baud. The micro-ROS middle ware will run even smoother at this speed.
+The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence. The test_sensors utility will include the firmware/platformio.ini. There is no need to edit the test_sensors/platformio.ini for your custom configuration.
 
-## Custom configuration file - Recommended
+Build and upload with
 
-It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board.
+    cd test_sensors
+    pio run -e esp32 -t upload
+    pio device monitor -e esp32
 
-1. Take the included example configuration as a template and add your custom configuration file to config/custom/myrobot_config.h.
-2. Add an entry to config/config.h between the user barriers near the end.
-3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
-4. Configure the URDF and velocity smoother param in the linorobot2 workspace.
+Output
 
-Copy and edit the following files. Take esp32 as example. Use the other example configuration matches your target.
+    ACC -0.25 -0.32  9.01 GYR  0.00  0.00  0.00 MAG 12.45 42.45 -52.65
+     BAT 11.10V RANGE  0.00m
 
-    cp config/custom/esp32_config.h config/custom/myrobot_config.h
+Because only the IMU is connected and enabled in this step, only IMU data is valid and the other values may be zero. You should run test_sensors again when you connect the other sensors.
 
-**NOTE**: IMU is not configured in these examples configuration files.
+Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. The MAG reading should be in the range of +-50 uTesla. Pointing the front to north, the reading of x should be positive and close to the maximum. Pointing left side to north, the reading of y should be positive and close to the maximum. The opposite sides should be negative. Make sure the IMU and MAG sensors reading are in the correct orientation.
 
-Change only the IMU setting. Uncomment the IMU you will use. eg. "#define USE_MPU6050_IMU". You will update the other setting after a test build.
+### i2cdetect debug message
 
-config/custom/myrobot_config.h  // replace esp32 with myrobot.
+ The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. If IMU (eg MPU6050) is detected, serial message should be like this. If you missed the message, press RESET button on esp32 to see the messages.
 
-    #ifndef MYROBOT_CONFIG_H
-    #define MYROBOT_CONFIG_H
-    ...
-    #define USE_MPU6050_IMU
-    ...
-    #define DEVICE_HOSTNAME "myrobot"
-    ...
-    #define NODE_NAME "myrobot"
-    // #define TOPIC_PREFIX "myrobot/"
-    ...
-    #endif
+    # run the device monitor in platformio cli or run "upload and monitor" in vscode
+    pio device monitor -e esp32
 
-config/config.h  // add myrbot
+        0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+    00:                         -- -- -- -- -- -- -- -- 
+    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
+    70: -- -- -- -- -- -- -- --
 
-    // add maintainer configurations above this line
-    // this barrier helps to reduce user merge conflict
-    // add user configurations below this line
+Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
 
-    // Copy esp32 and add myrobot here
-    #ifdef USE_MYROBOT_CONFIG
-        #include "custom/myrobot_config.h"
-    #endif
+### Connect to micro-ROS agent and check /imu/data topic
 
-    // add user configurations above this line
-    // this should be the last one
-    #ifndef LINO_BASE
-
-firmware/platformio.ini  // add myrobot
-
-    ; add maintainer configurations above this line
-    ; this barrier helps to reduce user merge conflict
-    ; add user configurations below this line
-
-    ; Copy esp32 and add myrobot here
-    [env:myrobot]
-    platform = espressif32
-    ...
-    build_flags =
-        -I ../config
-        -D __PGMSPACE_H_
-        -D USE_MYROBOT_CONFIG
-
-Build to check the initial configuration.
+After the IMU tests success in test_sensors, connect to micro-ROS agent again and check the /imu/data topic.
 
     cd firmware
-    pio run -e myrobot
+    pio run -e esp32 -t upload
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
-Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo). You may use vscode to commit or use command line.
+In another terminal, check /imu/data topic. In normal position, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
 
-    git add ../config/custom/myrobot_config.h
-    git add .
-    git commit -m "create myrobot initial configuration"
+    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    header:
+    stamp:
+        sec: 1716918508
+        nanosec: 47000000
+    frame_id: imu_link
+    orientation:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 0.0
+    orientation_covariance:
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    angular_velocity:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    angular_velocity_covariance:
+    - 0.0010000000474974513
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0010000000474974513
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0010000000474974513
+    linear_acceleration:
+    x: -0.004790039267390966
+    y: -0.0718505890108645
+    z: 9.769285085843876
+    linear_acceleration_covariance:
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.009999999776482582
+    ---
 
-After a successful build. You can update the other settings, such as robot size, wheels, motors, motor drivers, sensors and pins assignments. Then git commit to save your changes.
+Then move the IMU in all directions to see the messages changed.
 
 ## Motor driver configuration
 
@@ -487,30 +511,13 @@ These MPU9250/MPU6500/MPU9150 modules look the same. Check the chip carefully. S
 
 If the IMU is not detected, the firmware will stop and flash the LED 3 times.
 
+If you mount the IMU in different orientation (eg upside down), you will need to modify the imu link in URDF.
+
 ### I2C bus pull up requirement - Important
 
 The esp32/pico/teensy require external 2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico/teensy. Because I2C interfaces of esp32/pico/teensy can be assign to other I/O pins, there are no I2C pull up on the esp32/pico/teensy modules. The pull up have to be added externally.
 
 [teensy i2c](https://www.pjrc.com/teensy/td_libs_Wire.html)
-
-### i2cdetect debug message
-
- The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. If IMU (eg MPU6050) is detected, serial message should be like this. If you missed the message, press RESET button on esp32.
-
-    # run the device monitor in platformio cli or run "upload and monitor" in vscode
-    pio device monitor -e myrobot
-
-        0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-    00:                         -- -- -- -- -- -- -- -- 
-    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
-    70: -- -- -- -- -- -- -- --
-
-Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
 
 ## controller boards
 
@@ -523,6 +530,16 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 [ESP hardware Design Guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/index.html)
 
 The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 1.5KHz. The default/preferred PWM frequency is 20KHz.
+
+## Serial transport baud rate requirement
+
+For linorobot2, the serial baud rate needs to be higher than 921600 (default) for esp32 to support serial transport micro-ROS messages running the control loop at 50Hz. While teensy, pico and esp32-s3 do not have such issue with their build-in USB CDC protocol (ttyACM0). The wifi transport does not have such issue unless the wifi signal is too weak and lossy. If the data transfer rate or the robot computer is too slow, the robot may become unstable. This can be mandated by lower the rate of the control loop.
+
+The rate of control loop can be monitored with the following command. It should be close the 50.
+
+    ros2 topic hz /imu/data
+
+While esp32 modules with CP2102 serial USB bridges support baud rate up to 921600, those esp32 modules with CH341/CH343 and CP2102N as serial bridges work well at 2000000 baud. The micro-ROS middle ware will run even smoother at this speed.
 
 ## Build the robot
 
@@ -563,8 +580,8 @@ The test_motors utility will spin the motors forward and backward alternately ev
 Build and upload with
 
     cd test_motors
-    pio run -e myrobot -t upload
-    pio device monitor -e myrobot
+    pio run -e esp32 -t upload
+    pio device monitor -e esp32
 
 Result with USE_SHORT_BRAKE
 
@@ -613,32 +630,13 @@ Result without USE_SHORT_BRAKE
 
 You can see that the distance to full stop is much longer without USE_SHORT_BRAKE. The robot might collide and it can be dangerous in some cases. The short brake mode (aka slow decay) also provides better speed control. Check out this [current decay mode](https://learn.adafruit.com/improve-brushed-dc-motor-performance/current-decay-mode).
 
-### Test the other sensors
-
-The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence. The test_sensors utility will include the firmware/platformio.ini. There is no need to edit the test_sensors/platformio.ini for your custom configuration.
-
-Build and upload with
-
-    cd test_sensors
-    pio run -e myrobot -t upload
-    pio device monitor -e myrobot
-
-Output
-
-    ACC -0.25 -0.32  9.01 GYR  0.00  0.00  0.00 MAG 12.45 42.45 -52.65
-     BAT 11.10V RANGE  0.00m
-
-Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The average gravitational pull of the Earth is 9.8 meters per second squared (m/s2). In normal stand, the Z reading should be the largest positive around 9-10, while the X Y are small. Flip the robot front up 90 degrees, the X reading should be the largest positive. Flip the robot left up 90 degrees, the Y reading should be the largest positive. Shake the robot forward and backward quickly. And rotate the robot in all direction to see the IMU reading changed. The MAG reading should be in the range of +-50 uTesla. Pointing the front to north, the reading of x should be positive and close to the maximum. Pointing left side to north, the reading of y should be positive and close to the maximum. The opposite sides should be negative. Make sure the IMU and MAG sensors reading are in the correct orientation.
-
-If you mount the IMU in different orientation (eg upside down), you will need to modify the imu link in URDF.
-
 ### Test the robot at maximum velocity and acceleration with full load
 
 While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop should be checked.
 
     cd test_acc
-    pio run -e myrobot -t upload
-    pio device monitor -e myrobot
+    pio run -e esp32 -t upload
+    pio device monitor -e esp32
 
 Output from moving forward and backward at full power,
 
@@ -677,9 +675,9 @@ ONLY "base_length" and "base_width" needs to be changed to the size of your robo
 Build and upload the firmware.
 
     cd firmware
-    pio run -e myrobot -t upload
+    pio run -e esp32 -t upload
 
-### teensy, esp32-s3 or pico with serial transport and lidar on the robot computer
+### pico, teensy or esp32-s3 (ttyACM0) with serial transport and lidar (ttyUSB0) on the robot computer
 
     ros2 launch linorobot2_bringup bringup.launch.py
 
@@ -996,7 +994,7 @@ Or, you may keep the micro-ROS wifi agent running in another terminal. And set m
 
 ### esp32 with serial transport and lidar on the robot computer
 
-It will be a bit confusing, because both the esp32 and lidar use the same interface, ttyUSBx. The sequence of ttyUSB0 and ttyUSB1 does not persist. It will be difficult to find who is who. So we can not use ttyUSBx to identify them. The safe way is using the by-path names.
+It will be a bit confusing, because both the esp32 and lidar use the same interface name, ttyUSBx. The sequence of ttyUSB0 and ttyUSB1 does not persist. It will be difficult to find who is who. So we can not use ttyUSBx to identify them. The safe way is using the by-path names.
 
 First, plug only the esp32.
 
@@ -1346,6 +1344,80 @@ Use the same procedures as humble and replace humble with foxy. However, rosdep 
 Build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Uncomment the line of your board env in platformio.ini.
 
     board_microros_distro = humble
+
+## Custom configuration file - Recommended
+
+It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board.
+
+1. Take the included example configuration as a template and add your custom configuration file to config/custom/myrobot_config.h.
+2. Add an entry to config/config.h between the user barriers near the end.
+3. Add an entry to the end of firmware/platformio.ini, below the user barrier.
+4. Configure the URDF and velocity smoother param in the linorobot2 workspace.
+
+Copy and edit the following files. Take esp32 as example. Use the other example configuration matches your target.
+
+    cp config/custom/esp32_config.h config/custom/myrobot_config.h
+
+**NOTE**: IMU is not configured in these examples configuration files.
+
+Change only the IMU setting. Uncomment the IMU you will use. eg. "#define USE_MPU6050_IMU". You will update the other setting after a test build.
+
+config/custom/myrobot_config.h  // replace esp32 with myrobot.
+
+    #ifndef MYROBOT_CONFIG_H
+    #define MYROBOT_CONFIG_H
+    ...
+    #define USE_MPU6050_IMU
+    ...
+    #define DEVICE_HOSTNAME "myrobot"
+    ...
+    #define NODE_NAME "myrobot"
+    // #define TOPIC_PREFIX "myrobot/"
+    ...
+    #endif
+
+config/config.h  // add myrbot
+
+    // add maintainer configurations above this line
+    // this barrier helps to reduce user merge conflict
+    // add user configurations below this line
+
+    // Copy esp32 and add myrobot here
+    #ifdef USE_MYROBOT_CONFIG
+        #include "custom/myrobot_config.h"
+    #endif
+
+    // add user configurations above this line
+    // this should be the last one
+    #ifndef LINO_BASE
+
+firmware/platformio.ini  // add myrobot
+
+    ; add maintainer configurations above this line
+    ; this barrier helps to reduce user merge conflict
+    ; add user configurations below this line
+
+    ; Copy esp32 and add myrobot here
+    [env:myrobot]
+    platform = espressif32
+    ...
+    build_flags =
+        -I ../config
+        -D __PGMSPACE_H_
+        -D USE_MYROBOT_CONFIG
+
+Build to check the initial configuration.
+
+    cd firmware
+    pio run -e myrobot
+
+Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo). You may use vscode to commit or use command line.
+
+    git add ../config/custom/myrobot_config.h
+    git add .
+    git commit -m "create myrobot initial configuration"
+
+After a successful build. You can update the other settings, such as robot size, wheels, motors, motor drivers, sensors and pins assignments. Then git commit to save your changes.
 
 ## Low latency kernel - Optional
 
