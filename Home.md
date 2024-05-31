@@ -22,7 +22,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 1. Install the software.
 2. Test micro-ROS agent connection before wiring and building the robot.
 3. Connect IMU and run test_sensors.
-4. Connect to micro-ROS agent again and check /imu/data topic.
+4. Connect micro-ROS agent again and check /imu/data topic.
 5. Design your robot and customize configuration file.
 6. Build the robot.
 7. Test the motors and encoder. Test the sensors. Test the Lidar.
@@ -198,9 +198,6 @@ Build and upload with USB cable connected to the esp32 board. Do not connect the
 
     cd firmware
     pio run -e esp32 -t upload
-
-After upload and reset, it will try to connect to the micro-ROS agent with serial transport.
-
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
 Screen output.
@@ -340,7 +337,6 @@ Build and upload with USB cable connected to the esp32 board.
 
     cd firmware
     pio run -e esp32_wifi -t upload
-    # Open another terminal. Run the micro-ROS agent
     ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
 
 After upload and reset, it will try to connect to the wifi and micro-ROS agent. The IP address of esp32 will be displayed in the micro-ROS agent message.
@@ -396,15 +392,15 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The 
 
 Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
 
-### Connect to micro-ROS agent and check /imu/data topic
+### Connect micro-ROS agent again and check /imu/data topic
 
-After the IMU tests success in test_sensors, connect to micro-ROS agent again and check the /imu/data topic.
+After the IMU tests success in test_sensors, connect micro-ROS agent again and check the /imu/data topic.
 
     cd firmware
     pio run -e esp32 -t upload
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
-In another terminal, check /imu/data topic. In normal position, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
+In another terminal, check /imu/data topic. In normal stand, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
 
     ubuntu@cc187:~$ ros2 topic echo /imu/data
     header:
@@ -457,7 +453,7 @@ In another terminal, check /imu/data topic. In normal position, the linear_accel
     - 0.009999999776482582
     ---
 
-Then move the IMU in all directions to see the messages changed.
+Then move the IMU in all directions to see the messages changed as in the test_sensors.
 
 ## Motor driver configuration
 
