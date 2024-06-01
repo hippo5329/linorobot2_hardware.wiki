@@ -1385,7 +1385,7 @@ The default micro-ROS middleware memory allocation is very limited because most 
             "-DRMW_UXRCE_MAX_SUBSCRIPTIONS=5",
             "-DRMW_UXRCE_MAX_SERVICES=1",
 
-Each ros2 action server needs three services. To run ros2 action servers, you will need to increase middle ware configuration with custom meta. There is a sample meta at firmware/action.meta. You may add this with "board_microros_user_meta = action.meta" to board configuration in platformio.ini.
+Each ros2 action server needs three services. To run ros2 action servers, you will need to increase middle ware configuration with custom meta. There is a sample meta at firmware/action.meta. You may add this with "board_microros_user_meta = action.meta" to board configuration in platformio.ini. Then clean and rebuld the micro-ROS lib with "pio run -e esp32 -t clean_microros" "pio run -e esp32 -t upload".
 
     {
         "names": {
