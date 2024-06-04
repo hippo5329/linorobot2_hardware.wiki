@@ -451,6 +451,7 @@ The 6 pins headers on motors with encoders and the controller PCBs may have diff
 
 - M+ M- GND VCC A B
 - M- VCC A B GND M+
+- M- VCC GND B A M+
 
 Most hall encoders can work with VCC = 3.3V. But some encoders output are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic level shifter should be used in this case.
 
@@ -472,6 +473,9 @@ If you mount the IMU in different orientation (eg upside down), you will need to
 ### I2C bus pull up requirement - Important
 
 The esp32/pico/teensy require external 2K Ohm resisters pull up on the I2C SDA SCL line to the 3.3V output of the esp32/pico/teensy. Because I2C interfaces of esp32/pico/teensy can be assign to other I/O pins, there are no I2C pull up on the esp32/pico/teensy modules. The pull up have to be added externally.
+
+SDA -- 2K -- 3V3
+SCL -- 2K -- 3V3
 
 [teensy i2c](https://www.pjrc.com/teensy/td_libs_Wire.html)
 
@@ -1045,7 +1049,7 @@ Next, plug the lidar.
 
 The long name, /dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0, will idntify the USB port which lidar pluged.
 
-Now we can launch bringup without mistakes.
+Use your by-path device names for the base_serial_port and lidar_serial_port to run the bringup launch. Do not use mine. Now we can launch bringup without mistakes.
 
     ros2 launch linorobot2_bringup bringup.launch.py \
         base_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 \
@@ -1186,7 +1190,7 @@ For Mecanum drive, the parameters of velocity_smoother must be changed to enable
 
 If your robot is heavy (~10Kg) or RPM is slow, try lower the max/min velocity and acceleration limits in velocity_smoother. Otherwise, the robot may rotate in RVIZ.
 
-ros2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
+linorobot2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
 
     velocity_smoother:
     ros__parameters:
