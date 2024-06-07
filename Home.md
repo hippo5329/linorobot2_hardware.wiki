@@ -314,6 +314,8 @@ Uncomment the IMU you will use to enable the IMU driver, eg. "#define USE_MPU605
 
 Connect VCC,GND,SCL,SDA on the MPU6050 (GY521) to VIN(5V),GND,D22,D21 on the esp32 module. Add a 2K resistor between D21 and 3V3. Add another 2K resistor between D22 and 3V3.
 
+![335893254-0996b23c-7b0e-492e-a576-f8e89f593d83](https://github.com/hippo5329/linorobot2_hardware/assets/3335/0ccc58a5-dee3-437e-8718-62501a9a93bc)
+
 ### Build and run test_sensors
 
 The test_sensors utility will display IMU, MAG, battery and range sensors data every second, in x y z sequence. The test_sensors utility will include the firmware/platformio.ini. There is no need to edit the test_sensors/platformio.ini for your custom configuration.
@@ -484,6 +486,8 @@ SCL -- 2K -- 3V3
 - all-in-one: e.g. [Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU QMI8658, magnetometer AK09918 and 4 pins Ldlidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
 
 Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf). You may use the schematic as a reference design.
+
+![336866552-86e64e58-c6cd-4d8d-91c0-a33b931efe5b](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a252421c-b887-47af-be03-8efd393c1a57)
 
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
