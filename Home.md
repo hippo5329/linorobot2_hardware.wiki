@@ -148,7 +148,7 @@ Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other 
 
 ## Test micro-ROS agent connection before wiring and building the robots - Recommended
 
-It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot.
+It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot. *DO NOT enable the IMU setting in this step.* Keep the IMU setting comment out. Enable IMU after this connection test success.
 
 NOTE: Upload, device monitor, micro-ros agent serial transport can not run at the same time. They use the same serial port. Only one at a time. Remember to stop the micro-ROS agent with ctrl-C after connection test.
 
