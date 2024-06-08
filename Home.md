@@ -6,7 +6,7 @@ If you are new to esp32, you may check the [guide to esp32](https://randomnerdtu
 
 ## How it work
 
-The micro-ROS robot base will subscribe /cmd_vel, convert the twist msg and move the wheels with PID control. It will then push the wheels odometry to /odom/unfiltered and the IMU reading to /imu/data.
+The micro-ROS robot base will subscribe /cmd_vel, convert the twist msg and move the wheels with PID control. It will then publish wheels odometry to /odom/unfiltered and IMU reading to /imu/data.
 
 On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /odom. Robot state, joint state and transforms will be published.
 
