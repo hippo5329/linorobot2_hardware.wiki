@@ -97,10 +97,12 @@ Replace "humble" with the ROS distro you will use.
 
 Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
 
+Replace 2wd and ld19 with the robot_type and laser_sensor you will use.
+
     source /opt/ros/humble/setup.bash
     cd /tmp
     wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
-    bash install_linorobot2.bash <robot_type> <laser_sensor> <depth_sensor>
+    bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
 
 robot_type:
@@ -115,9 +117,6 @@ laser_sensor:
 - `a2m12` - [RPLIDAR A2M12](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
 - `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
 - `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
-
- eg.
-    bash install_linorobot2.bash 2wd ld19
 
 Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
