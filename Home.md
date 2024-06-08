@@ -14,6 +14,16 @@ The micro-ROS robot controller will subscribe /cmd_vel, convert the twist msg an
 
 On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /odom. Robot state, joint state and transforms will be published.
 
+## Supported ROS2 distribution - rolling jazzy iron humble (foxy EOL)
+
+## Supported Linux distribution - Ubuntu 24.04 22.04 (20.04 EOL)
+
+## Supported micro-controllers
+
+- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
+- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
+- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
+
 ## Workflow
 
 1. Install the software.
@@ -1528,16 +1538,6 @@ Robot tank built with Waveshare General Driver for Robot esp32 wifi, TP200 chass
 
 Video of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
-## Supported ROS2 distribution - Humble (Foxy EOL)
-
-## Supported Linux distribution - Ubuntu 22.04
-
-## Supported micro-controllers
-
-- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
-- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
-
 ## Why esp32
 
 The WIFI capability of the esp32 can be used to build low-cost mobile robots with navigation/slam on ROS2.
@@ -1584,7 +1584,7 @@ You may [use a button to power up and shutdown the rpi](https://embeddedcomputin
 
 ## Cyclone-DDS - Optional
 
-The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) can be used instead of the default Fastrtsp-DDS.
+The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used instead of the default Fastrtsp-DDS. However, only basic topic publish and subscribe are suported. Micro-ROS services and actions are not supported with CycloneDDS.
 
     sudo apt install ros-humble-rmw-cyclonedds-cpp
     export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
