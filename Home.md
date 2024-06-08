@@ -96,7 +96,7 @@ robot_type:
 laser_sensor:
 
 - `a1` - [RPLIDAR A1](https://www.slamtec.com/en/Lidar/A1)
-- `a2` - [RPLIDAR A2](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
+- `a2m12` - [RPLIDAR A2M12](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
 - `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
 - `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
 
