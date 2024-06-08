@@ -4,6 +4,10 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
+## The story
+
+I started from the publish int example and built an esp32 wifi robot. Later, I found the linorobot2 project, which has some interesting features. They use teensy. I ported my esp32 code to it. I added more devices and test programs. To help myself and others, I wrote this wiki. I was inspired and helped by other open-sources guru. I can help, too.
+
 ## How it work
 
 The micro-ROS robot base will subscribe /cmd_vel, convert the twist msg and move the wheels with PID control. It will then publish wheels odometry to /odom/unfiltered and IMU reading to /imu/data.
@@ -2233,7 +2237,3 @@ Once the hardware is done, you can go back to [linorobot2](https://github.com/li
         env.SConscript("$BUILD_SCRIPT")
 
 This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro = humble" in your board env in platformio.ini.
-
-## The strory
-
-I started from the publish int example and built an esp32 wifi robot. Later, I found the linorobot2 project, which has some interesting features. They use teensy. I ported my esp32 code to it. I added more devices and test programs. To help myself and others, I wrote this wiki. I was inspired and helped by other open-sources guru. I can help, too.
