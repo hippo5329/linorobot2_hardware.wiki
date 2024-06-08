@@ -14,9 +14,13 @@ The micro-ROS robot controller will subscribe /cmd_vel, convert the twist msg an
 
 On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /odom. Robot state, joint state and transforms will be published.
 
-## Supported ROS2 distribution - rolling jazzy iron humble (foxy EOL)
+## Supported ROS and Linux distributions
 
-## Supported Linux distribution - Ubuntu 24.04 22.04 (20.04 EOL)
+- rolling -- ubuntu 24.04 22.04
+- jazzy -- ubuntu 24.04
+- iron -- ubuntu 22.04
+- humble -- ubuntu 22.04
+- (foxy EOL) -- (ubuntu 20.04 EOL)
 
 ## Supported micro-controllers
 
@@ -75,11 +79,13 @@ Install essential build tools. Remove brltty package which interferes with CH340
 
 Install [ROS2](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html). Make sure the ROS2 setup is sourced.
 
+Replace "humble" with the ROS distro you will use.
+
     sudo apt update && sudo apt install -y curl
     sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
     sudo apt update
-    sudo apt install -y ros-humble-desktop-full ros-dev-tools python3-colcon-common-extensions python3-pip
+    sudo apt install -y ros-humble-desktop ros-dev-tools python3-colcon-common-extensions python3-pip
     sudo apt update
     sudo rosdep init
     rosdep update
