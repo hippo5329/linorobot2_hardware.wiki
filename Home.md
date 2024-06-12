@@ -89,7 +89,6 @@ Replace "humble" with the ROS distro you will use.
     sudo apt update
     sudo rosdep init
     rosdep update
-    source /opt/ros/humble/setup.bash
     echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
     source ~/.bashrc
 
@@ -99,7 +98,6 @@ Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to 
 
 Replace 2wd and ld19 with the robot_type and laser_sensor you will use.
 
-    source /opt/ros/humble/setup.bash
     cd /tmp
     wget https://github.com/hippo5329/linorobot2/raw/rolling/install_linorobot2.bash
     bash install_linorobot2.bash 2wd ld19
