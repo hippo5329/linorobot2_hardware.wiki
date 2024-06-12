@@ -101,7 +101,7 @@ Replace 2wd and ld19 with the robot_type and laser_sensor you will use.
 
     source /opt/ros/humble/setup.bash
     cd /tmp
-    wget https://github.com/hippo5329/linorobot2/raw/humble/install_linorobot2.bash
+    wget https://github.com/hippo5329/linorobot2/raw/rolling/install_linorobot2.bash
     bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
 
