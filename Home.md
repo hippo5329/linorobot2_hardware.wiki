@@ -206,6 +206,8 @@ Screen output.
     [1716860363.016055] info     | ProxyClient.cpp    | create_subscriber        | subscriber created     | client_key: 0x6A54364B, subscriber_id: 0x000(4), participant_id: 0x000(1)
     [1716860363.020072] info     | ProxyClient.cpp    | create_datareader        | datareader created     | client_key: 0x6A54364B, datareader_id: 0x000(6), subscriber_id: 0x000(4)
 
+### Check topics
+
 After it is connected to the agent, you may check the topics it published in another terminal.
 
     ros2 node list
@@ -1412,11 +1414,14 @@ After a successful build. You can update the other settings, such as robot size,
 
 Do not use cyclonedds. It does not support micro-ROS service and action.
 
-The default micro-ROS middleware memory allocation is very limited because most micro-controllers have limited memory.
+The default [micro-ROS middleware configuration](https://micro.ros.org/docs/tutorials/advanced/microxrcedds_rmw_configuration/) memory allocation is very limited because most micro-controllers have limited memory.
 
-            "-DRMW_UXRCE_MAX_PUBLISHERS=10",
-            "-DRMW_UXRCE_MAX_SUBSCRIPTIONS=5",
-            "-DRMW_UXRCE_MAX_SERVICES=1",
+                "-DRMW_UXRCE_MAX_NODES=1",
+                "-DRMW_UXRCE_MAX_PUBLISHERS=10",
+                "-DRMW_UXRCE_MAX_SUBSCRIPTIONS=5",
+                "-DRMW_UXRCE_MAX_SERVICES=1",
+                "-DRMW_UXRCE_MAX_CLIENTS=1",
+                "-DRMW_UXRCE_MAX_HISTORY=4",
 
 Each ros2 action server needs three services. To run ros2 action servers, you will need to increase middle ware configuration with custom meta. There is a sample meta at firmware/action.meta. You may add this with "board_microros_user_meta = action.meta" to board configuration in platformio.ini. Then clean and rebuld the micro-ROS lib with "pio run -e esp32 -t clean_microros" "pio run -e esp32 -t upload".
 
@@ -1434,6 +1439,8 @@ Each ros2 action server needs three services. To run ros2 action servers, you wi
             }
         }
     }
+
+[paramter server](https://micro.ros.org/docs/tutorials/programming_rcl_rclc/parameters/) The parameter server uses five services and an optional publisher.
 
 ## Add two int service demo
 
