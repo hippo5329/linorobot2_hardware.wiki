@@ -16,7 +16,7 @@ On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /o
 
 ## Supported ROS and Linux distributions
 
-- rolling -- ubuntu 24.04 22.04
+- rolling -- ubuntu 24.04
 - jazzy -- ubuntu 24.04
 - iron -- ubuntu 22.04
 - humble -- ubuntu 22.04
@@ -43,28 +43,46 @@ On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /o
 11. Launch slam and save the map.
 12. Launch navigation with the map.
 
-## Suggested robot configuration for beginners
+## Suggested robot configuration for beginners - Important
 
-If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm), light weight (<3Kg) and most importantly FUN. Since it is light weight, you won't need high power motors and battery for this first robot.
+If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm) and light weight (<3Kg). Lesson learned from the smaller robot will help you with larger and more powerful robots. Since it is light weight, you won't need high power motors and battery for this first robot. If you skip this simple step, jump into your ambitious dream robot and want to success in the first try, it will only waste your time (and mine).
+
+For differential drive robot
 
 1. Lidar: Ldlidar LD19
-2. Controller: esp32 with wifi transport. No robot computer. Run ROS2/NAV2 stack on your PC remotely.
-3. IMU: MPU6050
-4. Magnetometer: QMC5883L - optional
-5. Battery: 12.6V 3S Li-ion battery
-6. Motor: 12V 150-200RPM brushed gear motor with hall encoder
-7. Motor driver: TB6612
-8. Robot type: mecanum
-9. Chassis: MC200 Mecanum robot chassis. It includes four gear motors with encoders and Mecanum wheels.
+2. Controller: esp32 on Waveshare General Driver for Robots all-in-one control board
+3. Battery: 12.6V 3S Li-ion battery
+4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
+5. Robot type: 2wd
+6. Chassis: DIY or TP200 robot tank chassis. It includes two gear motors with encoders.
 
-Or for differential drive,
+For Mecanum drivr robot
 
-8. Robot type: 2wd
-9. Chassis: TP200 robot tank chassis. It includes two gear motors with encoders.
+1. Lidar: Ldlidar LD19
+2. Controller: esp32
+3. Battery: 12.6V 3S Li-ion battery
+4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
+5. Robot type: mecanum
+6. Chassis: MC200 Mecanum robot chassis. It includes four gear motors with encoders and Mecanum wheels.
+7. IMU: MPU6050
+8. Magnetometer: QMC5883L - optional
+9. Motor driver: TB6612
 
-A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar.
+### LD19 - Recommended
+
+A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Though the rplidar A1 is popular, the power requirement of A1 is tighter (4.9V or higher on lidar motor) and the higher sampling frequency 8KHz (compared to LD19 4.5KHz) will require higher processing load. So A1/A2 are not suggested for the starter robot.
+
+Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar.
 
 NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
+
+### Waveshare General Driver for Robots - Recommended
+
+[Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners. It integrates the esp32, motor driver TB6612, IMU QMI8658, magnetometer AK09918, voltage/current sensor INA219, step down power regulator, serial bus servo controller and 4 pins LD19 connector. Use gendrv_wifi example configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
+
+Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf). You may use the schematic as a reference to design your esp32 controller.
+
+![336866552-86e64e58-c6cd-4d8d-91c0-a33b931efe5b](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a252421c-b887-47af-be03-8efd393c1a57)
 
 ## Install the software
 
@@ -508,11 +526,7 @@ SCL -- 2K -- 3V3
 
 ## controller boards
 
-- all-in-one: e.g. [Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners. It integrates the esp32, TB6612, IMU QMI8658, magnetometer AK09918 and 4 pins Ldlidar connector. Use gendrv_wifi configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
-
-Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf). You may use the schematic as a reference design.
-
-![336866552-86e64e58-c6cd-4d8d-91c0-a33b931efe5b](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a252421c-b887-47af-be03-8efd393c1a57)
+- all-in-one: e.g. Waveshare Generat Driver for Robots.
 
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for available pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis.
 
@@ -1120,7 +1134,7 @@ You will see the keyboard command list.
 
     CTRL-C to quit
 
-    currently:	speed 0.5	turn 1.0
+    currently: speed 0.5 turn 1.0
 
 Press 'i' key, and the robot should move forward.
 
