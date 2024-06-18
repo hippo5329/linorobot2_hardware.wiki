@@ -76,7 +76,7 @@ Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The la
 
 NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
 
-### Waveshare General Driver for Robots - Recommended
+### Waveshare General Driver for Robots - Recommended for 2WD
 
 [Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners. It integrates the esp32, motor driver TB6612, IMU QMI8658, magnetometer AK09918, voltage/current sensor INA219, step down power regulator, serial bus servo controller and 4 pins LD19 connector. Use gendrv_wifi example configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
 
