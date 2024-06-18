@@ -56,7 +56,7 @@ For differential drive robot
 5. Robot type: 2wd
 6. Chassis: DIY or TP200 robot tank chassis. It includes two gear motors with encoders.
 
-For Mecanum drivr robot
+For Mecanum drive robot
 
 1. Lidar: Ldlidar LD19
 2. Controller: esp32
