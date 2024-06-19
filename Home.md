@@ -110,14 +110,6 @@ Replace "humble" with the ROS distro you will use.
     echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
     source ~/.bashrc
 
-### Cyclone-DDS - Suggested option
-
-The default Fastrtsp-DDS may be unstable in many cases. The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS. Discovery server is not supported with Cyclone-DDS.
-
-    sudo apt install -y ros-$ROS_DISTRO-rmw-cyclonedds-cpp
-    echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
-    source ~/.bashrc
-
 ### Install linorobot2
 
 Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
@@ -1650,6 +1642,14 @@ Become super clients ONLY for ros2 topci and rqt_graph commands,
     ros2 topic info /imu/data
     ros2 topic echo /imu/data
     rqt_graph
+
+### Cyclone-DDS - Optional
+
+The default Fastrtsp-DDS may be unstable in some cases. The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS. Discovery server is not supported with Cyclone-DDS.
+
+    sudo apt install -y ros-$ROS_DISTRO-rmw-cyclonedds-cpp
+    echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
+    source ~/.bashrc
 
 ## Enable remote syslog server - Optional
 
