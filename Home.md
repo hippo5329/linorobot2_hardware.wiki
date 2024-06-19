@@ -28,7 +28,7 @@ On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /o
 - [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
 - [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
 
-## Workflow
+## Workflow - Recommended
 
 1. Install the software.
 2. Test micro-ROS agent connection before wiring and building the robot.
@@ -43,7 +43,7 @@ On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /o
 11. Launch slam and save the map.
 12. Launch navigation with the map.
 
-## Suggested robot configuration for beginners - Important
+## Suggested robot configuration for beginners - Recommended
 
 If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm) and light weight (<3Kg). Lesson learned from the smaller robot will help you with larger and more powerful robots. Since it is light weight, you won't need high power motors and battery for this first robot. If you skip this simple step, jump into your ambitious dream robot and want to success in the first try, it will only waste your time (and mine).
 
@@ -108,6 +108,14 @@ Replace "humble" with the ROS distro you will use.
     sudo rosdep init
     rosdep update
     echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+    source ~/.bashrc
+
+### Cyclone-DDS - Suggested option
+
+The default Fastrtsp-DDS may be unstable in many cases. The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS.
+
+    sudo apt install ros-$ROS_DISTRO-rmw-cyclonedds-cpp
+    echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
     source ~/.bashrc
 
 ### Install linorobot2
@@ -1605,13 +1613,6 @@ You may [use a button to power up and shutdown the rpi](https://embeddedcomputin
 
     sudo nano /boot/config.txt 
     dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up,debounce=200
-
-## Cyclone-DDS - Optional
-
-The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used instead of the default Fastrtsp-DDS. However, only basic topic publish and subscribe are suported. Micro-ROS services and actions are not supported with CycloneDDS.
-
-    sudo apt install ros-humble-rmw-cyclonedds-cpp
-    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 
 ## Use ROS2 with Fast-DDS Discovery Server - Optional
 
