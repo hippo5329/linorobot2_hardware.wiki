@@ -112,7 +112,7 @@ Replace "humble" with the ROS distro you will use.
 
 ### Cyclone-DDS - Suggested option
 
-The default Fastrtsp-DDS may be unstable in many cases. The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS.
+The default Fastrtsp-DDS may be unstable in many cases. The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS. Discovery server is not supported with Cyclone-DDS.
 
     sudo apt install ros-$ROS_DISTRO-rmw-cyclonedds-cpp
     echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
