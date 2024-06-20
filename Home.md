@@ -19,7 +19,7 @@ On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /o
 - rolling -- ubuntu 24.04
 - jazzy -- ubuntu 24.04
 - iron -- ubuntu 22.04
-- humble -- ubuntu 22.04
+- humble -- ubuntu 22.04 - Recommended
 - (foxy EOL) -- (ubuntu 20.04 EOL)
 
 ## Supported micro-controllers
