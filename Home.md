@@ -197,7 +197,7 @@ NOTE: Upload, device monitor, micro-ros agent serial transport can not run at th
 
 Build and upload with USB cable connected to the esp32 board. Do not connect the lidar.
 
-    cd firmware
+    cd linorobot2_hardware/firmware
     pio run -e esp32 -t upload
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
@@ -321,7 +321,7 @@ As we didn't connect an IMU to the esp32 yet, the IMU reading x,y,z,w will be al
 
 ### pico, esp32s3 and teensy with micro-ROS serial transport on /dev/ttyACM0
 
-    cd firmware
+    cd linorobot2_hardware/firmware
     pio run -e pico -t upload
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
 
@@ -329,7 +329,7 @@ As we didn't connect an IMU to the esp32 yet, the IMU reading x,y,z,w will be al
 
 Update the configuration file with your wifi keys and servers IP, ie IP of your laptop or robot computer.
 
-config/custom/esp32_wifi_config.h
+linorobot2_hardware/config/custom/esp32_wifi_config.h
 
     #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
     #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
@@ -338,7 +338,7 @@ config/custom/esp32_wifi_config.h
 
 Build and upload with USB cable connected to the esp32 board.
 
-    cd firmware
+    cd linorobot2_hardware/firmware
     pio run -e esp32_wifi -t upload
     ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
 
@@ -365,7 +365,7 @@ The test_sensors utility will display IMU, MAG, battery and range sensors data e
 
 Build and upload with
 
-    cd test_sensors
+    cd linorobot2_hardware/test_sensors
     pio run -e esp32 -t upload
     pio device monitor -e esp32
 
@@ -401,7 +401,7 @@ Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
 
 After the IMU tests success in test_sensors, connect micro-ROS agent again and check the /imu/data topic.
 
-    cd firmware
+    cd linorobot2_hardware/firmware
     pio run -e esp32 -t upload
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
@@ -660,7 +660,7 @@ The test_motors utility will spin the motors forward and backward alternately ev
 
 Build and upload with
 
-    cd test_motors
+    cd linorobot2_hardware/test_motors
     pio run -e esp32 -t upload
     pio device monitor -e esp32
 
@@ -715,7 +715,7 @@ You can see that the distance to full stop is much longer without USE_SHORT_BRAK
 
 While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop should be checked.
 
-    cd test_acc
+    cd linorobot2_hardware/test_acc
     pio run -e esp32 -t upload
     pio device monitor -e esp32
 
@@ -755,7 +755,7 @@ ONLY "base_length" and "base_width" needs to be changed to the size of your robo
 
 Build and upload the firmware.
 
-    cd firmware
+    cd linorobot2_hardware/firmware
     pio run -e esp32 -t upload
 
 ### pico, teensy or esp32-s3 (ttyACM0) with serial transport and lidar (ttyUSB0) on the robot computer
@@ -1227,7 +1227,7 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
-## Velocity Smoother
+## Velocity Smoother - Optional
 
 For Mecanum drive, the parameters of velocity_smoother must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
 
@@ -1258,18 +1258,26 @@ Then build and install.
     cd linorobot2_ws
     colcon build
 
-## Fine tune covariance
+## Fine tune covariance matrix - Optional
 
-The covariance of various sensors messages is important to the navigation stack. You may fine tune the covariance in the configuration file for best estimation of robot's pose.
+The covariance matrix of various sensors messages is important to the navigation stack. You may fine tune the covariance matrix in the configuration file for best estimation of robot's pose.
+
+Imu Messsage /imu/data or /imu/data_raw
 
     #define ACCEL_COV { 0.01, 0.01, 0.01 }
     #define GYRO_COV { 0.001, 0.001, 0.001 }
     #define ORI_COV { 0.01, 0.01, 0.01 }
+
+MagneticField Message /imu/mag
+
     #define MAG_COV { 1e-12, 1e-12, 1e-12 }
+
+Odometry Message /odom/unfiltered
+
     #define POSE_COV { 0.001, 0.001, 0.001, 0.001, 0.001, 0.001 }
     #define TWIST_COV { 0.001, 0.001, 0.001, 0.003, 0.003, 0.003 }
 
-If you install a magnetometer, you may adjust the covariance of the pose output from madgwick filter with the orientation_stddev parameter.
+If you install a magnetometer, you may adjust orientation_covariance in /imu/data output from madgwick filter with the orientation_stddev parameter.
 
 ## USB ports on esp32-s2 and esp32-s3
 
@@ -1304,7 +1312,7 @@ While esp32 modules with CP2102 serial USB bridges support baud rate up to 92160
 
 ## Firmware update
 
-To get firmware updates.
+To get firmware updates from the repository.
 
     # save your changes
     git add .
@@ -1359,6 +1367,7 @@ It is recommended to create a custom configuration for each of your robots. This
 
 Copy and edit the following files. Take esp32 as example. Use the other example configuration matches your target.
 
+    cd linorobot2_hardware
     cp config/custom/esp32_config.h config/custom/myrobot_config.h
 
 **NOTE**: IMU is not configured in these examples configuration files.
@@ -1411,7 +1420,7 @@ firmware/platformio.ini  // add myrobot
 
 Build to check the initial configuration.
 
-    cd firmware
+    cd linorobot2_hardware/firmware
     pio run -e myrobot
 
 Git is a very important development management tool. You should stage your changes to git and commit to save your changes. So that you can sync with upstream with pull, merge or rebase. You may create your own fork on github. Check this [Git Guide](https://github.com/git-guides) and [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo). You may use vscode to commit or use command line.
@@ -1422,7 +1431,7 @@ Git is a very important development management tool. You should stage your chang
 
 After a successful build. You can update the other settings, such as robot size, wheels, motors, motor drivers, sensors and pins assignments. Then git commit to save your changes.
 
-## Increase middleware memory allocation
+## Increase middleware memory allocation - Otpional
 
 Do not use cyclonedds. It does not support micro-ROS service and action.
 
@@ -1651,7 +1660,7 @@ The default Fastrtsp-DDS may be unstable in some cases. The [Cyclone-DDS](https:
     echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
     source ~/.bashrc
 
-## Enable remote syslog server - Optional
+## Enable remote syslog server - Recommended for wifi transport
 
 Edit syslog server config on your PC. Add udp service and template to the end of this file.
 
@@ -1678,11 +1687,11 @@ If WIFI is setup correctly, you should see syslog messages like this
 
 Here 192.168.1.101 is the ip address of the esp32 controller.
 
-## Switch to remote upload using ArduinoOTA - Optional
+## Switch to remote upload using ArduinoOTA - Recommended for wifi transport
 
 After the esp32 connected to wifi. Find the esp32 IP address from serial monitor or syslog messages. Modify the project configuration to espota protocol and the esp32 IP address.
 
-firmware/platformio.ini
+linorobot2_hardware/firmware/platformio.ini
 
     [env:myrobot]
 
@@ -1757,7 +1766,7 @@ We use the esp32 ADC to measure the battery voltage. The esp32 ADC accuracy can 
 
 Connect pin 25 DAC1 output to battery ADC input pin 33 with a jumper wire during calibration. Build and upload the adc_calibrate with USB cable.
 
-    cd adc_calibrate
+    cd linorobot2_hardware/adc_calibrate
     pio run -e myrobot -t upload
     pio device monitor
 
