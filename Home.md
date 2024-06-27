@@ -95,7 +95,7 @@ Install essential build tools. Remove brltty package which interferes with CH340
 
 ### Install ROS2
 
-Install [ROS2](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html). Make sure the ROS2 setup is sourced.
+Install ROS2. Make sure the ROS2 setup is sourced.
 
 Replace "humble" with the ROS distro you will use.
 
@@ -112,7 +112,7 @@ Replace "humble" with the ROS distro you will use.
 
 ### Install linorobot2
 
-Install [linorobot2](https://github.com/linorobot/linorobot2.git). Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
+Install linorobot2. Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
 
 Replace 2wd and ld19 with the robot_type and laser_sensor you will use.
 
@@ -138,7 +138,7 @@ Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of
 
 ### Install platformio (and vscode - optional)
 
-Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode) (which will install PlatformIO CLI automatically). Or install only [PlatformIO CLI](https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html#super-quick-macos-linux) with the following,
+Install PlatformIO CLI,
 
     curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
     python3 get-platformio.py
@@ -148,7 +148,7 @@ Add platformio to $PATH in .bashrc.
     echo "PATH=\"\$PATH:\$HOME/.platformio/penv/bin\"" >> ~/.bashrc
     source ~/.bashrc
 
-Install [PlatformIO udev rules](https://docs.platformio.org/en/latest/core/installation/udev-rules.html).
+Install PlatformIO udev rules.
 
     curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
     sudo service udev restart
