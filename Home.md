@@ -636,7 +636,7 @@ You can see that the distance to full stop is much longer without USE_SHORT_BRAK
 
 ### Test the robot at maximum velocity and acceleration with full load
 
-While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop should be checked.
+While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop might be issues in the battery wiring.
 
     cd linorobot2_hardware/test_acc
     pio run -e esp32 -t upload
@@ -668,9 +668,7 @@ Output from spinning counterclockwise and clockwise at full power,
 
 ## Install linorobot2
 
-Install linorobot2. Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
-
-Replace 2wd and ld19 with the robot_type and laser_sensor you will use.
+Install linorobot2. Enter 'y' to the questions. This will create ~/linorobot2_ws workspace and install the lidar driver. Replace 2wd and ld19 with the robot_type and laser_sensor you will use. Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
     cd /tmp
     wget https://github.com/hippo5329/linorobot2/raw/rolling/install_linorobot2.bash
@@ -689,8 +687,6 @@ laser_sensor:
 - `a2m12` - [RPLIDAR A2M12](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
 - `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
 - `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
-
-Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
 ## Configure URDF in linorobot2
 
