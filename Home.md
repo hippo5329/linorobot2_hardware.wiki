@@ -78,32 +78,6 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 
 Follow this [guide](https://github.com/hippo5329/micro_ros_arduino_examples_platformio/wiki#install-the-software-tools) to install software tools.
 
-## Install linorobot2
-
-Install linorobot2. Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
-
-Replace 2wd and ld19 with the robot_type and laser_sensor you will use.
-
-    cd /tmp
-    wget https://github.com/hippo5329/linorobot2/raw/rolling/install_linorobot2.bash
-    bash install_linorobot2.bash 2wd ld19
-    source ~/.bashrc
-
-robot_type:
-
-- `2wd` - 2 wheel drive robot.
-- `4wd` - 4 wheel drive robot.
-- `mecanum` - Mecanum drive robot.
-
-laser_sensor:
-
-- `a1` - [RPLIDAR A1](https://www.slamtec.com/en/Lidar/A1)
-- `a2m12` - [RPLIDAR A2M12](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
-- `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
-- `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
-
-Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
-
 ## Install firmware source
 
 Clone the source.
@@ -114,27 +88,6 @@ Try build to verify the installation.
 
     cd linorobot2_hardware/firmware
     pio run -e esp32
-
-## Configuration examples
-
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
-
-- esp32_config.h - serial transport, 2WD, esp32 dev board.
-- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board.
-- esp32s2_config.h - serial transport, 2WD, esp32-s2 dev board.
-- esp32_wifi_config.h - wifi transport, 2WD, esp32-s2 dev board.
-- esp32s3_config.h - serial transport, 2WD, esp32-s3 dev board.
-- esp32s3_wifi_config.h - wifi transport, 2WD, esp32-s3 dev board.
-- pico_config.h - serial transport, 2WD, pico.
-- gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
-- lino_base_config.h - serial transport, 2WD, teensy.
-
-The configuration file is selected with platformio [env]. eg, "pio run -e esp32" selects esp32_config.h and "pio run -e pico" selects pico_config.h. Use the env and configuration file which you will use for your robot. For teensy v4.0, use "pio run -e teensy40" and lino_base_config.h.
-
-**IMPORTANT NOTE**: IMU is NOT enabled in these examples
-
-Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
 
 ## Test micro-ROS agent connection before wiring and building the robots - Recommended
 
@@ -408,6 +361,27 @@ In another terminal, check /imu/data topic. In normal stand, the linear_accelera
     ---
 
 Then move the IMU in all directions to see the messages changed as in the test_sensors.
+
+## Configuration examples
+
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
+
+- esp32_config.h - serial transport, 2WD, esp32 dev board.
+- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board.
+- esp32s2_config.h - serial transport, 2WD, esp32-s2 dev board.
+- esp32_wifi_config.h - wifi transport, 2WD, esp32-s2 dev board.
+- esp32s3_config.h - serial transport, 2WD, esp32-s3 dev board.
+- esp32s3_wifi_config.h - wifi transport, 2WD, esp32-s3 dev board.
+- pico_config.h - serial transport, 2WD, pico.
+- gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
+- gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
+- lino_base_config.h - serial transport, 2WD, teensy.
+
+The configuration file is selected with platformio [env]. eg, "pio run -e esp32" selects esp32_config.h and "pio run -e pico" selects pico_config.h. Use the env and configuration file which you will use for your robot. For teensy v4.0, use "pio run -e teensy40" and lino_base_config.h.
+
+**IMPORTANT NOTE**: IMU is NOT enabled in these examples
+
+Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
 
 ## Motor driver configuration
 
@@ -691,6 +665,32 @@ Output from spinning counterclockwise and clockwise at full power,
     time to 0.9x max vel   0.10 sec
     distance to stop   0.20 rad
     BAT 11.46V MIN 10.78V
+
+## Install linorobot2
+
+Install linorobot2. Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
+
+Replace 2wd and ld19 with the robot_type and laser_sensor you will use.
+
+    cd /tmp
+    wget https://github.com/hippo5329/linorobot2/raw/rolling/install_linorobot2.bash
+    bash install_linorobot2.bash 2wd ld19
+    source ~/.bashrc
+
+robot_type:
+
+- `2wd` - 2 wheel drive robot.
+- `4wd` - 4 wheel drive robot.
+- `mecanum` - Mecanum drive robot.
+
+laser_sensor:
+
+- `a1` - [RPLIDAR A1](https://www.slamtec.com/en/Lidar/A1)
+- `a2m12` - [RPLIDAR A2M12](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
+- `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
+- `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
+
+Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
 ## Configure URDF in linorobot2
 
