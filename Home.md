@@ -14,19 +14,9 @@ The micro-ROS robot controller will subscribe /cmd_vel, convert the twist msg an
 
 On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /odom. Robot state, joint state and transforms will be published.
 
-## Supported ROS and Linux distributions
+## Supported esp32 variants
 
-- rolling -- ubuntu 24.04
-- jazzy -- ubuntu 24.04
-- iron -- ubuntu 22.04
-- humble -- ubuntu 22.04 - Recommended
-- (foxy EOL) -- (ubuntu 20.04 EOL)
-
-## Supported micro-controllers
-
-- [teensy](https://www.pjrc.com/teensy/) - The teensy dose not support WIFI.
-- [pico](https://www.raspberrypi.com/documentation/microcontrollers/raspberry-pi-pico.html) - The pico does not support micro-ROS WIFI transport.
-- [esp32](https://www.espressif.com/en/products/devkits/esp32-devkitc) - support both serial and wifi transport. There are many variants. Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
+Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
 
 ## Workflow - Recommended
 
@@ -84,33 +74,11 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 
 ![336866552-86e64e58-c6cd-4d8d-91c0-a33b931efe5b](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a252421c-b887-47af-be03-8efd393c1a57)
 
-## Install the software
+## Install software tools
 
-### Prepare
+Follow this [guide](https://github.com/hippo5329/micro_ros_arduino_examples_platformio/wiki#install-the-software-tools) to install software tools.
 
-Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
-
-    sudo apt remove brltty -y
-    sudo apt install python3-venv build-essential cmake git curl -y
-
-### Install ROS2
-
-Install ROS2. Make sure the ROS2 setup is sourced.
-
-Replace "humble" with the ROS distro you will use.
-
-    sudo apt update && sudo apt install -y curl
-    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
-    sudo apt update
-    sudo apt install -y ros-humble-desktop-full ros-dev-tools python3-colcon-common-extensions python3-pip
-    sudo apt update
-    sudo rosdep init
-    rosdep update
-    echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
-    source ~/.bashrc
-
-### Install linorobot2
+## Install linorobot2
 
 Install linorobot2. Enter 'y' to the questions. This will build the micro-ROS agent and install the lidar driver.
 
@@ -136,26 +104,7 @@ laser_sensor:
 
 Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
-### Install platformio (and vscode - optional)
-
-Install PlatformIO CLI,
-
-    curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
-    python3 get-platformio.py
-
-Add platformio to $PATH in .bashrc.
-
-    echo "PATH=\"\$PATH:\$HOME/.platformio/penv/bin\"" >> ~/.bashrc
-    source ~/.bashrc
-
-Install PlatformIO udev rules.
-
-    curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
-    sudo service udev restart
-    sudo usermod -a -G dialout $USER
-    sudo usermod -a -G plugdev $USER
-
-### Install firmware source
+## Install firmware source
 
 Clone the source.
 
@@ -386,13 +335,13 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The 
     pio device monitor -e esp32
 
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-    00:                         -- -- -- -- -- -- -- -- 
-    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
+    00:                         -- -- -- -- -- -- -- --
+    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- --
     70: -- -- -- -- -- -- -- --
 
 Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
@@ -1345,16 +1294,16 @@ To get firmware updates.
 
 ## Install linorobot2 on Ubuntu 20.04 and Foxy
 
-Use the same procedures as humble and replace humble with foxy. However, rosdep seems failed to work. The packages dependency need to be handled manually before linorobot2 installation.
+Use the same procedures as jazzy and replace jazzy with foxy. However, rosdep seems failed to work. The packages dependency need to be handled manually before linorobot2 installation.
 
     sudo apt install -y ros-foxy-imu-tools ros-foxy-robot-localization ros-foxy-joy-linux \
         ros-foxy-xacro ros-foxy-depth-image-proc ros-foxy-joint-state-publisher \
         ros-foxy-image-proc ros-foxy-laser-filters ros-foxy-navigation2 \
         ros-foxy-nav2-bringup ros-foxy-turtlebot3-gazebo
 
-Build the firmware with Humble setting. It will work with micro-ROS agent on Foxy. Uncomment the line of your board env in platformio.ini.
+Build the firmware with jazzy setting. It will work with micro-ROS agent on Foxy. Uncomment the line of your board env in platformio.ini.
 
-    board_microros_distro = humble
+    board_microros_distro = jazzy
 
 ## Custom configuration file - Recommended
 
@@ -1487,7 +1436,7 @@ You can [power on/off the USB devices with the uhubctl tool](https://funprojects
 
 You may [use a button to power up and shutdown the rpi](https://embeddedcomputing.com/technology/open-source/development-kits/raspberry-pi-power-up-and-shutdown-with-a-physical-button).
 
-    sudo nano /boot/config.txt 
+    sudo nano /boot/config.txt
     dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up,debounce=200
 
 ## Use ROS2 with Fast-DDS Discovery Server - Optional
@@ -1529,7 +1478,7 @@ Become super clients ONLY for ros2 topci and rqt_graph commands,
 
 ### Cyclone-DDS - Optional
 
-The default Fastrtsp-DDS may be unstable in some cases. The [Cyclone-DDS](https://docs.ros.org/en/humble/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS. Discovery server is not supported with Cyclone-DDS.
+The default Fastrtsp-DDS may be unstable in some cases. The [Cyclone-DDS](https://docs.ros.org/en/jazzy/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS. Discovery server is not supported with Cyclone-DDS.
 
     sudo apt install -y ros-$ROS_DISTRO-rmw-cyclonedds-cpp
     echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
@@ -1683,7 +1632,7 @@ The serial monitor will show the generated calibration table.
 ## PlatformIO IDE for VSCode installation - Optional
 
 This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
-You may check the guide [VSCode and Docker](https://docs.ros.org/en/humble/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
+You may check the guide [VSCode and Docker](https://docs.ros.org/en/jazzy/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
 You may install the the gitlens, code-spell-checker and markdownlint extensions. They are very helpful.
 
 Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
@@ -1842,14 +1791,14 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
     i2c-6   i2c         CH341 I2C USB bus 001 device 029    I2C adapter
     root@cc187:~# i2cdetect -y 6
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-    00:                         -- -- -- -- -- -- -- -- 
-    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
-    70: -- -- -- -- -- -- -- --                         
+    00:                         -- -- -- -- -- -- -- --
+    10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+    60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- --
+    70: -- -- -- -- -- -- -- --
 
 ## Calculate motor requirement
 
@@ -2163,4 +2112,4 @@ Once the hardware is done, you can go back to [linorobot2](https://github.com/li
     File "/home/ubuntu/.platformio/penv/lib/python3.10/site-packages/platformio/builder/main.py", line 173:
         env.SConscript("$BUILD_SCRIPT")
 
-This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro = humble" in your board env in platformio.ini.
+This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro = jazzy" in your board env in platformio.ini.
