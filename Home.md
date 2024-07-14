@@ -76,11 +76,11 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 
 ## Install software tools
 
-Follow this [guide](https://github.com/hippo5329/micro_ros_arduino_examples_platformio/wiki#install-the-software-tools) to install software tools.
+Follow this [guide](https://github.com/hippo5329/micro_ros_arduino_examples_platformio/wiki#install-the-software-tools) to install software tools and try out the publisher example.
 
 ## Install firmware source
 
-Clone the source.
+Clone the firmware source into your working directory.
 
     git clone https://github.com/hippo5329/linorobot2_hardware.git
 
