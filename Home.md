@@ -58,6 +58,8 @@ For Mecanum drive robot
 8. Magnetometer: QMC5883L - optional
 9. Motor driver: TB6612
 
+If you use serial transport with robot computer, such as Rpi4/5 or mini PC, pico is a good alternative to esp32.
+
 ### LD19 - Recommended
 
 A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Though the rplidar A1 is popular, the power requirement of A1 is tighter (4.9V or higher on lidar motor) and the higher sampling frequency 8KHz (compared to LD19 4.5KHz) will require higher processing load. So A1/A2 are not suggested for the starter robot.
