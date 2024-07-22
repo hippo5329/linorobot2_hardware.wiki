@@ -261,6 +261,8 @@ Uncomment the IMU you will use to enable the IMU driver, eg. "#define USE_MPU605
 
 Connect VCC,GND,SCL,SDA on the MPU6050 (GY521) to VIN(5V),GND,D22,D21 on the esp32 module. Add a 2K resistor between D21 and 3V3. Add another 2K resistor between D22 and 3V3.
 
+[I2C Bus Pullup Resistor Calculation](https://www.ti.com/lit/an/slva689/slva689.pdf) Most i2c sensor modules have on-board i2c pullup resistors of 10K Ohm. When there are more than three i2c sensors on an i2c bus, some of the pullup resistors need to be adjusted.
+
 ![335893254-0996b23c-7b0e-492e-a576-f8e89f593d83](https://github.com/hippo5329/linorobot2_hardware/assets/3335/0ccc58a5-dee3-437e-8718-62501a9a93bc)
 
 ### Build and run test_sensors
