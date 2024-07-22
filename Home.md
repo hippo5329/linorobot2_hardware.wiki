@@ -1406,12 +1406,6 @@ The WIFI capability of the esp32 can be used to build low-cost mobile robots wit
 
 In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro-ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
 
-## Low latency kernel - Optional
-
-Install low latency kernel.
-
-    sudo apt-get install --install-recommends linux-lowlatency
-
 ## Reset and power on/off USB devices - Optional
 
 During firmware development, you may need to reset the USB devices, such as esp32 or pic. You can use the usbreset command.
@@ -1473,14 +1467,6 @@ Become super clients ONLY for ros2 topci and rqt_graph commands,
     ros2 topic info /imu/data
     ros2 topic echo /imu/data
     rqt_graph
-
-### Cyclone-DDS - Optional
-
-The default Fastrtsp-DDS may be unstable in some cases. The [Cyclone-DDS](https://docs.ros.org/en/jazzy/Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html#eclipse-cyclone-dds) may be used to improve the reliability. However, only basic topic publish and subscribe for micro-ROS are supported. Services and actions for micro-ROS are not supported with Cyclone-DDS. Discovery server is not supported with Cyclone-DDS.
-
-    sudo apt install -y ros-$ROS_DISTRO-rmw-cyclonedds-cpp
-    echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
-    source ~/.bashrc
 
 ## Enable remote syslog server - Recommended for wifi transport
 
