@@ -1410,7 +1410,7 @@ In traditional robot builds, there are robot computers (such as raspberry pi, je
 
 Install low latency kernel.
 
-    sudo apt-get install --install-recommends linux-lowlatency-hwe-22.04
+    sudo apt-get install --install-recommends linux-lowlatency
 
 ## Reset and power on/off USB devices - Optional
 
