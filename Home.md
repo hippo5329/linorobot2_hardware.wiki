@@ -1615,14 +1615,6 @@ The serial monitor will show the generated calibration table.
 
  Remove the DAC1 jumper wire after calibration.
 
-## PlatformIO IDE for VSCode installation - Optional
-
-This firmware project is based on the [micro-ROS for PlatformIO](https://github.com/micro-ROS/micro_ros_platformio). We have installed the tools in the [Quick start](https://github.com/hippo5329/linorobot2_hardware/wiki#quick-start).
-You may check the guide [VSCode and Docker](https://docs.ros.org/en/jazzy/How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html).
-You may install the the gitlens, code-spell-checker and markdownlint extensions. They are very helpful.
-
-Be sure to enable [trailing whitespace trimming](https://linux.how2shout.com/remove-trailing-spaces-automatically-in-visual-code-studio/).
-
 ## Ultrasonic range sensor - Optional
 
 The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
@@ -1789,20 +1781,6 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
 ## Calculate motor requirement
 
 Assume the robot moves in plane, no up/down hill, then you need to decide the maximum acceleration/de-acceleration to reach the speed/time requirement. F=ma. Find out the maximum total torque requirement. The Mecanum drive is 4WD. Divided by 4 to get the torque required for single motor. Say max speed 0.5m/s, wheel diameter 10cm, time to max speed 0.5s, 10Kg load, acc = 0.5/0.5 = 1,  F = 10x1=10Kg, 10/4=2.5,  Torque = 2.5x5=12.5Kg/cm, 0.5x60 / (0.1x3.14)=95.54rpm. so the motor requirement is 12.5Kg/cm, ~100rpm. If you change time to max speed to 1s, the torque requirement will be 6.25Kg/cm.
-
-## Build micro-ROS agent alone - Optional
-
-As we do not use micro_ros_setup to build firmware, we do not need to install micro_ros_setup. We can build micro-ROS agent without micro_ros_setup.
-
-    mkdir uros_ws/src -p
-    cd uros_ws/src
-    git clone -b $ROS_DISTRO https://github.com/micro-ROS/micro-ROS-Agent.git
-    git clone -b $ROS_DISTRO https://github.com/micro-ROS/micro_ros_msgs.git
-    cd ..
-    rosdep update
-    rosdep install --from-paths src --ignore-src -r -y
-    colcon build
-    source install/setup.bash
 
 ## Configuration details
 
