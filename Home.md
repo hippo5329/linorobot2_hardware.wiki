@@ -777,6 +777,8 @@ The bringup launch will pause and wait for initial pose, which will be set by na
 
     [joint_state_publisher]: Waiting for robot_description to be published on the robot_description topic...
 
+### Check topics
+
 On another terminal, check the node and topic.
 
     ubuntu@cc187:~$ ros2 node list
