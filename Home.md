@@ -4,6 +4,16 @@ This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorob
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
+## Recommended MCU for beginners : pico2 pico
+
+Pico2/pico will be better than esp32 to replace teensy with micro-ROS serial transport. esp32 is only good for wifi transport.
+
+It is because pico2/pico use the same USB CDC device interface, /dev/ttyACM0, as teensy. There is no need to modify the linorobot2 code.
+
+While esp32 use USB Serial bridge device, /dev/ttyUSB0 such as CP2102/CH340 bridge chips, which will be confused with Lidar serial device, /dev/ttyUSBx. We need to modify the code and use by-path device names to assign serial ports.
+
+USB CDC device driver works better than USB Serial bridge device. If you will use docker, you should not use esp32.
+
 ## The story
 
 I started from the publish int example and built an esp32 wifi robot. Later, I found the linorobot2 project, which has some interesting features. They use teensy. I ported my esp32 code to it. I added more devices and test programs. To help myself and others, I wrote this wiki. I was inspired and helped by other open-sources guru. I can help, too.
