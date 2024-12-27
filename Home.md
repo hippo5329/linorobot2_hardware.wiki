@@ -1321,6 +1321,8 @@ Build the firmware with jazzy setting. It will work with micro-ROS agent on Foxy
 
     board_microros_distro = jazzy
 
+BTW, you can not execute commands with cut-and-paste in ubuntu 20.04 terminal. You will need to save the commands as a script and run the script. Otherwise, some commands will not be executed.
+
 ## Custom configuration file - Recommended
 
 It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board.
