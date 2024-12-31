@@ -68,7 +68,7 @@ For Mecanum drive robot
 8. Magnetometer: QMC5883L - optional
 9. Motor driver: TB6612
 
-If you use serial transport with robot computer, such as Rpi4/5 or mini PC, pico is a good alternative to esp32.
+If you use serial transport with robot computer, such as Rpi4/5 or mini PC, pico is a good alternative to teensy.
 
 ### LD19 - Recommended
 
@@ -545,7 +545,7 @@ There may be two USB connectors on esp32-s3 boards. Use the one marked as USB.
 - battery INA219
 - lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
 
-### pico i/o pins assignment
+### pico/pico2 i/o pins assignment
 
 - motor 12 13 14 15 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
 - encoder 6 7 10 11 20 21 2 3, power 3.3V gnd, encoder pins pair must be consecutive
