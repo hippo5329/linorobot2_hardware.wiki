@@ -138,7 +138,7 @@ Screen output.
 
 ### Check topics
 
-After it is connected to the agent, you may check the topics it published in another terminal.
+After it is connected to the agent, check the topics in another terminal.
 
     ros2 node list
     ros2 node info /pico
@@ -380,24 +380,24 @@ Then move the IMU in all directions to see the messages changed as in the test_s
 
 The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
 
+- pico_config.h - serial transport, 2WD, pico.
 - esp32_config.h - serial transport, 2WD, esp32 dev board.
 - esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board.
 - esp32s2_config.h - serial transport, 2WD, esp32-s2 dev board.
 - esp32_wifi_config.h - wifi transport, 2WD, esp32-s2 dev board.
 - esp32s3_config.h - serial transport, 2WD, esp32-s3 dev board.
 - esp32s3_wifi_config.h - wifi transport, 2WD, esp32-s3 dev board.
-- pico_config.h - serial transport, 2WD, pico.
 - gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
 - gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
 - lino_base_config.h - serial transport, 2WD, teensy.
 
-The configuration file is selected with platformio [env]. eg, "pio run -e esp32" selects esp32_config.h and "pio run -e pico" selects pico_config.h. Use the env and configuration file which you will use for your robot. For teensy v4.0, use "pio run -e teensy40" and lino_base_config.h.
+The configuration file is selected with platformio [env]. eg, "pio run -e esp32" selects esp32_config.h and "pio run -e pico" selects pico_config.h. Use the env and configuration file which you will use for your robot. For teensy v4.1, use "pio run -e teensy41" and lino_base_config.h.
 
 **IMPORTANT NOTE**: IMU is NOT enabled in these examples
 
 Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
 
-## Motor driver configuration
+## Motor driver configuration : USE_BTS7960_MOTOR_DRIVER - Recommended
 
 - USE_GENERIC_2_IN_MOTOR_DRIVER : 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin
 - USE_GENERIC_1_IN_MOTOR_DRIVER : 1 Direction pin(INA) and 1 PWM(ENABLE) pin
@@ -409,10 +409,10 @@ For brushed DC motors, USE_BTS7960_MOTOR_DRIVER, 2 PWM pins (INA, INB) is prefer
 The choice of motor controller depends on battery voltage, motor current rating and robot/load weight.
 
 - for 8.4V 2S li-ion battery - L9110 (12V 0.8A) DRV8833 (10.8V, 1A)
-- for 12.6V 2S li-ion battery - TB6612 (15V 1.2A)
-- for higher voltage, higher current - L298N A4950 VNH5019 DRV8871 BTS7960
+- for 12.6V 3S li-ion battery - TB6612 (15V 1.2A)
+- for higher voltage, higher current - L298N AT8236 A4950 VNH5019 DRV8871 BTS7960
 
-L298N is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612 are preferred.
+L298N is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612/AT8236 are preferred.
 
 For brush-less motors, ESC motor driver is often used. However, some BLDC motor controllers such as Odrive are more powerful than esp32. They should be connected to robot computer directly. There is no need for esp32 micro-ROS controller in such use cases.
 
@@ -650,7 +650,7 @@ You can see that the distance to full stop is much longer without USE_SHORT_BRAK
 
 ### Test the robot at maximum velocity and acceleration with full load
 
-While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop might be issues in the battery or wiring.
+While the test_motor utility finds the no load maximum speed without the wheels touching ground, the test_acc utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop might be issues in the battery or wiring.
 
     cd linorobot2_hardware/test_acc
     pio run -e pico -t upload
@@ -1178,7 +1178,7 @@ Copy the default [nav2_params](https://github.com/ros-navigation/navigation2_tut
 
 Follow the [nav2 slam tutoial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html)
 
-In another terminal, start nav2.
+In another terminal, start navigation.
 
     ros2 launch nav2_bringup navigation_launch.py
 
@@ -1206,7 +1206,9 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
     ros2 launch nav2_bringup bringup_launch.py use_sim_time:=False autostart:=False map:=/path/to/your-map.yaml
 
-## Velocity Smoother - Optional
+## Velocity Smoother
+
+If your robot is heavy and slow, you will need to lower the maximum velocity and acceleration in nav2_params file according to test_acc test result. Otherwise navigation might fail.
 
 For Mecanum drive, the parameters of velocity_smoother in your custom nav2_params file must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
 
@@ -1438,7 +1440,7 @@ The WIFI capability of the esp32 can be used to build low-cost mobile robots wit
 
 In traditional robot builds, there are robot computers (such as raspberry pi, jetson nono or mini PC) running the build tools and ROS2/NAV2 navigation stack. With the WIFI capability of the esp32, the robot firmware can be developed on your laptop or desktop PC. After the firmware is written to the esp32 using USB cable, the following firmware updates can be performed remotely using ArduinoOTA. The debug messages can be read using remote syslog server. Using the WIFI transport of the micro-ROS, the navigation packages NAV2 / SLAM and visualization tool RVIZ2 can be served on your laptop or desktop PC. This is a more comfortable development environment than the more restricted robot computers. No robot computer is required on the robot now. Just an esp32 micro-controller will serve. And the cost of the robot will be a little cheaper.
 
-## Reset and power on/off USB devices - Optional
+## Reset and power on/off USB devices
 
 During firmware development, you may need to reset the USB devices, such as esp32 or pic. You can use the usbreset command.
 
