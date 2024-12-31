@@ -1151,7 +1151,7 @@ linorobot2_ws/src/linorobot2/linorobot2_base/config/ekf.yaml
 After the update, run "colcon build" in linorobot2_ws dir. The launch bringup. Depend on the robot configuration, you may need additional parameters for micro-ROS and lidar.
 
     cd linorobot2_ws
-    colcon build
+    colcon build --symlink-install
     ros2 launch linorobot2_bringup bringup.launch.py madgwick:=true orientation_stddev:=0.01
 
 ## Magnetometer calibration
@@ -1172,7 +1172,7 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
 ## Custom nav2_params file
 
-Follow the [nav2 setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_paraams file for your robot.
+Copy the default [nav2_params](https://github.com/ros-navigation/navigation2_tutorials/blob/master/sam_bot_description/config/nav2_params.yaml) file and follow the [nav2 setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_params file for your robot.
 
 ## SLAM
 
@@ -1182,7 +1182,7 @@ In another terminal, start nav2.
 
     ros2 launch nav2_bringup navigation_launch.py
 
-Or with custom nav2_params file,
+Or with your custom nav2_params file,
 
     ros2 launch nav2_bringup navigation_launch.py params_file:=<full/path/to/config/nav2_params.yaml>
 
@@ -1208,11 +1208,9 @@ In another terminal, start navigation. You may view with RVIZ2 and you can set a
 
 ## Velocity Smoother - Optional
 
-For Mecanum drive, the parameters of velocity_smoother must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
+For Mecanum drive, the parameters of velocity_smoother in your custom nav2_params file must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
 
 If your robot is heavy (~10Kg) or RPM is slow, try lower the max/min velocity and acceleration limits in velocity_smoother. Otherwise, the robot may rotate in RVIZ.
-
-linorobot2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
 
     velocity_smoother:
     ros__parameters:
@@ -1235,7 +1233,7 @@ For mecanum, set Y=X.
 Then build and install.
 
     cd linorobot2_ws
-    colcon build
+    colcon build --symlink-install
 
 ## Fine tune covariance matrix - Optional
 
