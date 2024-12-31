@@ -14,10 +14,6 @@ While esp32 use USB Serial bridge device, /dev/ttyUSB0 such as CP2102/CH340 brid
 
 USB CDC device driver works better than USB Serial bridge device. If you will use docker, you should not use esp32.
 
-## The story
-
-I started from the publish int example and built an esp32 wifi robot. Later, I found the linorobot2 project, which has some interesting features. They use teensy. I ported my esp32 code to it. I added more devices and test programs. To help myself and others, I wrote this wiki. I was inspired and helped by other open-sources guru. I can help, too.
-
 ## How it work
 
 The micro-ROS robot controller will subscribe /cmd_vel, convert the twist msg and move the wheels with PID control. It will then publish wheels odometry to /odom/unfiltered and IMU reading to /imu/data.
@@ -54,7 +50,7 @@ If you do not have a robot computer, you can use esp32 with micro-ROS wifi trans
 For differential drive robot
 
 1. Lidar: Ldlidar LD19
-2. Controller: esp32 on Waveshare General Driver for Robots all-in-one control board
+2. Controller: pico, esp32 on Waveshare General Driver for Robots all-in-one control board
 3. Battery: 12.6V 3S Li-ion battery
 4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
 5. Robot type: 2wd
@@ -63,7 +59,7 @@ For differential drive robot
 For Mecanum drive robot
 
 1. Lidar: Ldlidar LD19
-2. Controller: esp32
+2. Controller: pico, esp32
 3. Battery: 12.6V 3S Li-ion battery
 4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
 5. Robot type: mecanum
@@ -103,25 +99,25 @@ Clone the firmware source into your working directory.
 Try build to verify the installation.
 
     cd linorobot2_hardware/firmware
-    pio run -e esp32
+    pio run -e pico
 
 ## Test micro-ROS agent connection before wiring and building the robots - Recommended
 
-It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot. **DO NOT enable the IMU setting in this step.** Keep the IMU setting comment out. IMU is not needed in this step. You can use a bare esp32 module to test. Enable IMU after this connection test success.
+It is recommended to test the micro-ROS agent connection with the micro-controller module alone before wiring and building the robots. Choose the configuration you will use to build your robot. **DO NOT enable the IMU setting in this step.** Keep the IMU setting comment out. IMU is not needed in this step. You can use a bare pico or esp32 module to test. Enable IMU after this connection test success.
 
 NOTE: Upload, device monitor, micro-ros agent serial transport can not run at the same time. They use the same serial port. Only one at a time. Remember to stop the micro-ROS agent with ctrl-C after connection test.
 
-### esp32 with micro-ROS serial transport on /dev/ttyUSB0
+### pico pico2 esp32s3 teensy41 with micro-ROS serial transport on /dev/ttyACM0
 
-Build and upload with USB cable connected to the esp32 board. Do not connect the lidar.
+Build and upload with USB cable connected to the pico board. Replace env pico with your MCU, such as pico2 esp32s3 or teensy41.
 
     cd linorobot2_hardware/firmware
-    pio run -e esp32 -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
+    pio run -e pico -t upload
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
 
 Screen output.
 
-    $ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
+    $ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
     [1716860362.641698] info     | TermiosAgentLinux.cpp | init                     | running...             | fd: 3
     [1716860362.641922] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
     [1716860362.959510] info     | Root.cpp           | create_client            | create                 | client_key: 0x6A54364B, session_id: 0x81
@@ -145,7 +141,7 @@ Screen output.
 After it is connected to the agent, you may check the topics it published in another terminal.
 
     ros2 node list
-    ros2 node info /esp32
+    ros2 node info /pico
     ros2 topic list -t
     ros2 topic echo /imu/data
     ros2 topic hz /imu/data
@@ -153,10 +149,10 @@ After it is connected to the agent, you may check the topics it published in ano
 Screen output.
 
     ubuntu@cc187:~$ ros2 node list
-    /esp32
+    /pico
 
-    ubuntu@cc187:~$ ros2 node info /esp32
-    /esp32
+    ubuntu@cc187:~$ ros2 node info /pico
+    /pico
     Subscribers:
         /cmd_vel: geometry_msgs/msg/Twist
     Publishers:
@@ -237,11 +233,11 @@ Screen output.
 
 As we didn't connect an IMU to the esp32 yet, the IMU reading x,y,z,w will be all zero. The hz of /imu/data should be close to 50Hz.
 
-### pico, esp32s3 and teensy with micro-ROS serial transport on /dev/ttyACM0
+### esp32 with micro-ROS serial transport on /dev/ttyUSB0
 
     cd linorobot2_hardware/firmware
-    pio run -e pico -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
+    pio run -e esp32 -t upload
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
 ### esp32 with micro-ROS wifi transport
 
@@ -271,9 +267,9 @@ After upload and reset, it will try to connect to the wifi and micro-ROS agent. 
 
 ## Connect the IMU and test_sensors
 
-Uncomment the IMU you will use to enable the IMU driver, eg. "#define USE_MPU6050_IMU" for MPU6050, in the configuration file you will use, eg. config/custom/esp32_config.h.
+Uncomment the IMU you will use to enable the IMU driver, eg. "#define USE_MPU6050_IMU" for MPU6050, in the configuration file you will use, eg. config/custom/pico_config.h.
 
-Connect VCC,GND,SCL,SDA on the MPU6050 (GY521) to VIN(5V),GND,D22,D21 on the esp32 module. Add a 2K resistor between D21 and 3V3. Add another 2K resistor between D22 and 3V3.
+Connect VCC,GND,SCL,SDA on the MPU6050 (GY521) to VSYS(5V),GND,5,4 on the pico module. Add a 2K resistor between SCL and 3V3. Add another 2K resistor between SDA and 3V3.
 
 [I2C Bus Pullup Resistor Calculation](https://www.ti.com/lit/an/slva689/slva689.pdf) Most i2c sensor modules have on-board i2c pullup resistors of 10K Ohm. When there are more than three i2c sensors on an i2c bus, some of the pullup resistors need to be adjusted.
 
@@ -286,8 +282,8 @@ The test_sensors utility will display IMU, MAG, battery and range sensors data e
 Build and upload with
 
     cd linorobot2_hardware/test_sensors
-    pio run -e esp32 -t upload
-    pio device monitor -e esp32
+    pio run -e pico -t upload
+    pio device monitor -e pico
 
 Output
 
@@ -303,7 +299,7 @@ Make sure the ACC X (front) Y (left) Z (up) direction of th IMU is correct. The 
  The firmware, test_motors and test_sensors utilities will run [i2cdetect](https://github.com/mcauser/i2cdetect) and output to serial after reset. If IMU (eg MPU6050) is detected, serial message should be like this. If you missed the message, press RESET button on esp32 to see the messages.
 
     # run the device monitor in platformio cli or run "upload and monitor" in vscode
-    pio device monitor -e esp32
+    pio device monitor -e pico
 
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
     00:                         -- -- -- -- -- -- -- --
@@ -322,8 +318,8 @@ Otherwise, the IMU is not detected. Check your I2C pins assignment and wiring.
 After the IMU tests success in test_sensors, connect micro-ROS agent again and check the /imu/data topic.
 
     cd linorobot2_hardware/firmware
-    pio run -e esp32 -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
+    pio run -e pico -t upload
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
 
 In another terminal, check /imu/data topic. In normal stand, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
 
@@ -602,8 +598,8 @@ The test_motors utility will spin the motors forward and backward alternately ev
 Build and upload with
 
     cd linorobot2_hardware/test_motors
-    pio run -e esp32 -t upload
-    pio device monitor -e esp32
+    pio run -e pico -t upload
+    pio device monitor -e pico
 
 Result with USE_SHORT_BRAKE
 
@@ -657,8 +653,8 @@ You can see that the distance to full stop is much longer without USE_SHORT_BRAK
 While the test_motor utility finds the no load maximum speed without the wheels touching ground, this utility finds maximum velocity and acceleration with the robot grounded with full load. **Make sure there is enough space for the robot** and put the robot on the ground with full load. The robot will run forward/backward and spin counterclockwise/clockwise twice at maximum power for one second then 1/2 power and 1/4 power. It is an important test of the robot motors and battery performance. This is the hard limit. You should configure the NAV2 velocity_smoother based on the test result. Battery voltage is monitored during the tests. Battery voltage will drop due to the surge current from the motors. High voltage drop might be issues in the battery or wiring.
 
     cd linorobot2_hardware/test_acc
-    pio run -e esp32 -t upload
-    pio device monitor -e esp32
+    pio run -e pico -t upload
+    pio device monitor -e pico
 
 Output from moving forward and backward at full power,
 
@@ -719,9 +715,9 @@ ONLY "base_length" and "base_width" needs to be changed to the size of your robo
 Build and upload the firmware.
 
     cd linorobot2_hardware/firmware
-    pio run -e esp32 -t upload
+    pio run -e pico -t upload
 
-### pico, teensy or esp32-s3 (ttyACM0) with serial transport and lidar (ttyUSB0) on the robot computer
+### pico/pico2, teensy or esp32-s3 (ttyACM0) with serial transport and lidar (ttyUSB0) on the robot computer
 
     ros2 launch linorobot2_bringup bringup.launch.py
 
@@ -1174,23 +1170,41 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
     #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
+## Custom nav2_params file
+
+Follow the [nav2 setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_paraams file for your robot.
+
 ## SLAM
+
+Follow the [nav2 slam tutoial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html)
+
+In another terminal, start nav2.
+
+    ros2 launch nav2_bringup navigation_launch.py
+
+Or with custom nav2_params file,
+
+    ros2 launch nav2_bringup navigation_launch.py params_file:=<full/path/to/config/nav2_params.yaml>
 
 In another terminal, start slam.
 
-    ros2 launch linorobot2_navigation slam.launch.py rviz:=true
+    ros2 launch slam_toolbox online_async_launch.py
 
-## Save the map
+In another terminal, start rviz.
+
+    ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 
 In another terminal, save the map.
 
     ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
 
-## Navigate
+## Navigate with a map
+
+Follow the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#launch-nav2)
 
 In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
 
-    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
+    ros2 launch nav2_bringup bringup_launch.py use_sim_time:=False autostart:=False map:=/path/to/your-map.yaml
 
 ## Velocity Smoother - Optional
 
