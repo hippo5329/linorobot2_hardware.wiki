@@ -1253,6 +1253,12 @@ For mecanum, set Y=X.
         max_accel: [1.2, 1.2, 3.2]
         max_decel: [-1.2, -1.2, -3.2]
 
+## Laser Filter
+
+A box laser filter will be used to remove robot body from laser scan. It can be enabled with reduced laser range in linorobot2/linorobot2_bringup/config/box_laser_filter.yaml, eg,
+
+        min_x: 0.0
+
 ## Localization Error
 
 To troubleshooting localzation error,
