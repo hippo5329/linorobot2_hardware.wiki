@@ -1259,6 +1259,8 @@ A box laser filter will be used to remove robot body from laser scan. It can be 
 
         min_x: 0.0
 
+This will remove all backward laser scan.
+
 ## Localization Error
 
 To troubleshooting localzation error,
