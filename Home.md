@@ -1237,6 +1237,30 @@ Then build and install.
     cd linorobot2_ws
     colcon build --symlink-install
 
+If your robot is heavy, you may reduce the acceleration with,
+
+For 2wd/4wd, set Y=0.
+
+        max_velocity: [0.5, 0.0, 2.5]
+        min_velocity: [-0.5, 0.0, -2.5]
+        max_accel: [1.2, 0.0, 3.2]
+        max_decel: [-1.2, 0.0, -3.2]
+
+For mecanum, set Y=X.
+
+        max_velocity: [0.5, 0.5, 2.5]
+        min_velocity: [-0.5, -0.5, -2.5]
+        max_accel: [1.2, 1.2, 3.2]
+        max_decel: [-1.2, -1.2, -3.2]
+
+## Localization Error
+
+To troubleshooting localzation error,
+
+First, move forward and backward. Do not turn. Check the error between laser scan and map. This is the linear localization error. You should check wheel odomerty with wheel speed and wheel diameter.
+
+Next, turn only. Check the rotation localization error. Try adjust the distance between wheels setting.
+
 ## Fine tune covariance matrix - Optional
 
 The covariance matrix of various sensors messages is important to the navigation stack. You may fine tune the covariance matrix in the configuration file for best estimation of robot's pose.
