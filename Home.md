@@ -1170,41 +1170,23 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
     #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
-## Custom nav2_params file
-
-Copy the default [nav2_params](https://github.com/ros-navigation/navigation2_tutorials/blob/master/sam_bot_description/config/nav2_params.yaml) file and follow the [nav2 setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_params file for your robot.
-
 ## SLAM
-
-Follow the [nav2 slam tutoial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html)
-
-In another terminal, start navigation.
-
-    ros2 launch nav2_bringup navigation_launch.py
-
-Or with your custom nav2_params file,
-
-    ros2 launch nav2_bringup navigation_launch.py params_file:=<full/path/to/config/nav2_params.yaml>
 
 In another terminal, start slam.
 
-    ros2 launch slam_toolbox online_async_launch.py
+    ros2 launch linorobot2_navigation slam.launch.py rviz:=true
 
-In another terminal, start rviz.
-
-    ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
+## Save the map
 
 In another terminal, save the map.
 
     ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
 
-## Navigate with a map
-
-Follow the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#launch-nav2)
+## Navigate
 
 In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
 
-    ros2 launch nav2_bringup bringup_launch.py use_sim_time:=False autostart:=False map:=/path/to/your-map.yaml
+    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
 ## Velocity Smoother
 
@@ -1213,6 +1195,8 @@ If your robot is heavy and slow, you will need to lower the maximum velocity and
 For Mecanum drive, the parameters of velocity_smoother in your custom nav2_params file must be changed to enable omni-directional move. Set the Y limits as X. Otherwise, it will move like a 2wd.
 
 If your robot is heavy (~10Kg) or RPM is slow, try lower the max/min velocity and acceleration limits in velocity_smoother. Otherwise, the robot may rotate in RVIZ.
+
+linorobot2_ws/src/linorobot2/linorobot2_navigation/config/navigation.yaml
 
     velocity_smoother:
     ros__parameters:
