@@ -1182,7 +1182,7 @@ In another terminal, save the map.
 
     ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
 
-## Navigate
+## Navigate with a map
 
 Stop the slam. In another terminal, start navigation. You may view with rviz. Set the initial pose. Then set a new goal and see the robot move to the goal.
 
