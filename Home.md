@@ -1188,6 +1188,42 @@ Stop the slam. In another terminal, start navigation. You may view with rviz. Se
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
+## Nav2 Custom nav2_params file
+
+Copy the default [nav2_params](https://github.com/ros-navigation/navigation2_tutorials/blob/master/sam_bot_description/config/nav2_params.yaml) file and follow the [nav2 setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_params file for your robot.
+
+## Nav2 SLAM
+
+Follow the [nav2 slam tutoial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html)
+
+In another terminal, start navigation.
+
+    ros2 launch nav2_bringup navigation_launch.py
+
+Or with your custom nav2_params file,
+
+    ros2 launch nav2_bringup navigation_launch.py params_file:=<full/path/to/config/nav2_params.yaml>
+
+In another terminal, start slam.
+
+    ros2 launch slam_toolbox online_async_launch.py
+
+In another terminal, start rviz.
+
+    ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
+
+In another terminal, save the map.
+
+    ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
+
+## Nav2 Navigate with a map
+
+Follow the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#launch-nav2)
+
+In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
+
+    ros2 launch nav2_bringup bringup_launch.py use_sim_time:=False autostart:=False map:=/path/to/your-map.yaml
+
 ## Velocity Smoother
 
 If your robot is heavy and slow, you will need to lower the maximum velocity and acceleration in nav2_params file according to test_acc test result. Otherwise navigation might fail.
