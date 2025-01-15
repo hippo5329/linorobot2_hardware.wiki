@@ -1222,7 +1222,7 @@ Follow the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navig
 
 In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
 
-    ros2 launch nav2_bringup bringup_launch.py use_sim_time:=False autostart:=False map:=/path/to/your-map.yaml
+    ros2 launch nav2_bringup bringup_launch.py map:=/path/to/your-map.yaml
 
 ## Velocity Smoother
 
