@@ -1172,7 +1172,7 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
 ## SLAM
 
-In another terminal, start slam.
+After bringup the robot, open another terminal, start slam. You may set a goal to move the robot to explore the space.
 
     ros2 launch linorobot2_navigation slam.launch.py rviz:=true
 
@@ -1184,7 +1184,7 @@ In another terminal, save the map.
 
 ## Navigate
 
-In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
+Stop the slam. In another terminal, start navigation. You may view with rviz. Set the initial pose. Then set a new goal and see the robot move to the goal.
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
