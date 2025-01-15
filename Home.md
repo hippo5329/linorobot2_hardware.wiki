@@ -1261,6 +1261,8 @@ A box laser filter will be used to remove robot body from laser scan. It can be 
 
 This will remove all backward laser scan.
 
+You may change or add more filters into the filter chain. Check [Laser Filter wiki](http://wiki.ros.org/laser_filters).
+
 ## Localization Error
 
 To troubleshooting localzation error,
