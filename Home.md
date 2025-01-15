@@ -1255,13 +1255,15 @@ For mecanum, set Y=X.
 
 ## Laser Filter
 
-A box laser filter will be used to remove robot body from laser scan. It can be enabled with reduced laser range in linorobot2/linorobot2_bringup/config/box_laser_filter.yaml, eg,
+Laser filters are used to remove robot body from laser scan. The angular bound can be adjusted in linorobot2/linorobot2_bringup/config/laser_filter.yaml,
 
-        min_x: 0.0
+      params:
+        lower_angle: -1.57
+        upper_angle: 1.57
 
 This will remove all backward laser scan.
 
-You may change or add more filters into the filter chain. Check [Laser Filter wiki](http://wiki.ros.org/laser_filters).
+You may change or add more filters in the filter chain. Check [Laser Filter wiki](http://wiki.ros.org/laser_filters).
 
 ## Localization Error
 
