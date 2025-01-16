@@ -1196,7 +1196,7 @@ Copy the default [nav2_params](https://github.com/ros-navigation/navigation2_tut
 
 Follow the [nav2 slam tutoial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html)
 
-In another terminal, start navigation.
+After bringup the robot, open another terminal, start navigation.
 
     ros2 launch nav2_bringup navigation_launch.py
 
@@ -1220,9 +1220,13 @@ In another terminal, save the map.
 
 Follow the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#launch-nav2)
 
-In another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
+After bringup the robot, open another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
 
     ros2 launch nav2_bringup bringup_launch.py map:=/path/to/your-map.yaml
+
+In another terminal, start rviz.
+
+    ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 
 ## Velocity Smoother
 
