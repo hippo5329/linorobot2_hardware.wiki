@@ -1170,24 +1170,6 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
     #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
-## SLAM
-
-After bringup the robot, open another terminal, start slam. You may set a goal to move the robot to explore the space.
-
-    ros2 launch linorobot2_navigation slam.launch.py rviz:=true
-
-## Save the map
-
-In another terminal, save the map.
-
-    ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
-
-## Navigate with a map
-
-Stop the slam. In another terminal, start navigation. You may view with rviz. Set the initial pose. Then set a new goal and see the robot move to the goal.
-
-    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
-
 ## Nav2 Custom nav2_params file
 
 Copy the default [nav2_params](https://github.com/ros-navigation/navigation2_tutorials/blob/master/sam_bot_description/config/nav2_params.yaml) file and follow the [nav2 setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_params file for your robot.
@@ -1227,6 +1209,23 @@ After bringup the robot, open another terminal, start navigation. You may view w
 In another terminal, start rviz.
 
     ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
+
+## Linorobot2 SLAM
+
+After bringup the robot, open another terminal, start slam. You may set a goal to move the robot to explore the space.
+
+    ros2 launch linorobot2_navigation slam.launch.py rviz:=true
+
+In another terminal, save the map.
+
+    cd linorobot2/linorobot2_navigation/maps
+    ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
+
+## Linorobot2 Navigate with a map
+
+Stop the slam. In another terminal, start navigation. You may view with rviz. Set the initial pose. Then set a new goal and see the robot move to the goal.
+
+    ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
 ## Velocity Smoother
 
