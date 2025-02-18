@@ -682,7 +682,7 @@ Output from spinning counterclockwise and clockwise at full power,
 
 ## Install linorobot2
 
-Install linorobot2. Enter 'y' to the questions. This will create ~/linorobot2_ws workspace and install the lidar driver. Replace 2wd and ld19 with the robot_type and laser_sensor you will use. Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
+Install linorobot2 on the robot computer. Enter 'y' to the questions. This will create ~/linorobot2_ws workspace and install the lidar driver. Replace 2wd and ld19 with the robot_type and laser_sensor you will use. Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
     cd /tmp
     wget https://github.com/hippo5329/linorobot2/raw/rolling/install_linorobot2.bash
@@ -701,6 +701,8 @@ laser_sensor:
 - `a2m12` - [RPLIDAR A2M12](https://www.slamtec.ai/product/slamtec-rplidar-a2/)
 - `ld19` - [LD19/LD300 LIDAR](https://www.ldrobot.com/ProductDetails?sensor_name=STL-19P)
 - `ydlidar` - [YDLIDAR](https://www.ydlidar.com/lidars.html)
+
+Advanced: Only serial micro-ROS agent and serial lidar driver need to be installed on the robot computer. The other packages can be installed on either robot computer or remote computer. For micro-ROS wifi transport and LD19 wifi forwarder, there is no robot computer. All ROS2 packages are installed on the remote computer.
 
 ## Configure URDF in linorobot2
 
