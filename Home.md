@@ -1280,21 +1280,26 @@ For mecanum, set Y=X.
 
 ## Laser Filter
 
-Laser filters are used to remove robot body from laser scan. The angular bound can be adjusted in linorobot2/linorobot2_bringup/config/laser_filter.yaml,
-
-The default angle bound is 180 degress and will remove all backward laser scan.
-
-      params:
-        lower_angle: -1.57
-        upper_angle: 1.57
-
-If you want 360 degrees scan, change the parameters to
-
-      params:
-        lower_angle: -3.14
-        upper_angle: 3.14
-
+Laser filters are used to remove robot body from laser scan. The filters chain can be adjusted in linorobot2/linorobot2_bringup/config/laser_filter.yaml.
 You may change or add more filters in the filter chain. Check [Laser Filter wiki](http://wiki.ros.org/laser_filters).
+
+The default is a box filter with default all pass.
+
+You may remove backward scan with
+
+    filter1:
+      name: box_filter
+      type: laser_filters/LaserScanBoxFilter
+      params:
+        box_frame: base_laser
+        max_x: 12.
+        max_y: 12.
+        max_z: 0.5
+        min_x: 0.0
+        min_y: -12.
+        min_z: -0.5
+        
+        invert: true # activate to remove all points outside of the box
 
 ## Localization Error
 
