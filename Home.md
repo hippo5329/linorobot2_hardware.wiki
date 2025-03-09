@@ -1172,21 +1172,23 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
     #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
-## Nav2 Custom nav2_params file
+## Nav2 SLAM and Navigation
 
-Copy the default [nav2_params](https://github.com/ros-navigation/navigation2_tutorials/blob/master/sam_bot_description/config/nav2_params.yaml) file and follow the [nav2 setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_params file for your robot.
+The purpose of the next two steps is to test your linorobot2_hardware configuration and robot hardware by running
+unmodified nav2 software launch files and configuration. While this won't be exactly correct for your robot, it will
+serve as a smoke test to show that the lower levels of your robot are working correctly before you make configuration
+changes to the linorobot2 ROS software. You should be able to use SLAM to make a map and get the robot to navigate within the map
+using these steps.
 
-## Nav2 SLAM
+### Nav2 SLAM
 
-Follow the [nav2 slam tutoial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html)
+Reference the [nav2 slam tutorial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html) for additional information
+about these steps.
 
-After bringup the robot, open another terminal, start navigation.
+Bring up the robot by launching the linorobot2_bringup bringup.launch.py with appropriate parameters as previously determined.
+Next, open another terminal and start navigation.
 
     ros2 launch nav2_bringup navigation_launch.py
-
-Or with your custom nav2_params file,
-
-    ros2 launch nav2_bringup navigation_launch.py params_file:=<full/path/to/config/nav2_params.yaml>
 
 In another terminal, start slam.
 
@@ -1196,15 +1198,21 @@ In another terminal, start rviz.
 
     ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 
+You should see the laser data from objects around your robot in the displayed local costmap.
 In another terminal, save the map.
 
     ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
 
-## Nav2 Navigate with a map
+After saving the map, shut down all the launched software. You will have two files: <map_name>.yaml and <map_name.pgm. <map_name>.pgm
+is an image of the map and can be viewed and edited with any suitable image manipulation program.
 
-Follow the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#launch-nav2)
+### Nav2 Navigate with a map
 
-After bringup the robot, open another terminal, start navigation. You may view with RVIZ2 and you can set a new goal and see the robot move to the goal.
+Reference the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#launch-nav2)
+for additional information about these steps. Note: it is a turtlebot example, so there will be differences.
+
+Bring up the robot by launching the linorobot2_bringup bringup.launch.py with appropriate parameters as previously determined.
+Next, open another terminal and start navigation.
 
     ros2 launch nav2_bringup bringup_launch.py use_sim_time:=False autostart:=True map:=/path/to/your-map.yaml
 
@@ -1212,9 +1220,24 @@ In another terminal, start rviz.
 
     ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 
-## Linorobot2 SLAM
+Note: you may need to start rviz before you start navigation to get it to all come up properly.
+The first thing you need to do once rviz shows the map is set the 2D pose of the linorobot in the map as shown in the 
+[tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#initialize-the-location-of-turtlebot-3).
+You can then set a new goal and check the robot moves to the goal.
 
-After bringup the robot, open another terminal, start slam. You may set a goal to move the robot to explore the space.
+When you have completed these steps you know your underlying linorobot2_hardware firmware on the robot, and the robot hardware
+is basically working, and you can move on to customize linorobot2 parameters for your robot.
+
+## Linorobot configuration, SLAM and navigation
+
+In the following steps you will make custom configuration changes to linorobot2 to make it run SLAM and navigation well.
+Remember that if you didn't colcon build linorobot2 with the --symlink-install option you will have to colcon build after each change
+to make it effective.
+
+### Linorobot2 SLAM
+
+Bring up the robot as before, open another terminal, and start slam. You may set a goal to move the robot to explore the space or you
+may drive the robot with a gamepad to build the map of traversable spaces.
 
     ros2 launch linorobot2_navigation slam.launch.py rviz:=true
 
@@ -1223,13 +1246,20 @@ In another terminal, save the map.
     cd linorobot2/linorobot2_navigation/maps
     ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
 
-## Linorobot2 Navigate with a map
+Note that if you drive your robot too fast or turn too fast, SLAM may lose lidar localization, and your map will get
+damaged. Drive carefully. When you are happy with your saved map, stop the SLAM software.
 
-Stop the slam. In another terminal, start navigation. You may view with rviz. Set the initial pose. Then set a new goal and see the robot move to the goal.
+### Linorobot2 Navigate with a map
+
+Start navigation. You may view with rviz. Set the initial pose. Then set a new goal and see the robot move to the goal.
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
 
-## Velocity Smoother
+### Linorobot custom nav2 params file
+
+Edit the linorobot2/linorobot2_navigation/config/navigation.yaml file and follow the [nav2 footprint setup guide](https://docs.nav2.org/setup_guides/footprint/setup_footprint.html#configuring-the-robot-s-footprint) to create the custom nav2_params file for your robot.
+
+### Velocity Smoother
 
 If your robot is heavy and slow, you will need to lower the maximum velocity and acceleration in nav2_params file according to test_acc test result. Otherwise navigation might fail.
 
