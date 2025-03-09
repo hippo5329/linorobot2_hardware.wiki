@@ -708,7 +708,7 @@ Advanced: Only serial micro-ROS agent and serial lidar driver need to be install
 
 Configure the URDF xarco which matches your target. eg. 2wd
 
-ros2_ws/src/linorobot2/linorobot2_description/urdf/2wd_properties.urdf.xacro
+linorobot2_ws/src/linorobot2/linorobot2_description/urdf/2wd_properties.urdf.xacro
 
 ONLY "base_length" and "base_width" needs to be changed to the size of your robot. The other parameters can keep intact.
 
@@ -1280,26 +1280,16 @@ For mecanum, set Y=X.
 
 ## Laser Filter
 
-Laser filters are used to remove robot body from laser scan. The filters chain can be adjusted in linorobot2/linorobot2_bringup/config/laser_filter.yaml.
+Laser filters are used to remove robot body parts from the laser scan. The filters chain can be adjusted in linorobot2/linorobot2_bringup/config/laser_filter.yaml.
 You may change or add more filters in the filter chain. Check [Laser Filter wiki](http://wiki.ros.org/laser_filters).
 
-The default is a box filter with default all pass.
+The default is a LaserScanAngularBoundsFilter with default all pass. This filter removes points in a [sensor_msgs/LaserScan](http://docs.ros.org/en/api/sensor_msgs/html/msg/LaserScan.html) that are outside of angular bounds set by the lower_angle and upper_angle parameters. Appropriate values for lower_angle and upper_angle vary depending on the laser sensor - some sensors report that they emit laser points from -pi to +pi, whereas the ld19 sensor reports that it emits laser points from 0 to two-pi. Echo the data on the /scan topic; the header contains the minimum and maximum angle of data emitted by the sensor. Remove data from the scan by setting the lower_angle parameter higher than angle_min and/or by setting the upper_angle parameter lower than angle_max reported by the sensor. 
 
-You may remove backward scan with
+The default parameters, which should pass all data regardless of sensor type, are:
 
-    filter1:
-      name: box_filter
-      type: laser_filters/LaserScanBoxFilter
       params:
-        box_frame: base_laser
-        max_x: 12.
-        max_y: 12.
-        max_z: 0.5
-        min_x: 0.0
-        min_y: -12.
-        min_z: -0.5
-        
-        invert: true # activate to remove all points outside of the box
+        lower_angle: -6.283
+        upper_angle: 6.283
 
 ## Localization Error
 
