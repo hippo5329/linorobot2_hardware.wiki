@@ -1910,17 +1910,18 @@ Assume the robot moves in plane, no up/down hill, then you need to decide the ma
 
 Docker can be used to run linorobot2. And view the webtop VNC with a browser to dockre host port 3000. You might need to customize the docker/.env file.
 
-git clone https://github.com/hippo5329/linorobot2.git
-cd linorobot2/docker
-sudo docker compose build
-sudo docker compose up -d webtop bringup navigate rviz-nav debug
+    git clone https://github.com/hippo5329/linorobot2.git
+    cd linorobot2/docker
+    sudo docker compose build
+    sudo docker compose up -d webtop bringup navigate rviz-nav debug
 
-sudo docker compose logs bringup
+    sudo docker compose logs bringup
 
 The current test uses build-in map.
 
 You may up slam, and then
-sudo docker compose up save-map
+
+    sudo docker compose up save-map
 
 ## Configuration details
 
