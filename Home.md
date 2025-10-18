@@ -1172,15 +1172,15 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
     #define MAG_BIAS { -7.94713e-06, 3.49388e-05, -5.40286e-05 }
 
-## Nav2 SLAM and Navigation
+## Test Navigation using unmodified Nav2
 
 The purpose of the next two steps is to test your linorobot2_hardware configuration and robot hardware by running
 unmodified nav2 software launch files and configuration. While this won't be exactly correct for your robot, it will
-serve as a smoke test to show that the lower levels of your robot are working correctly before you make configuration
-changes to the linorobot2 ROS software. You should be able to use SLAM to make a map and get the robot to navigate within the map
+serve as a smoke test to show that the lower levels of your robot are working correctly before you configure the linorobot2 
+software for your robot. You should be able to use SLAM to make a map and get the robot to navigate within the map
 using these steps.
 
-### Nav2 SLAM
+### Test SLAM
 
 Reference the [nav2 slam tutorial](https://docs.nav2.org/tutorials/docs/navigation2_with_slam.html) for additional information
 about these steps.
@@ -1206,7 +1206,7 @@ In another terminal, save the map.
 After saving the map, shut down all the launched software. You will have two files: <map_name>.yaml and <map_name.pgm. <map_name>.pgm
 is an image of the map and can be viewed and edited with any suitable image manipulation program.
 
-### Nav2 Navigate with a map
+### Test Navigation
 
 Reference the [nav2 navigation tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#launch-nav2)
 for additional information about these steps. Note: it is a turtlebot example, so there will be differences.
@@ -1228,16 +1228,23 @@ You can then set a new goal and check the robot moves to the goal.
 When you have completed these steps you know your underlying linorobot2_hardware firmware on the robot, and the robot hardware
 is basically working, and you can move on to customize linorobot2 parameters for your robot.
 
-## Linorobot configuration, SLAM and navigation
+## Linorobot SLAM and navigation
 
-In the following steps you will make custom configuration changes to linorobot2 to make it run SLAM and navigation well.
-Remember that if you didn't colcon build linorobot2 with the --symlink-install option you will have to colcon build after each change
-to make it effective.
+The following steps show you how to run SLAM to create and save a map of the robots environment,
+and now to run navigation to navigate using the map you saved.
 
 ### Linorobot2 SLAM
 
 Bring up the robot as before, open another terminal, and start slam. You may set a goal to move the robot to explore the space or you
 may drive the robot with a gamepad to build the map of traversable spaces.
+
+    ros2 launch linorobot2_navigation slam.launch.py
+
+In a terminal on the host computer (if appropriate), launch rviz
+
+    ros2 run rviz2 rviz2 -d $(ros2 pkg prefix linorobot2_navigation)/share/linorobot2_navigation/rviz/linorobot2_slam.rviz
+
+Note: you can launch slam and rviz together (if appropriate for your configuration) as follows:
 
     ros2 launch linorobot2_navigation slam.launch.py rviz:=true
 
@@ -1254,6 +1261,12 @@ damaged. Drive carefully. When you are happy with your saved map, stop the SLAM 
 Start navigation. You may view with rviz. Set the initial pose. Then set a new goal and see the robot move to the goal.
 
     ros2 launch linorobot2_navigation navigation.launch.py rviz:=true map:=<path_to_map_file>/<map_name>.yaml
+
+## Configure Linorobot SLAM and navigation parameters
+
+In the following steps you will make custom configuration changes to linorobot2 to make it run SLAM and navigation well.
+Remember that if you didn't colcon build linorobot2 with the --symlink-install option you will have to colcon build after each change
+to make it effective.
 
 ### Linorobot custom nav2 params file
 
