@@ -1235,8 +1235,7 @@ and now to run navigation to navigate using the map you saved.
 
 ### Linorobot2 SLAM
 
-Bring up the robot as before, open another terminal, and start slam. You may set a goal to move the robot to explore the space or you
-may drive the robot with a gamepad to build the map of traversable spaces.
+Bring up the robot as before, open another terminal, and start slam.
 
     ros2 launch linorobot2_navigation slam.launch.py
 
@@ -1248,13 +1247,18 @@ Note: you can launch slam and rviz together (if appropriate for your configurati
 
     ros2 launch linorobot2_navigation slam.launch.py rviz:=true
 
+Drive the robot around the space you want to map. Watch rviz as you do so to ensure the walls it
+detects, and the mapped space it shows remain consistent.
+You may drive the robot by set a goal in rviz to move the robot to explore the space or you
+may drive the robot with a gamepad to build the map of traversable spaces.
+
+Note that if you drive your robot too fast or turn too fast, SLAM may lose lidar localization, and your map will get
+damaged. Drive carefully. When you are happy with your saved map, stop the SLAM software.
+
 In another terminal, save the map.
 
     cd linorobot2/linorobot2_navigation/maps
     ros2 run nav2_map_server map_saver_cli -f <map_name> --ros-args -p save_map_timeout:=10000.
-
-Note that if you drive your robot too fast or turn too fast, SLAM may lose lidar localization, and your map will get
-damaged. Drive carefully. When you are happy with your saved map, stop the SLAM software.
 
 ### Linorobot2 Navigate with a map
 
