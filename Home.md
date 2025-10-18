@@ -1248,7 +1248,8 @@ Note: you can launch slam and rviz together (if appropriate for your configurati
     ros2 launch linorobot2_navigation slam.launch.py rviz:=true
 
 Drive the robot around the space you want to map. Watch rviz as you do so to ensure the walls it
-detects, and the mapped space it shows remain consistent.
+detects, and the mapped space it shows remain consistent. Attempt to map as much of the unknown (background color)
+space as you can.
 You may drive the robot by set a goal in rviz to move the robot to explore the space or you
 may drive the robot with a gamepad to build the map of traversable spaces.
 
