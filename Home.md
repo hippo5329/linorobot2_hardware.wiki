@@ -30,7 +30,7 @@ Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.esp
 2. Test micro-ROS agent connection before wiring and building the robot.
 3. Connect IMU and run test_sensors.
 4. Connect micro-ROS agent again and check /imu/data topic.
-5. Design your robot and customize configuration file.
+5. Design your robot and customize configuration file with the [[AI Robot Configuration Engine|Robot-Config-Engine-Tutorial]].
 6. Build the robot.
 7. Test the motors and encoder. Test the sensors. Test the Lidar.
 8. Launch robot bringup.
@@ -1448,6 +1448,18 @@ Build the firmware with jazzy setting. It will work with micro-ROS agent on Foxy
 BTW, you can not execute commands with cut-and-paste in ubuntu 20.04 terminal. You will need to save the commands as a script and run the script. Otherwise, some commands will not be executed.
 
 ## Custom configuration file - Recommended
+
+### AI-Assisted Robot Configuration Engine (Recommended)
+
+Instead of editing C++ configuration headers and PlatformIO environments by hand, use the automated **[[AI Robot Configuration Engine|Robot-Config-Engine-Tutorial]]** (`tools/robot_config_engine/`). It automatically:
+- Validates pin allocations and prevents ESP32 strapping pin boot hazards.
+- Calculates wheel circumferences, maximum velocities (with 85% PID headroom), and ticks per meter.
+- Generates `config/custom/<robot>_config.h`, `firmware/platformio.ini` environment sections, and ROS 2 `urdf/<robot>_properties.urdf.xacro` automatically from a single JSON specification.
+
+See the complete **[[Robot-Config-Engine-Tutorial]]** for step-by-step instructions and LLM prompt templates.
+
+### Manual Custom Configuration
+
 
 It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board.
 
