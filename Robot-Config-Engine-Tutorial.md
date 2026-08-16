@@ -186,3 +186,14 @@ Output ONLY the JSON object.
 | **ADC Pin Bounds** | `ERROR` | RP2040/RP2350 | Fails if battery monitor is assigned to pins other than GP26, GP27, GP28, GP29. |
 | **Duplicate Pin** | `ERROR` | All | Fails if any single GPIO pin is allocated to multiple functions. |
 | **PID Headroom** | `INFO` | All | Calculates max speed with 85% rated RPM margin (`MAX_RPM_RATIO = 0.85`). |
+
+---
+
+## 6. Navigation
+
+* [[← Back to Linorobot2 Wiki Home|Home]]
+* [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]
+* [[Motor Drivers|Home#motor-driver-configuration--use_bts7960_motor_driver---recommended]]
+* [[Supported Sensors|Home#supported-sensors]]
+* [[I/O Pin Assignments|Home#io-pins-assignment]]
+* [[Troubleshooting Guide|Home#troubleshooting-guide]]

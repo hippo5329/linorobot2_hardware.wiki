@@ -1456,7 +1456,7 @@ Instead of editing C++ configuration headers and PlatformIO environments by hand
 - Calculates wheel circumferences, maximum velocities (with 85% PID headroom), and ticks per meter.
 - Generates `config/custom/<robot>_config.h`, `firmware/platformio.ini` environment sections, and ROS 2 `urdf/<robot>_properties.urdf.xacro` automatically from a single JSON specification.
 
-See the complete **[[Robot-Config-Engine-Tutorial]]** for step-by-step instructions and LLM prompt templates.
+See the complete **[[AI Robot Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]** for step-by-step instructions and LLM prompt templates.
 
 ### Manual Custom Configuration
 
