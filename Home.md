@@ -11,7 +11,7 @@ Welcome to the **Linorobot2 Hardware** documentation. This project provides micr
 
 | 🔰 **Beginner's Fast Track** | 🛠️ **Hardware Setup & Wiring** |
 | :--- | :--- |
-| • [[Recommended MCU for Beginners|Home#recommended-mcu-for-beginners--pico2-pico]]<br>• [[Suggested Starter Robot Configurations|Home#suggested-robot-configuration-for-beginners---recommended]]<br>• [[Recommended 12-Step Build Workflow|Home#workflow---recommended]]<br>• [[🌐 Web UI Visual Configurator Studio|Web-UI-Tutorial]] | • [[Supported MCUs & Variants|Home#supported-esp32-variants]]<br>• [[Motor Drivers (BTS7960, L298N, TB6612)|Home#motor-driver-configuration--use_bts7960_motor_driver---recommended]]<br>• [[Supported Sensors (IMU, Compass, Sonar)|Home#supported-sensors]]<br>• [[I/O Pin Assignments & Safety Limits|Home#io-pins-assignment]]<br>• [[Waveshare General Driver Board|Home#waveshare-general-driver-for-robots---recommended-for-2wd]] |
+| • [[Recommended MCU for Beginners|Home#recommended-mcu-for-beginners--pico2-pico]]<br>• [[Suggested Starter Robot Configurations|Home#suggested-robot-configuration-for-beginners---recommended]]<br>• [[Recommended 12-Step Build Workflow|Home#workflow---recommended]]<br>• [[🌐 Web UI Visual Configurator Studio|Web-UI-Tutorial]] | • [[Supported MCUs & Variants|Home#supported-esp32-variants]]<br>• [[Motor Drivers (Generic 2-IN: L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]<br>• [[Supported Sensors (IMU, Compass, Sonar)|Home#supported-sensors]]<br>• [[I/O Pin Assignments & Safety Limits|Home#io-pins-assignment]]<br>• [[Waveshare General Driver Board|Home#waveshare-general-driver-for-robots---recommended-for-2wd]] |
 | 🤖 **Bringup, SLAM & Navigation** | 🔬 **Advanced Topics & Deep Dives** |
 | • [[Firmware Build & Upload|Home#install-firmware-source]]<br>• [[micro-ROS Agent Connection Test|Home#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended]]<br>• [[Sensor Diagnostics (`test_sensors`)|Home#connect-the-imu-and-test_sensors]]<br>• [[Robot Bringup & Keyboard/Gamepad Teleop|Home#bring-up-the-robot]]<br>• [[Linorobot SLAM & Nav2 Navigation|Home#linorobot-slam-and-navigation]] | • [[Custom Configuration Headers & CLI Engine|Home#custom-configuration-file---recommended]]<br>• [[Fast-DDS Discovery Server|Home#use-ros2-with-fast-dds-discovery-server---optional]]<br>• [[Remote WiFi Upload (ArduinoOTA) & Syslog|Home#switch-to-remote-upload-using-arduinoota---recommended-for-wifi-transport]]<br>• [[Battery Percentage & ADC Calibration|Home#battery-capacity-percentage-estimation---optional]]<br>• [[Covariance Matrix & Localization Tuning|Home#fine-tune-covariance-matrix---optional]]<br>• [[Troubleshooting Guide|Home#troubleshooting-guide]] |
 
@@ -64,11 +64,12 @@ If you do not have a robot computer, you can use esp32 with micro-ROS wifi trans
 For differential drive robot
 
 1. Lidar: Ldlidar LD19
-2. Controller: pico, esp32 on Waveshare General Driver for Robots all-in-one control board
-3. Battery: 12.6V 3S Li-ion battery
-4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
-5. Robot type: 2wd
-6. Chassis: DIY or TP200 robot tank chassis. It includes two gear motors with encoders.
+2. Controller: Raspberry Pi Pico 2 / Pico, or ESP32 on Waveshare General Driver for Robots board
+3. Motor Driver: **Generic 2-IN (TB6612 / L298N) — Recommended for beginners**
+4. Battery: 12.6V 3S Li-ion battery (or 7.4V 2S)
+5. Motor: 12V 150-200RPM brushed gear motor with hall quadrature encoder
+6. Robot type: 2WD Differential Drive
+7. Chassis: DIY or TP200 robot tank chassis (includes two gear motors with encoders).
 
 For Mecanum drive robot
 
@@ -411,22 +412,38 @@ The configuration file is selected with platformio [env]. eg, "pio run -e esp32"
 
 Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
 
-## Motor driver configuration : USE_BTS7960_MOTOR_DRIVER - Recommended
+## Motor driver configuration : USE_GENERIC_2_IN_MOTOR_DRIVER (L298N / TB6612) - Recommended for Beginners
 
-- USE_GENERIC_2_IN_MOTOR_DRIVER : 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin
-- USE_GENERIC_1_IN_MOTOR_DRIVER : 1 Direction pin(INA) and 1 PWM(ENABLE) pin
-- USE_BTS7960_MOTOR_DRIVER : 2 PWM pins (INA, INB)
-- USE_ESC_MOTOR_DRIVER : 1 ESC Servo pin for brush-less motor
+Linorobot2 supports multiple motor driver topologies depending on your motor size, current draw, and pin availability:
 
-For brushed DC motors, USE_BTS7960_MOTOR_DRIVER, 2 PWM pins (INA, INB) is preferred to reduce the number of I/O pins used. Most full bridge motor drivers can be used in this mode with PWM/ENABLE pins pulled high.
+### 1. `USE_GENERIC_2_IN_MOTOR_DRIVER` (Recommended for Beginners)
+* **Pin Configuration**: 2 Direction pins (`INA`, `INB`) + 1 PWM (`ENABLE`) pin per motor.
+* **Recommended Hardware**:
+  - **TB6612FNG (Recommended)**: High-efficiency MOSFET H-bridge (up to 15V, 1.2A continuous / 3.2A peak). Low heat dissipation, compact size, and built-in thermal shutdown. Integrated directly onto the Waveshare General Driver board.
+  - **L298N**: The classic dual full-bridge driver (up to 2A per channel). Widely available in beginner robot kits with a built-in 5V regulator to power the microcontroller.
+* **Why it is recommended for beginners**: Most affordable, plug-and-play with almost all 2WD/4WD starter chassis kits, and very forgiving with standard 12V 25GA/370 brushed gear motors.
 
-The choice of motor controller depends on battery voltage, motor current rating and robot/load weight.
+### 2. `USE_BTS7960_MOTOR_DRIVER` (For High-Power / Heavy Robots)
+* **Pin Configuration**: 2 PWM pins (`PWM_R`, `PWM_L`) and optional enable pin per motor.
+* **Recommended Hardware**: **BTS7960 / IBT-2** (up to 43A peak, 24V).
+* **Best For**: Large, heavy mobile robots (>5 kg), high-torque wheelchair motors, or high-current industrial DC motors.
 
-- for 8.4V 2S li-ion battery - L9110 (12V 0.8A) DRV8833 (10.8V, 1A)
-- for 12.6V 3S li-ion battery - TB6612 (15V 1.2A)
-- for higher voltage, higher current - L298N AT8236 A4950 VNH5019 DRV8871 BTS7960
+### 3. `USE_GENERIC_1_IN_MOTOR_DRIVER`
+* **Pin Configuration**: 1 Direction pin (`DIR`) + 1 PWM (`PWM`) pin per motor.
+* **Recommended Hardware**: **Cytron MD10C / MDD10A**, Pololu single-input drivers.
+* **Best For**: Microcontrollers with limited GPIO pins.
 
-L298N is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612/AT8236 are preferred.
+### 4. `USE_ESC_MOTOR_DRIVER`
+* **Pin Configuration**: 1 RC PWM Servo signal pin per motor.
+* **Recommended Hardware**: Electronic Speed Controllers (ESCs) for brushless motors or continuous rotation servos.
+
+### Motor Driver Selection by Battery Voltage & Current
+
+| Battery Voltage | Recommended Driver | Motor Type |
+| :--- | :--- | :--- |
+| **7.4V (2S Li-ion)** | **TB6612FNG**, DRV8833, L9110S | Small 6V-9V brushed gear motors |
+| **11.1V - 12.6V (3S Li-ion)** | **TB6612FNG (Recommended)**, **L298N**, AT8236 | Standard 12V 25GA/370 brushed motors (<1.5A) |
+| **12V - 24V High Current** | **BTS7960 (43A)**, VNH5019, Cytron MD10C | Heavy-duty brushed DC motors (>5A) |
 
 For brush-less motors, ESC motor driver is often used. However, some BLDC motor controllers such as Odrive are more powerful than esp32. They should be connected to robot computer directly. There is no need for esp32 micro-ROS controller in such use cases.
 
@@ -2275,7 +2292,7 @@ This happened when board_microros_distro is not correct in platformio.ini. You s
 
 * [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
 * [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]
-* [[Motor Drivers|Home#motor-driver-configuration--use_bts7960_motor_driver---recommended]]
+* [[Motor Drivers (L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]
 * [[Supported Sensors|Home#supported-sensors]]
 * [[I/O Pin Assignments|Home#io-pins-assignment]]
 * [[Troubleshooting Guide|Home#troubleshooting-guide]]

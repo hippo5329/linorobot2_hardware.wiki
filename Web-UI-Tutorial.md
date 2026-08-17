@@ -67,10 +67,10 @@ Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill a
 2. **Track Width**: Center-to-center lateral distance between left and right wheels in meters.
 3. **Wheelbase** *(4WD/Mecanum only)*: Center-to-center longitudinal distance between front and rear axles.
 4. **Motor Driver Type**:
-   - **BTS7960**: 43A dual H-bridge (uses `PWM_R`, `PWM_L`, and optional `EN`).
-   - **Generic 2-IN** (L298N / TB6612): Uses `PWM` (speed), `IN_A`, and `IN_B` (direction).
-   - **Generic 1-IN** (Cytron MD10C): Uses `PWM` (speed) and `DIR` (direction).
-   - **ESC**: RC Electronic Speed Controller / continuous rotation servo PWM.
+   - **Generic 2-IN (TB6612 / L298N) — Recommended for Beginners**: Uses `PWM` (speed), `IN_A`, and `IN_B` (direction) per motor. Most widely used, highly affordable, and standard for small-to-medium mobile robots.
+   - **BTS7960**: High-power 43A dual H-bridge (uses `PWM_R`, `PWM_L`, and optional `EN`) for heavy-duty DC motors (>5 kg robots).
+   - **Generic 1-IN** (Cytron MD10C / MDD10A): Uses `PWM` (speed) and `DIR` (direction) to save microcontroller GPIO pins.
+   - **ESC**: RC Electronic Speed Controller / continuous rotation servo PWM for brushless motors.
 5. **Motor Max RPM & CPR**:
    - Rated RPM under operating voltage (e.g., `330` or `400` RPM).
    - Encoder Counts Per Revolution (CPR) (e.g., $11\text{ PPR} \times 4\text{ (quadrature)} \times 30\text{ (gearbox)} = 1320\text{ CPR}$).
@@ -167,8 +167,8 @@ For complete CLI documentation and LLM prompt templates, see the [[CLI Configura
 ## 7. Navigation
 
 * [[← Back to Linorobot2 Wiki Home|Home]]
-* [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]
-* [[Motor Drivers|Home#motor-driver-configuration--use_bts7960_motor_driver---recommended]]
+* [[Recommended MCU (Pico 2)|Home#recommended-mcu-for-beginners--pico2-pico]]
+* [[Motor Drivers (L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]
 * [[Supported Sensors|Home#supported-sensors]]
 * [[I/O Pin Assignments|Home#io-pins-assignment]]
 * [[Troubleshooting Guide|Home#troubleshooting-guide]]
