@@ -1,8 +1,22 @@
-# linorobot2_hardware with esp32 and pico support
+# linorobot2_hardware with ESP32 and Pico Support
 
-This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds motor controller firmware for micro-controllers to control mobile robots based on micro-ROS. The esp32/esp32-s2/esp32-s3 and pico support has been merged to linorobot upstream. This fork has more drivers/features not available in the upstream yet.
+Welcome to the **Linorobot2 Hardware** documentation. This project provides micro-ROS motor controller and sensor firmware for mobile robots, supporting **Raspberry Pi Pico 2 / Pico (RP2350 / RP2040)**, **ESP32**, **ESP32-S2**, and **ESP32-S3**.
 
-If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
+> [!TIP]
+> **New to Robot Building?** Start with our interactive **[[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]** to design your robot geometry, assign conflict-free pins, and generate all firmware files in seconds!
+
+---
+
+## 🧭 Quick Navigation & Table of Contents
+
+| 🔰 **Beginner's Fast Track** | 🛠️ **Hardware Setup & Wiring** |
+| :--- | :--- |
+| • [[Recommended MCU for Beginners|Home#recommended-mcu-for-beginners--pico2-pico]]<br>• [[Suggested Starter Robot Configurations|Home#suggested-robot-configuration-for-beginners---recommended]]<br>• [[Recommended 12-Step Build Workflow|Home#workflow---recommended]]<br>• [[🌐 Web UI Visual Configurator Studio|Web-UI-Tutorial]] | • [[Supported MCUs & Variants|Home#supported-esp32-variants]]<br>• [[Motor Drivers (BTS7960, L298N, TB6612)|Home#motor-driver-configuration--use_bts7960_motor_driver---recommended]]<br>• [[Supported Sensors (IMU, Compass, Sonar)|Home#supported-sensors]]<br>• [[I/O Pin Assignments & Safety Limits|Home#io-pins-assignment]]<br>• [[Waveshare General Driver Board|Home#waveshare-general-driver-for-robots---recommended-for-2wd]] |
+| 🤖 **Bringup, SLAM & Navigation** | 🔬 **Advanced Topics & Deep Dives** |
+| • [[Firmware Build & Upload|Home#install-firmware-source]]<br>• [[micro-ROS Agent Connection Test|Home#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended]]<br>• [[Sensor Diagnostics (`test_sensors`)|Home#connect-the-imu-and-test_sensors]]<br>• [[Robot Bringup & Keyboard/Gamepad Teleop|Home#bring-up-the-robot]]<br>• [[Linorobot SLAM & Nav2 Navigation|Home#linorobot-slam-and-navigation]] | • [[Custom Configuration Headers & CLI Engine|Home#custom-configuration-file---recommended]]<br>• [[Fast-DDS Discovery Server|Home#use-ros2-with-fast-dds-discovery-server---optional]]<br>• [[Remote WiFi Upload (ArduinoOTA) & Syslog|Home#switch-to-remote-upload-using-arduinoota---recommended-for-wifi-transport]]<br>• [[Battery Percentage & ADC Calibration|Home#battery-capacity-percentage-estimation---optional]]<br>• [[Covariance Matrix & Localization Tuning|Home#fine-tune-covariance-matrix---optional]]<br>• [[Troubleshooting Guide|Home#troubleshooting-guide]] |
+
+---
+
 
 ## Recommended MCU for beginners : pico2 pico
 
@@ -30,7 +44,7 @@ Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.esp
 2. Test micro-ROS agent connection before wiring and building the robot.
 3. Connect IMU and run test_sensors.
 4. Connect micro-ROS agent again and check /imu/data topic.
-5. Design your robot and customize configuration file with the [[AI Robot Configuration Engine|Robot-Config-Engine-Tutorial]].
+5. Design your robot and customize configuration files with the **[[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]** (or the CLI configuration engine).
 6. Build the robot.
 7. Test the motors and encoder. Test the sensors. Test the Lidar.
 8. Launch robot bringup.
@@ -2254,3 +2268,15 @@ Once the hardware is done, you can go back to [linorobot2](https://github.com/li
         env.SConscript("$BUILD_SCRIPT")
 
 This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro = jazzy" in your board env in platformio.ini.
+
+---
+
+## 🧭 Navigation
+
+* [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
+* [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]
+* [[Motor Drivers|Home#motor-driver-configuration--use_bts7960_motor_driver---recommended]]
+* [[Supported Sensors|Home#supported-sensors]]
+* [[I/O Pin Assignments|Home#io-pins-assignment]]
+* [[Troubleshooting Guide|Home#troubleshooting-guide]]
+* [[CLI Configuration Engine Reference|Robot-Config-Engine-Tutorial]]
