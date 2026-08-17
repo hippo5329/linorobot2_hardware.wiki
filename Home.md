@@ -9,6 +9,52 @@ The micro-ROS robot microcontroller firmware acts as the low-level motor control
 2. **Odometry & Sensor Feedback**: Reads quadrature encoders and publishes raw wheel odometry to `/odom/unfiltered` (`nav_msgs/msg/Odometry`), and reads the on-board IMU to publish motion data to `/imu/data` (`sensor_msgs/msg/Imu`).
 3. **Robot Computer Integration**: On the robot SBC (Raspberry Pi 4/5, Jetson, or host PC), an Extended Kalman Filter (`robot_localization` EKF node) fuses `/odom/unfiltered` and `/imu/data` into filtered `/odom`, while the robot state publisher broadcasts TF coordinate frames (`base_link`, `odom`, `laser`) to Nav2 and SLAM.
 
+```mermaid
+flowchart TB
+    subgraph Host["💻 Robot Computer / SBC (ROS 2 Jazzy / Humble)"]
+        Nav2["🧭 Navigation (Nav2 / SLAM / Teleop)"]
+        EKF["🔄 Extended Kalman Filter (robot_localization)"]
+        TF["📍 Robot State Publisher (TF Tree: odom ➔ base_link ➔ laser)"]
+        Agent["🔌 micro-ROS Agent (Serial / UDP)"]
+        
+        Nav2 -->|"Target Twist: /cmd_vel"| Agent
+        Agent -->|"Raw Odometry: /odom/unfiltered"| EKF
+        Agent -->|"IMU Readings: /imu/data"| EKF
+        EKF -->|"Filtered Odometry: /odom"| TF
+        EKF -->|"Filtered Odometry: /odom"| Nav2
+    end
+
+    subgraph Transport["⚡ Transport Layer (USB CDC /dev/ttyACM0 or WiFi UDP)"]
+        Agent <=====>|"micro-ROS Middleware (XRCE-DDS Protocol)"| Firmware
+    end
+
+    subgraph Controller["🤖 Microcontroller (Pico 2 / Pico / ESP32 / S3)"]
+        Firmware["🧠 linorobot2_firmware Node"]
+        Kinematics["⚙️ Inverse Kinematics & Closed-Loop PID"]
+        PWMDriver["⚡ Motor Driver Controller"]
+        EncDriver["⏱️ Encoder Driver (Hardware PIO / PCNT)"]
+        IMUDriver["🧭 IMU / Sensor Driver (I2C Bus)"]
+        
+        Firmware --> Kinematics
+        Kinematics --> PWMDriver
+        EncDriver --> Firmware
+        IMUDriver --> Firmware
+    end
+
+    subgraph Hardware["⚙️ Physical Hardware & Chassis"]
+        MotorDriver["🔌 Motor Driver (TB6612 / L298N / BTS7960)"]
+        Motors["🏎️ Brushed DC Gear Motors"]
+        Encoders["🎛️ Quadrature Wheel Encoders"]
+        Sensors["📡 Sensors (MPU6050, BNO085, Sonar)"]
+        
+        PWMDriver -->|"PWM & Direction Signals"| MotorDriver
+        MotorDriver -->|"Motor Power"| Motors
+        Motors -.->|"Wheel Rotation"| Encoders
+        Encoders -->|"A/B Pulses"| EncDriver
+        Sensors -->|"I2C / Analog"| IMUDriver
+    end
+```
+
 > [!TIP]
 > **New to Robot Building?** Start with our interactive **[🌐 Web UI Configuration Guide](Web-UI-Tutorial)** to visually design your robot geometry, assign conflict-free pins, and generate all firmware files in seconds!
 
