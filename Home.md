@@ -3,7 +3,50 @@
 Welcome to the **Linorobot2 Hardware** documentation. This project provides micro-ROS motor controller and sensor firmware for mobile robots, supporting **Raspberry Pi Pico 2 / Pico (RP2350 / RP2040)**, **ESP32**, **ESP32-S2**, and **ESP32-S3**.
 
 > [!TIP]
-> **New to Robot Building?** Start with our interactive **[🌐 Web UI Configuration Guide](Web-UI-Tutorial)** to visually design your robot geometry, assign conflict-free pins, and generate all firmware files in seconds!
+> **🚀 Fast Track for Beginners: 3 Steps to Full Deploy**
+> 1. **Clone Repo**: `git clone https://github.com/linorobot/linorobot2_hardware.git && cd linorobot2_hardware`
+> 2. **Start Web Server**: `cd tools/robot_config_engine/web && python3 server.py 8000` (Open `http://localhost:8000`)
+> 3. **Select Config & 1-Click Full Deploy**: Choose a preset or customize pins, then click **`🚀 Run Full Deploy`** in **Tab 5 (Automation Hub)** to install tools, merge configs, compile, and flash!
+> 
+> 👉 **[Explore the Interactive Web UI User Guide & Tutorial](Web-UI-Tutorial)**
+
+---
+
+## ⚡ 3-Step Quick Start (Zero to Running Robot)
+
+```mermaid
+flowchart LR
+    Step1["1️⃣ Clone Repository<br/><code>git clone & cd</code>"]
+    Step2["2️⃣ Start Web Server<br/><code>python3 server.py 8000</code>"]
+    Step3["3️⃣ Configure & Full Deploy<br/><code>🚀 1-Click Browser Flashing</code>"]
+
+    Step1 ==> Step2 ==> Step3
+
+    classDef stepClass fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:15px,font-weight:bold;
+    class Step1,Step2,Step3 stepClass;
+```
+
+### 1️⃣ Step 1: Clone the Repository
+```bash
+git clone https://github.com/linorobot/linorobot2_hardware.git
+cd linorobot2_hardware
+```
+
+### 2️⃣ Step 2: Start the Web Configurator Server
+Launch the built-in zero-dependency multi-threaded Python runner:
+```bash
+cd tools/robot_config_engine/web
+python3 server.py 8000
+```
+Open your browser to **`http://localhost:8000/?tab=tab-automation&artifact=tab-code-deploy`**.
+
+### 3️⃣ Step 3: Select Hardware & 1-Click Full Deploy
+1. **Choose a Hardware Preset**: Click **Scout Pico 2 (2WD)**, **Mecanum ESP32 (4WD)**, or **Crawler ESP32-S3 (4WD)**, or customize your chassis dimensions and motors in Tabs 1–3.
+2. **Auto-Assign Pins**: In **Tab 4 (MCU Pinout Matrix)**, click **⚡ Smart Auto-Assign** to compute verified, conflict-free pin allocations with instant electrical safety checks.
+3. **1-Click Full Deploy**: In **Tab 5 (Automation Hub)**, click **`🚀 Run Full Deploy`** to automatically:
+   - Install build toolchains (`PlatformIO Core`, `udev` rules, `dialout` permissions).
+   - Merge custom headers, register `#include` macros, and update `firmware/platformio.ini`.
+   - Compile firmware and flash directly to your connected microcontroller over USB.
 
 ---
 
@@ -107,18 +150,30 @@ Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.esp
 
 ## Workflow - Recommended
 
-1. Install the software.
-2. Test micro-ROS agent connection before wiring and building the robot.
-3. Connect IMU and run test_sensors.
-4. Connect micro-ROS agent again and check /imu/data topic.
-5. Design your robot and customize configuration files with the **[[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]** (or the CLI configuration engine).
-6. Build the robot.
-7. Test the motors and encoder. Test the sensors. Test the Lidar.
-8. Launch robot bringup.
-9. Use a keyboard to move the robot. Use a gamepad to move the robot.
-10. Calibrate the magnetometer.
-11. Launch slam and save the map.
-12. Launch navigation with the map.
+```mermaid
+flowchart TD
+    W1["1. Clone linorobot2_hardware & Start Web Server (<code>python3 server.py 8000</code>)"]
+    W2["2. Select Hardware Preset or Customize Chassis / Sensors in Web UI"]
+    W3["3. Click ⚡ Smart Auto-Assign & Run 1-Click Full Deploy (Tab 5)"]
+    W4["4. Run Standalone Motor Diagnostics (<code>test_motors</code>) to Verify RPM & Direction"]
+    W5["5. Run Standalone Sensor Diagnostics (<code>test_sensors</code>) to Verify I2C Bus & IMU"]
+    W6["6. Launch micro-ROS Agent & Verify <code>/cmd_vel</code>, <code>/odom/unfiltered</code>, <code>/imu/data</code> Topics"]
+    W7["7. Bring Up Robot & Test Keyboard / Gamepad Teleoperation"]
+    W8["8. Launch Linorobot2 SLAM & Autonomous Nav2 Navigation"]
+
+    W1 --> W2 --> W3 --> W4 --> W5 --> W6 --> W7 --> W8
+
+    classDef wfClass fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:14px;
+    class W1,W2,W3,W4,W5,W6,W7,W8 wfClass;
+```
+
+1. **Start the Web Configurator**: Clone `linorobot2_hardware`, start `server.py 8000`, and open the **[[🌐 Web UI Configuration Studio|Web-UI-Tutorial]]**.
+2. **Select Configuration & Deploy**: Pick your MCU (*Pico 2 / Pico / ESP32 / S3*), motor driver (*Generic 2-IN L298N/TB6612*), and sensors, then click **`🚀 Run Full Deploy`** in Tab 5.
+3. **Verify Motors (`test_motors`)**: Upload `test_motors` to verify each motor's forward/reverse direction, encoder counts, and stopping distance on the serial monitor (115200 baud).
+4. **Verify Sensors (`test_sensors`)**: Upload `test_sensors` to run the automated I2C bus scanner and view live IMU/compass/sonar/battery telemetry.
+5. **Connect micro-ROS Agent**: Run `micro_ros_agent` on the host computer (`/dev/ttyACM0` @ 921600 or UDP) and confirm active ROS 2 topics (`/odom/unfiltered`, `/imu/data`).
+6. **Robot Bringup & Teleop**: Launch `linorobot2_bringup` and drive the robot with keyboard (`teleop_twist_keyboard`) or gamepad.
+7. **SLAM & Navigation**: Launch SLAM toolbox, map your room, and navigate autonomously with Nav2.
 
 ## Suggested robot configuration for beginners - Recommended
 
