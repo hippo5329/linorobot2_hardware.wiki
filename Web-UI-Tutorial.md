@@ -21,30 +21,13 @@ You can directly double-click or open `tools/robot_config_engine/web/index.html`
 
 ---
 
-## 2. Web UI Layout & Architecture
+## 2. Web UI Layout & Visual Overview
 
-The Web UI is structured into two synchronized panes:
+![Linorobot2 Robot Configuration Engine Web UI Overview](images/webui_overview.png)
 
-```
-┌────────────────────────────────────────────────────────┬────────────────────────────────────────────────────────┐
-│               LEFT PANE: CONFIGURATOR                  │                RIGHT PANE: LIVE DASHBOARD              │
-├────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────┤
-│ [ ⚡ Reference Build Presets Dropdown ]                │ 📊 KINEMATICS & PERFORMANCE HUD                        │
-│ [ Import JSON ] [ Export Spec ]                        │ • Max Linear Speed (m/s & km/h @ 85% PID Headroom)     │
-│                                                        │ • Max Angular Velocity (rad/s & deg/s)                 │
-│ ┌──────────────┬──────────────┬──────────────┬───────┐ │ • Odometry Resolution (ticks/m) & Circumference        │
-│ │ 1. Base/MCU  │ 2. Drive/Mtr │ 3. Sensors   │ 4.Pins│ ├────────────────────────────────────────────────────────┤
-│ ├──────────────┴──────────────┴──────────────┴───────┤ │ 🛡️ HARDWARE & ELECTRICAL SAFETY INSPECTOR             │
-│ │ • Robot Identifier & Kinematics                    │ │ • 🟢 0 Errors: Safe for flashing & power-on           │
-│ │ • MCU (Pico, Pico2, ESP32, ESP32-S3, Waveshare)    │ │ • 🔴 Real-time duplicate pin collision alerts        │
-│ │ • Transport (USB CDC Serial / WiFi UDP)            │ │ • ⚠️ ESP32 boot strapping pin warnings                │
-│ │ • Geometry (Wheel diameter, track width, base)     │ ├────────────────────────────────────────────────────────┤
-│ │ • Motor Driver (BTS7960, 2-IN, 1-IN, ESC) & CPR    │ 💻 MULTI-ARTIFACT CODE GENERATOR (Live Preview/Copy)   │
-│ │ • Sensors (BNO085, MPU6050, Battery ADC, Sonar)    │ • [ C++ Header ]  [ PlatformIO ]  [ ROS 2 URDF ]       │
-│ │ • [ ⚡ Smart Auto-Assign Pins ] Button             │ • [ Wiring Chart ]  [ Spec JSON ]                      │
-│ └────────────────────────────────────────────────────┘ │ • [ 📋 Copy Code ]  [ 💾 Download File ]              │
-└────────────────────────────────────────────────────────┴────────────────────────────────────────────────────────┘
-```
+The Web UI is organized into two synchronized panes:
+* **Left Configurator Pane**: Interactive tabs for Robot Base/MCU, Drive & Motors, Sensors, and Pinout Matrix.
+* **Right Dashboard Pane**: Real-time Kinematics HUD, Electrical Safety Inspector, and Multi-Artifact Code Generator.
 
 ---
 
@@ -77,6 +60,9 @@ Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill a
 ---
 
 ### Step 3: Set Chassis Geometry & Motors (Tab 2)
+
+![Chassis Geometry, Kinematics & Motor Driver Configuration](images/webui_drive_tab.png)
+
 1. **Wheel Diameter**: Measure in meters (e.g., $0.080\text{ m} = 80\text{ mm}$).
 2. **Track Width**: Center-to-center lateral distance between left and right wheels in meters.
 3. **Wheelbase** *(4WD/Mecanum only)*: Center-to-center longitudinal distance between front and rear axles.
@@ -93,6 +79,9 @@ Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill a
 ---
 
 ### Step 4: Configure Sensors & Peripherals (Tab 3)
+
+![IMU, Magnetometer, Battery & Sonar Sensor Settings](images/webui_sensors_tab.png)
+
 1. **IMU**: Select your 6-DOF or 9-DOF motion sensor (`BNO085`, `MPU6050`, `QMI8658`, `MPU9250`).
 2. **Magnetometer**: Select your digital compass (`QMC5883L`, `AK09918`, `HMC5883L`) or choose `Fake Magnetometer` if navigating without a compass.
 3. **Battery Monitoring**:
@@ -103,6 +92,8 @@ Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill a
 ---
 
 ### Step 5: Allocate MCU Pins with Smart Auto-Assign (Tab 4)
+
+![Microcontroller Pin Allocation & Smart Auto-Assign Matrix](images/webui_pinout_matrix.png)
 
 Instead of manually checking datasheets for pin conflicts:
 1. Click the **⚡ Smart Auto-Assign** button.
