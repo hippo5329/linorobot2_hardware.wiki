@@ -11,9 +11,9 @@ Welcome to the **Linorobot2 Hardware** documentation. This project provides micr
 
 | 🔰 **Beginner's Fast Track** | 🛠️ **Hardware Setup & Wiring** |
 | :--- | :--- |
-| • [[Recommended MCU for Beginners|Home#recommended-mcu-for-beginners--pico2-pico]]<br>• [[Suggested Starter Robot Configurations|Home#suggested-robot-configuration-for-beginners---recommended]]<br>• [[Recommended 12-Step Build Workflow|Home#workflow---recommended]]<br>• [[🌐 Web UI Visual Configurator Studio|Web-UI-Tutorial]] | • [[Supported MCUs & Variants|Home#supported-esp32-variants]]<br>• [[Motor Drivers (Generic 2-IN: L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]<br>• [[Supported Sensors (IMU, Compass, Sonar)|Home#supported-sensors]]<br>• [[I/O Pin Assignments & Safety Limits|Home#io-pins-assignment]]<br>• [[Waveshare General Driver Board|Home#waveshare-general-driver-for-robots---recommended-for-2wd]] |
+| • [Recommended MCU for Beginners](#recommended-mcu-for-beginners--pico2-pico)<br>• [Suggested Starter Robot Configurations](#suggested-robot-configuration-for-beginners---recommended)<br>• [Recommended 12-Step Build Workflow](#workflow---recommended)<br>• [🌐 Web UI Visual Configurator Studio](Web-UI-Tutorial) | • [Supported MCUs & Variants](#supported-esp32-variants)<br>• [Motor Drivers (Generic 2-IN: L298N / TB6612)](#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)<br>• [Supported Sensors (IMU, Compass, Sonar)](#supported-sensors)<br>• [I/O Pin Assignments & Safety Limits](#io-pins-assignment)<br>• [Waveshare General Driver Board](#waveshare-general-driver-for-robots---recommended-for-2wd) |
 | 🤖 **Bringup, SLAM & Navigation** | 🔬 **Advanced Topics & Deep Dives** |
-| • [[Firmware Build & Upload|Home#install-firmware-source]]<br>• [[micro-ROS Agent Connection Test|Home#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended]]<br>• [[Sensor Diagnostics (`test_sensors`)|Home#connect-the-imu-and-test_sensors]]<br>• [[Robot Bringup & Keyboard/Gamepad Teleop|Home#bring-up-the-robot]]<br>• [[Linorobot SLAM & Nav2 Navigation|Home#linorobot-slam-and-navigation]] | • [[Custom Configuration Headers & CLI Engine|Home#custom-configuration-file---recommended]]<br>• [[Fast-DDS Discovery Server|Home#use-ros2-with-fast-dds-discovery-server---optional]]<br>• [[Remote WiFi Upload (ArduinoOTA) & Syslog|Home#switch-to-remote-upload-using-arduinoota---recommended-for-wifi-transport]]<br>• [[Battery Percentage & ADC Calibration|Home#battery-capacity-percentage-estimation---optional]]<br>• [[Covariance Matrix & Localization Tuning|Home#fine-tune-covariance-matrix---optional]]<br>• [[Troubleshooting Guide|Home#troubleshooting-guide]] |
+| • [Firmware Build & Upload](#install-firmware-source)<br>• [micro-ROS Agent Connection Test](#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended)<br>• [Sensor Diagnostics (`test_sensors`)](#connect-the-imu-and-test_sensors)<br>• [Robot Bringup & Keyboard/Gamepad Teleop](#bring-up-the-robot)<br>• [Linorobot SLAM & Nav2 Navigation](#linorobot-slam-and-navigation) | • [Custom Configuration Headers & CLI Engine](#custom-configuration-file---recommended)<br>• [Fast-DDS Discovery Server](#use-ros2-with-fast-dds-discovery-server---optional)<br>• [Remote WiFi Upload (ArduinoOTA) & Syslog](#switch-to-remote-upload-using-arduinoota---recommended-for-wifi-transport)<br>• [Battery Percentage & ADC Calibration](#battery-capacity-percentage-estimation---optional)<br>• [Covariance Matrix & Localization Tuning](#fine-tune-covariance-matrix---optional)<br>• [Troubleshooting Guide](#troubleshooting-guide) |
 
 ---
 
@@ -2290,10 +2290,10 @@ This happened when board_microros_distro is not correct in platformio.ini. You s
 
 ## 🧭 Navigation
 
-* [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
-* [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]
-* [[Motor Drivers (L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]
-* [[Supported Sensors|Home#supported-sensors]]
-* [[I/O Pin Assignments|Home#io-pins-assignment]]
-* [[Troubleshooting Guide|Home#troubleshooting-guide]]
-* [[CLI Configuration Engine Reference|Robot-Config-Engine-Tutorial]]
+* [🌐 Web UI Configuration Guide](Web-UI-Tutorial)
+* [Recommended MCU for Beginners](#recommended-mcu-for-beginners--pico2-pico)
+* [Motor Drivers (Generic 2-IN: L298N / TB6612)](#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)
+* [Supported Sensors](#supported-sensors)
+* [I/O Pin Assignments](#io-pins-assignment)
+* [Troubleshooting Guide](#troubleshooting-guide)
+* [CLI Configuration Engine Reference](Robot-Config-Engine-Tutorial)
