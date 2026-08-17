@@ -2,8 +2,15 @@
 
 Welcome to the **Linorobot2 Hardware** documentation. This project provides micro-ROS motor controller and sensor firmware for mobile robots, supporting **Raspberry Pi Pico 2 / Pico (RP2350 / RP2040)**, **ESP32**, **ESP32-S2**, and **ESP32-S3**.
 
+## 💡 How It Works
+
+The micro-ROS robot microcontroller firmware acts as the low-level motor controller and sensor interface for ROS 2:
+1. **Velocity Control**: Subscribes to `/cmd_vel` (`geometry_msgs/msg/Twist`), converts target linear and angular velocities to individual wheel speeds using inverse kinematics, and drives the motors with closed-loop PID control.
+2. **Odometry & Sensor Feedback**: Reads quadrature encoders and publishes raw wheel odometry to `/odom/unfiltered` (`nav_msgs/msg/Odometry`), and reads the on-board IMU to publish motion data to `/imu/data` (`sensor_msgs/msg/Imu`).
+3. **Robot Computer Integration**: On the robot SBC (Raspberry Pi 4/5, Jetson, or host PC), an Extended Kalman Filter (`robot_localization` EKF node) fuses `/odom/unfiltered` and `/imu/data` into filtered `/odom`, while the robot state publisher broadcasts TF coordinate frames (`base_link`, `odom`, `laser`) to Nav2 and SLAM.
+
 > [!TIP]
-> **New to Robot Building?** Start with our interactive **[[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]** to design your robot geometry, assign conflict-free pins, and generate all firmware files in seconds!
+> **New to Robot Building?** Start with our interactive **[🌐 Web UI Configuration Guide](Web-UI-Tutorial)** to visually design your robot geometry, assign conflict-free pins, and generate all firmware files in seconds!
 
 ---
 
@@ -11,12 +18,11 @@ Welcome to the **Linorobot2 Hardware** documentation. This project provides micr
 
 | 🔰 **Beginner's Fast Track** | 🛠️ **Hardware Setup & Wiring** |
 | :--- | :--- |
-| • [Recommended MCU for Beginners](#recommended-mcu-for-beginners--pico2-pico)<br>• [Suggested Starter Robot Configurations](#suggested-robot-configuration-for-beginners---recommended)<br>• [Recommended 12-Step Build Workflow](#workflow---recommended)<br>• [🌐 Web UI Visual Configurator Studio](Web-UI-Tutorial) | • [Supported MCUs & Variants](#supported-esp32-variants)<br>• [Motor Drivers (Generic 2-IN: L298N / TB6612)](#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)<br>• [Supported Sensors (IMU, Compass, Sonar)](#supported-sensors)<br>• [I/O Pin Assignments & Safety Limits](#io-pins-assignment)<br>• [Waveshare General Driver Board](#waveshare-general-driver-for-robots---recommended-for-2wd) |
+| • [How It Works](#-how-it-works)<br>• [Recommended MCU for Beginners](#recommended-mcu-for-beginners--pico2-pico)<br>• [Suggested Starter Robot Configurations](#suggested-robot-configuration-for-beginners---recommended)<br>• [Recommended 12-Step Build Workflow](#workflow---recommended)<br>• [🌐 Web UI Visual Configurator Studio](Web-UI-Tutorial) | • [Supported MCUs & Variants](#supported-esp32-variants)<br>• [Motor Drivers (Generic 2-IN: L298N / TB6612)](#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)<br>• [Supported Sensors (IMU, Compass, Sonar)](#supported-sensors)<br>• [I/O Pin Assignments & Safety Limits](#io-pins-assignment)<br>• [Waveshare General Driver Board](#waveshare-general-driver-for-robots---recommended-for-2wd) |
 | 🤖 **Bringup, SLAM & Navigation** | 🔬 **Advanced Topics & Deep Dives** |
 | • [Firmware Build & Upload](#install-firmware-source)<br>• [micro-ROS Agent Connection Test](#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended)<br>• [Sensor Diagnostics (`test_sensors`)](#connect-the-imu-and-test_sensors)<br>• [Robot Bringup & Keyboard/Gamepad Teleop](#bring-up-the-robot)<br>• [Linorobot SLAM & Nav2 Navigation](#linorobot-slam-and-navigation) | • [Custom Configuration Headers & CLI Engine](#custom-configuration-file---recommended)<br>• [Fast-DDS Discovery Server](#use-ros2-with-fast-dds-discovery-server---optional)<br>• [Remote WiFi Upload (ArduinoOTA) & Syslog](#switch-to-remote-upload-using-arduinoota---recommended-for-wifi-transport)<br>• [Battery Percentage & ADC Calibration](#battery-capacity-percentage-estimation---optional)<br>• [Covariance Matrix & Localization Tuning](#fine-tune-covariance-matrix---optional)<br>• [Troubleshooting Guide](#troubleshooting-guide) |
 
 ---
-
 
 ## Recommended MCU for beginners : pico2 pico
 
@@ -27,12 +33,6 @@ It is because pico2/pico use the same USB CDC device interface, /dev/ttyACM0, as
 While esp32 use USB Serial bridge device, /dev/ttyUSB0 such as CP2102/CH340 bridge chips, which will be confused with Lidar serial device, /dev/ttyUSBx. We need to modify the code and use by-path device names to assign serial ports.
 
 USB CDC device driver works better than USB Serial bridge device. If you will use docker, you should not use esp32.
-
-## How it work
-
-The micro-ROS robot controller will subscribe /cmd_vel, convert the twist msg and move the wheels with PID control. It will then publish wheels odometry to /odom/unfiltered and IMU reading to /imu/data.
-
-On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /odom. Robot state, joint state and transforms will be published.
 
 ## Supported esp32 variants
 
