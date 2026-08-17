@@ -10,49 +10,68 @@ The micro-ROS robot microcontroller firmware acts as the low-level motor control
 3. **Robot Computer Integration**: On the robot SBC (Raspberry Pi 4/5, Jetson, or host PC), an Extended Kalman Filter (`robot_localization` EKF node) fuses `/odom/unfiltered` and `/imu/data` into filtered `/odom`, while the robot state publisher broadcasts TF coordinate frames (`base_link`, `odom`, `laser`) to Nav2 and SLAM.
 
 ```mermaid
-flowchart TB
-    subgraph Host["💻 Robot Computer / SBC (ROS 2 Jazzy / Humble)"]
-        Nav2["🧭 Navigation (Nav2 / SLAM / Teleop)"]
-        EKF["🔄 Extended Kalman Filter (robot_localization)"]
-        TF["📍 Robot State Publisher (TF Tree: odom ➔ base_link ➔ laser)"]
-        Agent["🔌 micro-ROS Agent (Serial / UDP)"]
+flowchart TD
+    %% LAYER 1: HOST SOFTWARE & ROS 2 TOPICS
+    subgraph Host["[1] ROS 2 Host Computer (Raspberry Pi 4/5 / Jetson / PC)"]
+        Nav2["ROS 2 Navigation Stack<br/>Nav2 / SLAM / Teleop"]
+        Agent["micro-ROS Agent<br/>micro_ros_agent Node"]
+        EKF["robot_localization (EKF)<br/>Sensor Fusion Engine"]
+        TF["Robot State Publisher<br/>TF: odom ➔ base_link ➔ laser"]
         
-        Nav2 -->|"Target Twist: /cmd_vel"| Agent
-        Agent -->|"Raw Odometry: /odom/unfiltered"| EKF
-        Agent -->|"IMU Readings: /imu/data"| EKF
-        EKF -->|"Filtered Odometry: /odom"| TF
-        EKF -->|"Filtered Odometry: /odom"| Nav2
+        Nav2 ==>|"Topic: /cmd_vel [Twist]"| Agent
+        Agent ==>|"Topic: /odom/unfiltered [Odometry]"| EKF
+        Agent ==>|"Topic: /imu/data [Imu]"| EKF
+        EKF ==>|"Topic: /odom [Filtered]"| TF
+        EKF ==>|"Topic: /odom [Filtered]"| Nav2
     end
 
-    subgraph Transport["⚡ Transport Layer (USB CDC /dev/ttyACM0 or WiFi UDP)"]
-        Agent <=====>|"micro-ROS Middleware (XRCE-DDS Protocol)"| Firmware
+    %% LAYER 2: TRANSPORT
+    subgraph Transport["[2] micro-ROS Transport Middleware"]
+        XRCE["micro-ROS XRCE-DDS Protocol Layer<br/>High-Speed USB CDC Serial (/dev/ttyACM0) or WiFi UDP Socket"]
     end
 
-    subgraph Controller["🤖 Microcontroller (Pico 2 / Pico / ESP32 / S3)"]
-        Firmware["🧠 linorobot2_firmware Node"]
-        Kinematics["⚙️ Inverse Kinematics & Closed-Loop PID"]
-        PWMDriver["⚡ Motor Driver Controller"]
-        EncDriver["⏱️ Encoder Driver (Hardware PIO / PCNT)"]
-        IMUDriver["🧭 IMU / Sensor Driver (I2C Bus)"]
-        
-        Firmware --> Kinematics
-        Kinematics --> PWMDriver
-        EncDriver --> Firmware
-        IMUDriver --> Firmware
+    %% LAYER 3: MCU FIRMWARE
+    subgraph MCU["[3] Microcontroller Firmware (Raspberry Pi Pico 2 / Pico / ESP32 / S3)"]
+        Firmware["linorobot2_firmware Node<br/>micro-ROS Client Application"]
+        Kinematics["Kinematics & Closed-Loop PID<br/>Calculates Target Wheel Velocities"]
+        MotorCtrl["Motor PWM & Direction Controller<br/>Generates PWM Freq & Duty Cycle"]
+        EncDriver["Encoder Driver (PIO / PCNT)<br/>Hardware Quadrature Pulse Counter"]
+        IMUDriver["IMU & Sensor Driver (I2C)<br/>Polls Accelerometer & Gyroscope"]
+
+        Firmware -->|"Target Velocities"| Kinematics
+        Kinematics -->|"PWM & Dir Signals"| MotorCtrl
+        EncDriver -->|"Accumulated Ticks"| Firmware
+        IMUDriver -->|"Motion Data"| Firmware
     end
 
-    subgraph Hardware["⚙️ Physical Hardware & Chassis"]
-        MotorDriver["🔌 Motor Driver (TB6612 / L298N / BTS7960)"]
-        Motors["🏎️ Brushed DC Gear Motors"]
-        Encoders["🎛️ Quadrature Wheel Encoders"]
-        Sensors["📡 Sensors (MPU6050, BNO085, Sonar)"]
-        
-        PWMDriver -->|"PWM & Direction Signals"| MotorDriver
-        MotorDriver -->|"Motor Power"| Motors
+    %% LAYER 4: PHYSICAL HARDWARE
+    subgraph HW["[4] Physical Robot Hardware & Actuators"]
+        DriverBoard["Motor Driver Board<br/>Generic 2-IN (TB6612 / L298N) or BTS7960"]
+        Motors["Brushed DC Gear Motors<br/>Left & Right Drive Wheels (2WD / 4WD / Mecanum)"]
+        Encoders["Quadrature Encoders<br/>Motor Hall Sensors (A / B Phase Channels)"]
+        Sensors["Sensors & Peripherals<br/>IMU (MPU6050 / BNO085) / Sonar / Battery ADC"]
+
+        DriverBoard -->|"Motor Driving Power (V+)"| Motors
         Motors -.->|"Wheel Rotation"| Encoders
-        Encoders -->|"A/B Pulses"| EncDriver
-        Sensors -->|"I2C / Analog"| IMUDriver
     end
+
+    %% INTER-LAYER CONNECTIONS
+    Agent <=====>|"XRCE-DDS Frames"| XRCE
+    XRCE <=====>|"Client DDS Packets"| Firmware
+    MotorCtrl ===>|"PWM & DIR Logic"| DriverBoard
+    Encoders ===>|"A / B Phase Pulses"| EncDriver
+    Sensors ===>|"I2C Bus (SDA / SCL)"| IMUDriver
+
+    %% COLOR STYLING
+    classDef hostClass fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:16px,font-weight:bold;
+    classDef transClass fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:16px,font-weight:bold;
+    classDef mcuClass fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:16px,font-weight:bold;
+    classDef hwClass fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb,font-size:16px,font-weight:bold;
+
+    class Host,Nav2,Agent,EKF,TF hostClass;
+    class Transport,XRCE transClass;
+    class MCU,Firmware,Kinematics,MotorCtrl,EncDriver,IMUDriver mcuClass;
+    class HW,DriverBoard,Motors,Encoders,Sensors hwClass;
 ```
 
 > [!TIP]
