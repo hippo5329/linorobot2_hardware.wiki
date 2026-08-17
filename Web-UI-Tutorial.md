@@ -1,61 +1,61 @@
-# 🌐 Robot Configuration Engine — Web UI User Guide & Tutorial
+# 🚀 Web UI User Guide & Tutorial
 
-The **Linorobot2 Robot Configuration Engine Web UI** is an interactive, zero-dependency, 100% client-side visual design studio. It enables robot builders to configure kinematics, select microcontrollers, assign conflict-free GPIO pins, visually verify electrical safety limits, and generate all firmware headers and ROS 2 URDF descriptions directly in their web browser.
+The **Linorobot2 Robot Configuration Engine** includes an interactive, browser-based graphical configuration tool that automates the entire hardware setup and firmware deployment workflow.
+
+It eliminates manual code editing, automatically resolves microcontroller pin assignments, validates electrical safety rules in real time, and provides **1-click command execution directly in the browser** to build and flash your firmware.
 
 ---
 
-## 1. Accessing & Launching the Web UI
+## 1. Quick Start: Launching the Web UI
 
-The Web UI is self-contained in `tools/robot_config_engine/web/`. It requires no installation, no node.js server, and no cloud backend.
+You can launch the configuration engine locally using the built-in zero-dependency Python runner:
 
-### Method 1: Local HTTP Server (Recommended)
-From your `linorobot2_hardware` workspace:
 ```bash
 cd tools/robot_config_engine/web
-python3 -m http.server 8000
+python3 server.py 8000
 ```
-Then navigate to **`http://localhost:8000`** in your browser.
 
-### Method 2: Direct File Open
-You can directly double-click or open `tools/robot_config_engine/web/index.html` in Google Chrome, Firefox, Safari, or Edge.
-
----
-
-## 2. Web UI Layout & Visual Overview
-
-![Linorobot2 Robot Configuration Engine Web UI Overview](images/webui_overview.png)
-
-The Web UI is organized into two synchronized panes:
-* **Left Configurator Pane**: Interactive tabs for Robot Base/MCU, Drive & Motors, Sensors, and Pinout Matrix.
-* **Right Dashboard Pane**: Real-time Kinematics HUD, Electrical Safety Inspector, and Multi-Artifact Code Generator.
+Open your browser to:
+👉 **`http://localhost:8000/?tab=tab-automation&artifact=tab-code-deploy`**
 
 ---
 
-## 3. Step-by-Step Configuration Tutorial
+## 2. Interface Overview
 
-### Step 1: Select a Reference Build Preset (Optional)
-Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill all parameters:
-* **Raspberry Pi Pico 2**: 2WD Differential Drive, BTS7960 high-power motor driver, BNO085 IMU, Sonar range finder, and ADC battery divider.
-* **ESP32 (4WD Mecanum)**: 4WD Mecanum Drive, WiFi UDP transport, BNO085 IMU, and I2C INA219 current/voltage monitor.
-* **ESP32-S3 (4WD Skid Steer)**: 4WD Skid Steer, Native USB CDC Serial, MPU6050 IMU, HC-SR04 ultrasonic range sensor.
-* **Waveshare General Driver Board**: ESP32 with onboard drivers, QMI8658 6-DOF IMU, and AK09918 magnetometer.
+![Linorobot2 Web UI Main Dashboard](images/webui_overview.png)
+
+The interface is structured into three main visual workspaces:
+1. **Configurator Workspace (Left Panel)**: 5 sequential tabs guiding you from mechanical geometry to 1-click deployment.
+2. **Live Physics & Safety Inspector HUD (Top-Right Panel)**: Real-time telemetry displaying calculated linear/angular velocities, odometry resolution (ticks/meter), and instant electrical safety checks.
+3. **Artifact Code Previews (Bottom-Right Panel)**: Live-updating code generators for C++ config headers, PlatformIO environments, URDF xacros, physical wiring charts, deploy scripts, and spec JSON.
+
+---
+
+## 3. Step-by-Step Walkthrough
+
+### Step 1: Load a Hardware Preset
+Click any of the quick-start preset badges at the top:
+* **Scout Pico 2 (2WD)**: 2WD Differential Drive, Raspberry Pi Pico 2 (RP2350), Generic 2-IN (L298N / TB6612) Motor Driver, MPU6050 IMU, USB CDC Serial.
+* **Mecanum ESP32 (4WD)**: 4WD Mecanum Drive, WiFi UDP transport, BNO085 IMU, INA219 current/voltage monitor.
+* **Crawler ESP32-S3 (4WD)**: 4WD Skid Steer, Native USB CDC Serial, MPU6050 IMU, HC-SR04 ultrasonic range sensor.
+* **Waveshare General Driver**: ESP32 with onboard drivers, QMI8658 6-DOF IMU, AK09918 magnetometer.
 
 ---
 
 ### Step 2: Configure Base & Microcontroller (Tab 1)
-1. **Robot Name**: Enter a lowercase identifier (e.g. `scout_pico2`, `rover_bot`). This name prefixes the generated C++ headers and URDF files.
+1. **Robot Name**: Lowercase identifier (e.g. `scout_pico2`, `rover_bot`). Prefixes all generated artifacts.
 2. **Kinematics Base Type**:
    - **2WD Differential Drive**: 2 driving wheels + passive casters.
-   - **4WD Skid Steer**: 4 fixed wheels turning by differential wheel slip.
+   - **4WD Skid Steer**: 4 fixed wheels turning via differential wheel slip.
    - **4WD Mecanum Drive**: 4 omnidirectional Mecanum roller wheels.
 3. **Microcontroller Unit (MCU)**:
-   - `PICO2` (RP2350) or `PICO` (RP2040) — Uses native USB CDC (`/dev/ttyACM0`).
-   - `ESP32` — Standard dual-core with WiFi/Bluetooth.
+   - `PICO2` (RP2350) / `PICO` (RP2040) — High performance with native USB CDC (`/dev/ttyACM0`).
+   - `ESP32` — Standard dual-core with WiFi / Bluetooth.
    - `ESP32S3` — SuperMini with native USB CDC.
    - `GENDRV` — Waveshare ESP32 Robot Driver Board.
 4. **micro-ROS Transport**:
-   - `SERIAL`: USB CDC Serial connected directly to onboard SBC (Raspberry Pi / Jetson).
-   - `WIFI_UDP`: Standalone wireless connection; reveals fields to input WiFi SSID, Password, and host micro-ROS Agent IP & Port.
+   - `SERIAL`: High-speed USB CDC Serial connected directly to onboard SBC (Raspberry Pi / Jetson).
+   - `WIFI_UDP`: Standalone wireless micro-ROS connection via UDP.
 
 ---
 
@@ -63,18 +63,16 @@ Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill a
 
 ![Chassis Geometry, Kinematics & Motor Driver Configuration](images/webui_drive_tab.png)
 
-1. **Wheel Diameter**: Measure in meters (e.g., $0.080\text{ m} = 80\text{ mm}$).
+1. **Wheel Diameter**: Diameter in meters (e.g. $0.080\text{ m} = 80\text{ mm}$).
 2. **Track Width**: Center-to-center lateral distance between left and right wheels in meters.
 3. **Wheelbase** *(4WD/Mecanum only)*: Center-to-center longitudinal distance between front and rear axles.
 4. **Motor Driver Type**:
-   - **Generic 2-IN (TB6612 / L298N) — Recommended for Beginners**: Uses `PWM` (speed), `IN_A`, and `IN_B` (direction) per motor. Most widely used, highly affordable, and standard for small-to-medium mobile robots.
-   - **BTS7960**: High-power 43A dual H-bridge (uses `PWM_R`, `PWM_L`, and optional `EN`) for heavy-duty DC motors (>5 kg robots).
-   - **Generic 1-IN** (Cytron MD10C / MDD10A): Uses `PWM` (speed) and `DIR` (direction) to save microcontroller GPIO pins.
-   - **ESC**: RC Electronic Speed Controller / continuous rotation servo PWM for brushless motors.
-5. **Motor Max RPM & CPR**:
-   - Rated RPM under operating voltage (e.g., `330` or `400` RPM).
-   - Encoder Counts Per Revolution (CPR) (e.g., $11\text{ PPR} \times 4\text{ (quadrature)} \times 30\text{ (gearbox)} = 1320\text{ CPR}$).
-6. **Inversion Toggles**: Check the boxes to invert individual motors or encoders (e.g., Motor 2 on the right side is typically inverted).
+   - **Generic 2-IN (TB6612 / L298N) — Recommended for Beginners**: Uses `PWM` (speed), `IN_A`, and `IN_B` (direction) per motor. Standard, widely supported, and highly reliable.
+   - **BTS7960**: High-power 43A dual H-bridge (uses `PWM_R`, `PWM_L`, optional `EN`) for heavy-duty DC motors (>5 kg).
+   - **Generic 1-IN** (Cytron MD10C / MDD10A): Uses `PWM` (speed) and `DIR` (direction) to conserve GPIO pins.
+   - **ESC**: RC Electronic Speed Controller / continuous servo PWM for brushless motors.
+5. **Motor Max RPM & CPR**: Rated motor RPM and encoder Counts Per Revolution ($11\text{ PPR} \times 4 \times 30 = 1320\text{ CPR}$).
+6. **Inversion Toggles**: Check boxes to invert motor or encoder direction polarity.
 
 ---
 
@@ -82,12 +80,12 @@ Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill a
 
 ![IMU, Magnetometer, Battery & Sonar Sensor Settings](images/webui_sensors_tab.png)
 
-1. **IMU**: Select your 6-DOF or 9-DOF motion sensor (`BNO085`, `MPU6050`, `QMI8658`, `MPU9250`).
-2. **Magnetometer**: Select your digital compass (`QMC5883L`, `AK09918`, `HMC5883L`) or choose `Fake Magnetometer` if navigating without a compass.
+1. **IMU**: Select 6-DOF or 9-DOF motion sensor (`BNO085`, `MPU6050`, `QMI8658`, `MPU9250`).
+2. **Magnetometer**: Select digital compass (`QMC5883L`, `AK09918`, `HMC5883L`) or `Fake Magnetometer`.
 3. **Battery Monitoring**:
-   - `ADC Resistor Voltage Divider`: Automatically applies the $30\text{k}\Omega / 7.5\text{k}\Omega$ voltage calculation formula.
-   - `INA219`: I2C high-side voltage and current monitoring IC.
-4. **Ultrasonic Range Sensor**: Enable to publish `sensor_msgs/msg/Range` on `/sonar` via HC-SR04 trigger and echo pins.
+   - `ADC Resistor Voltage Divider`: Automatically applies the $30\text{k}\Omega / 7.5\text{k}\Omega$ voltage formula.
+   - `INA219`: High-side I2C voltage/current monitoring IC.
+4. **Ultrasonic Range Sensor**: Publishes `sensor_msgs/msg/Range` on `/sonar` via HC-SR04 trigger/echo pins.
 
 ---
 
@@ -95,70 +93,95 @@ Use the **⚡ Reference Build** dropdown in the top header to quickly pre-fill a
 
 ![Microcontroller Pin Allocation & Smart Auto-Assign Matrix](images/webui_pinout_matrix.png)
 
-Instead of manually checking datasheets for pin conflicts:
-1. Click the **⚡ Smart Auto-Assign** button.
-2. The engine instantly calculates a verified, conflict-free pin layout customized to your selected microcontroller:
-   - Allocates dedicated hardware timer channels for motor PWM.
-   - Places encoder lines on high-speed hardware interrupt GPIOs.
-   - Connects I2C SDA/SCL to the primary hardware bus.
-   - Reserves analog pins exclusively for battery monitoring (`GP26-28` on Pico).
-   - Avoids ESP32 boot strapping pins (`GPIO 0, 2, 12, 15`) and internal SPI Flash (`GPIO 6-11`).
+Click the **⚡ Smart Auto-Assign** button to instantly generate a verified, conflict-free pin layout customized to your selected MCU:
+- Allocates hardware timer channels for motor PWM.
+- Places encoder lines on hardware interrupt GPIOs.
+- Connects I2C SDA/SCL to the primary hardware bus.
+- Reserves analog pins exclusively for battery monitoring (`GP26-28` on Pico).
+- Avoids ESP32 boot strapping pins (`GPIO 0, 2, 12, 15`) and internal SPI Flash (`GPIO 6-11`).
 
 ---
 
-## 4. Understanding Live Metrics & Safety Feedback
+### Step 6: Automation Hub & 1-Click Browser Execution (Tab 5)
 
-### Kinematics & Performance HUD
-* **Max Linear Speed**: Computed with Linorobot2's standard 85% PID headroom rule:
-  $$v_{\text{max}} = \left(\frac{\pi \times \text{Wheel Diameter} \times \text{Max RPM}}{60}\right) \times 0.85$$
-* **Max Angular Velocity**:
-  $$\omega_{\text{max}} = \frac{2 \times v_{\text{max}}}{\text{Track Width}}$$
-* **Odometry Resolution**: Encoder resolution in ticks per meter traveled:
-  $$\text{Ticks/m} = \frac{\text{CPR}}{\pi \times \text{Wheel Diameter}}$$
+![Automation Hub, 1-Click Execution & Live Interactive Terminal](images/webui_automation_tab.png)
 
-### Hardware Safety Inspector
-The safety inspector updates in real time on every change:
-* 🟢 **Green (PASSED)**: Zero errors and zero warnings. Safe to flash and power up.
-* 🔴 **Red (ERROR)**:
-  - *Duplicate Pin*: The same GPIO is mapped to two peripherals (e.g. `Pin 14 assigned to LED and Motor 1 PWM`).
-  - *ESP32 Input-Only Pin*: `GPIO 34-39` assigned as an output (these lack output transistors).
-  - *SPI Flash Pin*: `GPIO 6-11` assigned (will crash microcontroller firmware).
-  - *RP2040 ADC Range*: Battery pin assigned outside `GP26-GP28`.
-* ⚠️ **Yellow (WARNING)**:
-  - *Strapping Pin*: Encoder wired to `GPIO 0, 2, 12, 15` on ESP32 or `0, 3, 45, 46` on S3 (may prevent booting if pulled LOW at power-on).
+The **Automation Hub** streamlines deployment into a single, unified interface:
+
+1. **Client OS Auto-Detection**:
+   - Automatically detects your client OS (Ubuntu 24.04/26.04/22.04, Debian, Fedora, Arch, macOS, WSL2) and CPU architecture (`x86_64` / `arm64`).
+2. **Toolchain & Permissions Installer**:
+   - Click **`▶️ Run Command`** to automatically install PlatformIO Core, configure USB `99-platformio-udev.rules`, and add user permissions to `dialout`/`plugdev`.
+3. **ROS 2 Distribution Selector & Setup**:
+   - Select your ROS 2 distro (**Jazzy**, **Lyrical**, **Rolling**, **Humble**, or **Standalone**).
+   - Click **`▶️ Run Command`** to source underlays and compile the host `micro_ros_agent` workspace.
+4. **Automated Header Merging & Git Commit**:
+   - Click **`▶️ Run Merge & Commit`** to automatically write `config/custom/<robot>_config.h`, register in `config/config.h`, append `[env:<robot>]` to `firmware/platformio.ini`, generate the URDF xacro, and commit to an isolated Git branch (e.g. `config/<robot>`).
+   - *Note*: Both `test_motors` and `test_sensors` automatically inherit the configuration from `firmware/platformio.ini` via `extra_configs`.
+5. **Firmware Compilation & Flashing Hub**:
+   - Select target:
+     - 🏎️ **`firmware`** (Main micro-ROS robot controller)
+     - ⚙️ **`test_motors`** (Sequential motor direction & encoder RPM tester)
+     - 🧭 **`test_sensors`** (Standalone I2C scanner & real-time telemetry readout)
+     - 🧭 **`bno085_cal`** (BNO085 IMU calibration)
+   - Click **`🔨 Run Build`** to compile or **`⚡ Flash MCU`** to upload directly to your connected microcontroller.
+   - Click **`🚀 Run Full Deploy`** to execute the end-to-end deployment lifecycle.
+6. **Live Interactive Terminal Console**:
+   - Displays real-time streaming `stdout` and `stderr` from all command executions with color highlights, timestamps, and process abort control (**`⏹️ Stop Process`**).
+7. **Browser Web Serial Console**:
+   - Direct in-browser serial monitor at 115200 baud to view live odometry, IMU, and sensor packets over USB CDC.
+
+---
+
+## 4. Hardware Diagnostic Utilities
+
+Before launching full ROS 2 navigation stacks, verify your wiring and sensors with the two standalone test utilities:
+
+### 1. `test_motors` (Motor & Encoder Diagnostics)
+```bash
+cd test_motors
+export ROS_DISTRO=jazzy
+pio run -e <your_board> -t upload --upload-port /dev/ttyACM0
+```
+- Sequences each motor individually: runs Motor 1 forward for 8s, then reverse, then moves to Motor 2, Motor 3, Motor 4.
+- Prints real-time RPM, direction, stopping distance, and calculated linear velocity to the serial console (115200 baud).
+
+### 2. `test_sensors` (Sensor Diagnostics & I2C Scanner)
+```bash
+cd test_sensors
+export ROS_DISTRO=jazzy
+pio run -e <your_board> -t upload --upload-port /dev/ttyACM0
+```
+- Scans I2C addresses `0x03` to `0x77`, displaying all discovered sensors.
+- Streams real-time 6-DOF/9-DOF orientation, acceleration, magnetic field vectors, analog battery voltage, and sonar distance.
 
 ---
 
 ## 5. Exporting & Deploying Generated Code
 
 ### Artifact Preview Tabs
-The code generator tab in the lower-right provides real-time previews:
 1. **`C++ Header`**: Complete C++ configuration (`<robot_name>_config.h`) ready for `config/custom/`.
 2. **`PlatformIO`**: Ready-to-use build environment block for `firmware/platformio.ini`.
 3. **`ROS 2 URDF`**: Precise geometry xacro properties file for ROS 2 robot state publisher and Nav2 footprint.
 4. **`Wiring Chart`**: Formatted markdown table mapping each physical wire from your MCU to the motor driver, encoder, IMU, and battery divider.
-5. **`Spec JSON`**: The complete, portable JSON specification.
+5. **`Deploy Script`**: Complete, self-contained `deploy_robot.sh` bash script.
+6. **`Spec JSON`**: Portable JSON specification.
 
 ### One-Click Actions
 - **📋 Copy**: Copies the active artifact code to your clipboard with a confirmation toast.
-- **💾 Download**: Downloads the active file with the proper extension (`.h`, `.ini`, `.xacro`, `.md`, `.json`).
+- **💾 Download**: Downloads the active file (`.h`, `.ini`, `.xacro`, `.md`, `.sh`, `.json`).
 - **📥 Export Spec**: Exports the full specification as `<robot_name>_spec.json`.
-- **📤 Import JSON**: Drag or select any existing `spec.json` to instantly reload and resume editing.
+- **📤 Import JSON**: Drag or select any existing `spec.json` to reload and resume editing.
 
 ---
 
 ## 6. Advanced: AI-Assisted CLI & LLM Prompting
 
-While the **Interactive Web UI** is the recommended visual tool for beginners and everyday robot building, advanced users and automated CI/CD pipelines can also use the backend Python CLI engine and LLM prompt templates:
-
+For headless servers and CI/CD pipelines:
 * **Command-Line Validator & Generator**:
   ```bash
-  python3 tools/robot_config_engine/generate_config.py --spec examples/scout_pico2.json
+  python3 tools/robot_config_engine/generate_config.py tools/robot_config_engine/examples/scout_pico2.json --merge --commit
   ```
-* **Automated Batch Processing**:
-  You can pass any custom JSON specification to automatically validate safety rules, write C++ headers to `config/custom/`, inject PlatformIO environments into `firmware/platformio.ini`, and generate ROS 2 URDF xacros.
-* **LLM Prompts**:
-  You can ask an AI Assistant (such as Gemini or ChatGPT) to design a robot specification JSON from natural language hardware descriptions.
 
 For complete CLI documentation and LLM prompt templates, see the [[CLI Configuration Engine Reference|Robot-Config-Engine-Tutorial]].
 
@@ -170,6 +193,6 @@ For complete CLI documentation and LLM prompt templates, see the [[CLI Configura
 * [[Recommended MCU (Pico 2)|Home#recommended-mcu-for-beginners--pico2-pico]]
 * [[Motor Drivers (L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]
 * [[Supported Sensors|Home#supported-sensors]]
-* [[I/O Pin Assignments|Home#io-pins-assignment]]
+* [[Hardware Diagnostic Tools|Home#hardware-diagnostic-utilities-test_motors--test_sensors]]
 * [[Troubleshooting Guide|Home#troubleshooting-guide]]
 * [[CLI Engine Reference|Robot-Config-Engine-Tutorial]]
