@@ -147,12 +147,29 @@ The code generator tab in the lower-right provides real-time previews:
 
 ---
 
-## 6. Navigation
+## 6. Advanced: AI-Assisted CLI & LLM Prompting
+
+While the **Interactive Web UI** is the recommended visual tool for beginners and everyday robot building, advanced users and automated CI/CD pipelines can also use the backend Python CLI engine and LLM prompt templates:
+
+* **Command-Line Validator & Generator**:
+  ```bash
+  python3 tools/robot_config_engine/generate_config.py --spec examples/scout_pico2.json
+  ```
+* **Automated Batch Processing**:
+  You can pass any custom JSON specification to automatically validate safety rules, write C++ headers to `config/custom/`, inject PlatformIO environments into `firmware/platformio.ini`, and generate ROS 2 URDF xacros.
+* **LLM Prompts**:
+  You can ask an AI Assistant (such as Gemini or ChatGPT) to design a robot specification JSON from natural language hardware descriptions.
+
+For complete CLI documentation and LLM prompt templates, see the [[CLI Configuration Engine Reference|Robot-Config-Engine-Tutorial]].
+
+---
+
+## 7. Navigation
 
 * [[← Back to Linorobot2 Wiki Home|Home]]
-* [[CLI Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]
 * [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]
 * [[Motor Drivers|Home#motor-driver-configuration--use_bts7960_motor_driver---recommended]]
 * [[Supported Sensors|Home#supported-sensors]]
 * [[I/O Pin Assignments|Home#io-pins-assignment]]
 * [[Troubleshooting Guide|Home#troubleshooting-guide]]
+* [[CLI Engine Reference|Robot-Config-Engine-Tutorial]]
