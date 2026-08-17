@@ -1451,12 +1451,18 @@ BTW, you can not execute commands with cut-and-paste in ubuntu 20.04 terminal. Y
 
 ### AI-Assisted Robot Configuration Engine (Recommended)
 
-Instead of editing C++ configuration headers and PlatformIO environments by hand, use the automated **[[AI Robot Configuration Engine|Robot-Config-Engine-Tutorial]]** (`tools/robot_config_engine/`). It automatically:
-- Validates pin allocations and prevents ESP32 strapping pin boot hazards.
-- Calculates wheel circumferences, maximum velocities (with 85% PID headroom), and ticks per meter.
-- Generates `config/custom/<robot>_config.h`, `firmware/platformio.ini` environment sections, and ROS 2 `urdf/<robot>_properties.urdf.xacro` automatically from a single JSON specification.
+Instead of editing C++ configuration headers and PlatformIO environments by hand, use the automated **[[AI Robot Configuration Engine|Robot-Config-Engine-Tutorial]]** (`tools/robot_config_engine/`).
 
-See the complete **[[AI Robot Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]** for step-by-step instructions and LLM prompt templates.
+You can configure your robot via:
+- **🌐 Interactive Web UI** (`tools/robot_config_engine/web/`): 100% client-side visual configurator with real-time kinematics HUD, electrical safety inspector, smart MCU pin auto-allocator, and multi-artifact code generator.
+- **💻 Python CLI Engine** (`tools/robot_config_engine/generate_config.py`): Automated command-line validator and code generator from JSON specifications.
+
+The engine automatically:
+- Validates pin allocations and blocks duplicate assignments, ESP32 input-only GPIOs, SPI flash pins, and RP2040 ADC bounds.
+- Computes kinematics, wheel circumferences, maximum linear/angular velocities (with 85% PID headroom), and ticks per meter.
+- Generates production-ready `config/custom/<robot>_config.h`, `firmware/platformio.ini` environments, ROS 2 `urdf/<robot>_properties.urdf.xacro`, and wiring charts.
+
+See the complete **[[AI Robot Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]** for the full Web UI guide, step-by-step instructions, and LLM prompt templates.
 
 ### Manual Custom Configuration
 
