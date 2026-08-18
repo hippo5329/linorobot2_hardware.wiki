@@ -123,14 +123,13 @@ The **Automation Hub** streamlines deployment into a single, unified interface:
 4. **Automated Header Merging & Git Commit**:
    - Click **`▶️ Run Merge & Commit`** to automatically write `config/custom/<robot>_config.h`, register in `config/config.h`, append `[env:<robot>]` to `firmware/platformio.ini`, generate the URDF xacro, and commit to an isolated Git branch (e.g. `config/<robot>`).
    - *Note*: Both `test_motors` and `test_sensors` automatically inherit the configuration from `firmware/platformio.ini` via `extra_configs`.
-5. **Firmware Compilation & Flashing Hub**:
-   - Select target:
-     - 🏎️ **`firmware`** (Main micro-ROS robot controller)
-     - ⚙️ **`test_motors`** (Sequential motor direction & encoder RPM tester)
-     - 🧭 **`test_sensors`** (Standalone I2C scanner & real-time telemetry readout)
-     - 🧭 **`bno085_cal`** (BNO085 IMU calibration)
-   - Click **`🔨 Run Build`** to compile or **`⚡ Flash MCU`** to upload directly to your connected microcontroller.
-   - Click **`🚀 Run Full Deploy`** to execute the end-to-end deployment lifecycle.
+5. **🚀 Direct 1-Click Microcontroller Uploads & Compilation Hub**:
+   - **Direct 1-Click Upload Buttons**: Instantly flash any diagnostics or robot firmware directly from the browser:
+     - 🧭 **`Upload test_sensors`**: Compiles and flashes I2C scanner & real-time telemetry readout.
+     - ⚙️ **`Upload test_motors`**: Compiles and flashes sequential motor & CPR tester.
+     - 📈 **`Upload test_acc`**: Compiles and flashes dynamic acceleration profiler.
+     - 🏎️ **`Upload firmware`**: Compiles and flashes main micro-ROS robot motor controller.
+   - Click **`🔨 Run Build`** to compile without flashing, or **`🚀 Run Full Deploy`** to execute the complete end-to-end deployment lifecycle.
 6. **Live Interactive Terminal Console**:
    - Displays real-time streaming `stdout` and `stderr` from all command executions with color highlights, timestamps, and process abort control (**`⏹️ Stop Process`**).
 7. **Browser Web Serial Console**:
