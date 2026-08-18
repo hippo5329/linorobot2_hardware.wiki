@@ -60,6 +60,20 @@ Open your browser to **`http://localhost:8000/?tab=tab-automation&artifact=tab-c
 
 ---
 
+## 📚 Essential Guides & Project Documentation
+
+Explore our comprehensive documentation suite for configuring, developing, and deploying Linorobot2 hardware:
+
+| Guide / Page | Description | Key Focus |
+| :--- | :--- | :--- |
+| 🌐 **[Web UI Configuration Studio Guide](Web-UI-Tutorial)** | Interactive 5-tab browser studio for configuring and deploying robot firmware. | Live kinematics HUD, electrical safety inspector, MCU pin auto-allocator, 1-click build & flash. |
+| 🛠️ **[Development & Contribution Guide](Development-Guide)** | Official development standards, coding styles, and verification procedures. | ROS 2 coding style (strict zero trailing whitespace), 2-tier repository model, stable branch protection, multi-distro micro-ROS. |
+| 📋 **[Changelog & Release Notes](Change-Log)** | Detailed chronological record of all features, enhancements, and upstream PRs. | Hardware diagnostics (`test_sensors`, `test_motors`, `test_acc`), Pico 4WD pinout, battery/range telemetry. |
+| 📌 **[Roadmap & Ongoing Plan](Roadmap-and-TODO)** | Active sprint goals, firmware latency optimization plans, and upcoming features. | Real-time latency profiling, dual-core / FreeRTOS task separation, in-browser Web Serial live plotting. |
+| 🤖 **[AI Configuration Engine Tutorial](Robot-Config-Engine-Tutorial)** | Command-line toolchain and automated multi-artifact code generation. | JSON schema validation, C++ header generation, PlatformIO environments, URDF Xacro generation. |
+
+---
+
 ## 💡 How It Works
 
 The micro-ROS robot microcontroller firmware acts as the low-level motor controller and sensor interface for ROS 2:
