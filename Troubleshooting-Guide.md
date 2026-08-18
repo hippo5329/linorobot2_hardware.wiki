@@ -8,18 +8,17 @@ This troubleshooting guide provides solutions to real-world issues, error codes,
 
 ```mermaid
 flowchart TD
-    Root["🛠️ Linorobot2 Hardware Diagnostic Decision Tree"]
+    Root["🛠️ Linorobot2 Hardware Diagnostic Flowchart"]
+    Root ==> Comms["1️⃣ micro-ROS Agent & Serial Comms<br/>Permission Denied • Baud Rate Mismatch • Port Locking"]
+    Comms ==> Flash["2️⃣ Flashing & Bootloader Recovery<br/>BOOT Button Sequence • udev Rules • BOOTSEL Reset"]
+    Flash ==> Power["3️⃣ ESP32 Strapping Pins & Boot Hangs<br/>GPIO 0, 2, 12, 15 Flash Voltage Collisions"]
+    Power ==> Sensors["4️⃣ IMU Orientation & I2C Bus Detection<br/>test_sensors Scanner • BNO085 50Hz Polling Starvation"]
+    Sensors ==> Motors["5️⃣ Motor Inversion & CPR Tuning<br/>test_motors Diagnostic • Odometry Direction Verification"]
+    Motors ==> Sonar["6️⃣ Sonar 3.3V Safety & Latency Spikes<br/>3.3V Wide Voltage Sensors • pulseIn 1s Timeout Hangs"]
+    Sonar ==> Nav["7️⃣ ROS 2 TF & SLAM Bringup<br/>robot_description • Odom Transform Tree Broadcast"]
+    Nav ==> Build["8️⃣ PlatformIO Build Errors<br/>ROS_DISTRO Environment Detection • KeyError Resolution"]
 
-    Root ==> Comms["1️⃣ micro-ROS Agent & Serial Comms<br/>Permission Denied, Baud Rate, Port Lock"]
-    Root ==> Flash["2️⃣ Flashing & Bootloader Recovery<br/>BOOT Button, udev Rules, BOOTSEL"]
-    Root ==> Power["3️⃣ ESP32 Strapping Pins & Boot Hangs<br/>GPIO 0, 2, 12, 15 Flash Voltage Collisions"]
-    Root ==> Sensors["4️⃣ IMU Orientation & I2C Bus Detection<br/>test_sensors Scanner, BNO085 Starvation"]
-    Root ==> Motors["5️⃣ Motor Inversion & CPR Tuning<br/>test_motors Diagnostic, Odometry Inversion"]
-    Root ==> Sonar["6️⃣ Sonar 3.3V Safety & Latency Spikes<br/>3.3V Wide Voltage, pulseIn 1s Timeout"]
-    Root ==> Nav["7️⃣ ROS 2 TF & SLAM Bringup<br/>robot_description, Odom Transform Tree"]
-    Root ==> Build["8️⃣ PlatformIO Build Errors<br/>ROS_DISTRO Detection, KeyError"]
-
-    classDef rootNode fill:#1e1b4b,stroke:#818cf8,stroke-width:3px,color:#ffffff,font-size:17px,font-weight:bold;
+    classDef rootNode fill:#1e1b4b,stroke:#818cf8,stroke-width:3px,color:#ffffff,font-size:16px,font-weight:bold;
     classDef commsNode fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:14px,font-weight:bold;
     classDef flashNode fill:#701a75,stroke:#e879f9,stroke-width:2px,color:#fdf4ff,font-size:14px,font-weight:bold;
     classDef powerNode fill:#7c2d12,stroke:#fb923c,stroke-width:2px,color:#fff7ed,font-size:14px,font-weight:bold;
