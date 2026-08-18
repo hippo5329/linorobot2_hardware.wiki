@@ -37,10 +37,20 @@ flowchart TD
     class Sonar sonarNode;
     class Nav navNode;
     class Build buildNode;
+
+    click Comms href "#comms" "Jump to micro-ROS Agent & Serial Comms Troubleshooting"
+    click Flash href "#flashing" "Jump to Flashing & Bootloader Recovery"
+    click Power href "#strapping" "Jump to ESP32 Strapping Pins & Boot Hangs"
+    click Sensors href "#sensors" "Jump to IMU Orientation & I2C Bus Detection"
+    click Motors href "#motors" "Jump to Motor Inversion & CPR Tuning"
+    click Sonar href "#sonar" "Jump to Sonar 3.3V Safety & Latency Spikes"
+    click Nav href "#nav" "Jump to ROS 2 TF & SLAM Bringup"
+    click Build href "#build" "Jump to PlatformIO Build Errors"
 ```
 
 ---
 
+<a id="comms"></a>
 ## 1. micro-ROS Agent Connection Failures (`[termios] error` / Session Timeout / No Topics)
 
 ### Symptoms:
@@ -74,6 +84,7 @@ flowchart TD
 
 ---
 
+<a id="flashing"></a>
 ## 2. Microcontroller Upload & Flashing Errors (`Failed to connect to ESP32`)
 
 ### Symptoms:
@@ -93,6 +104,7 @@ flowchart TD
 
 ---
 
+<a id="strapping"></a>
 ## 3. ESP32 Boot Hangs & Strapping Pin Collisions (GPIO 0, 2, 12, 15)
 
 ### Symptoms:
@@ -110,6 +122,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 
 ---
 
+<a id="sensors"></a>
 ## 4. IMU Orientation, Magnetometer & BNO085 I2C Starvation
 
 ### Symptoms:
@@ -131,6 +144,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 
 ---
 
+<a id="motors"></a>
 ## 5. Motor Spinning Inversion & Incorrect Odometry Direction
 
 ### Symptoms:
@@ -154,6 +168,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 
 ---
 
+<a id="sonar"></a>
 ## 6. Ultrasonic Range Finder (HC-SR04) Hangs & Electrical Safety
 
 ### Symptoms:
@@ -172,6 +187,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 
 ---
 
+<a id="nav"></a>
 ## 7. SLAM / Nav2 Pausing (`[joint_state_publisher]: Waiting for robot_description`)
 
 ### Symptoms:
@@ -183,6 +199,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 
 ---
 
+<a id="build"></a>
 ## 8. PlatformIO Build Error: `KeyError: ''` or `Unknown environment names`
 
 ### Symptoms:
