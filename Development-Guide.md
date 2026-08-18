@@ -29,6 +29,8 @@ To combine rapid innovation with upstream stability, development follows a two-t
 - **Upstream PR Workflow (`linorobot/linorobot2_hardware`)**:
   - Upstream contributions are staged on dedicated `upstream-pr/<feature-name>` branches.
   - Each PR branch is squashed into **1 single atomic commit** on top of upstream `lino/jazzy` (or `lino/master`).
+  - **Forced Rebase Policy**: Force-rebasing PR branches (`git push --force origin <pr-branch>`) is explicitly **allowed and standard practice** whenever rebasing onto updated upstream targets or squashing review iterations.
+  - **Branch Pruning Policy**: PR branches are **pruned and deleted regularly** from all remotes (`origin`, `baobao`) once accepted and merged upstream to keep repositories clean and uncluttered.
   - Commit messages follow standard Conventional Commits (`feat(tools): ...`, `fix(firmware): ...`, `docs: ...`).
   - Co-authorship credits are included where applicable (`Co-authored-by: Paul Bouchier <paul.bouchier@gmail.com>`).
 
