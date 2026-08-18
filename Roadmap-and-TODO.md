@@ -7,23 +7,50 @@ This document tracks active development objectives, upcoming milestones, priorit
 ## 🧭 High-Level Milestones
 
 ```mermaid
-gantt
-    title Linorobot2 Hardware Development Roadmap
-    dateFormat  YYYY-MM-DD
-    section Phase 1: Upstream Sync & Web UI
-    Modular .ino & Diagnostics Suite           :done,    des1, 2026-08-01, 2026-08-15
-    AI Config Engine & Web UI Studio          :done,    des2, 2026-08-10, 2026-08-18
-    Smart Pinout & Pico 4WD Presets           :done,    des3, 2026-08-16, 2026-08-19
-    section Phase 2: Firmware Latency & Optimization
-    Gendrv Hardware Latency Profiling         :active,  des4, 2026-08-19, 2026-08-25
-    Dual-Core / FreeRTOS Task Offloading       :         des5, 2026-08-21, 2026-09-01
-    Non-blocking Sensor State Machines         :         des6, 2026-08-24, 2026-09-05
-    section Phase 3: Web UI & Tooling Upgrades
-    Web Serial In-Browser Live Plotter        :         des7, 2026-09-01, 2026-09-15
-    Interactive 3D URDF Robot Preview         :         des8, 2026-09-10, 2026-09-25
-    section Phase 4: Advanced Hardware & CI
-    Intelligent UART/CAN Motor Drivers        :         des9, 2026-09-20, 2026-10-10
-    Automated HIL Hardware Test Matrix        :         des10, 2026-10-01, 2026-10-20
+flowchart TD
+    subgraph P1["🚀 Phase 1: Upstream Sync & Web Studio (Completed)"]
+        direction LR
+        P1_1["✅ Modular .ino<br/>Arduino IDE & PlatformIO"]
+        P1_2["✅ Diagnostics Suite<br/>test_sensors • test_motors • test_acc"]
+        P1_3["✅ Web Config Studio<br/>5-Tab Studio • Live Kinematics HUD"]
+        P1_4["✅ Pico W & Pico 2 W<br/>Infineon WiFi OTA & Syslog"]
+        P1_1 ==> P1_2 ==> P1_3 ==> P1_4
+    end
+
+    subgraph P2["⚡ Phase 2: Firmware Latency & Dual-Core (Active Sprint)"]
+        direction LR
+        P2_1["🟡 Latency Profiling<br/>micros() Control Loop Timing"]
+        P2_2["⚙️ Dual-Core FreeRTOS<br/>Core 0 Motor PID • Core 1 IMU/WiFi"]
+        P2_3["📡 Non-blocking Sensors<br/>BNO085 & Sonar State Machines"]
+        P2_1 ==> P2_2 ==> P2_3
+    end
+
+    subgraph P3["🌐 Phase 3: Web UI & Tooling Upgrades (Upcoming)"]
+        direction LR
+        P3_1["📊 Web Serial Plotter<br/>In-Browser Real-Time Telemetry"]
+        P3_2["🤖 3D URDF Robot Preview<br/>Three.js Kinematics Visualizer"]
+        P3_3["🎯 PID Auto-Tuner<br/>Step Response Profiler"]
+        P3_1 ==> P3_2 ==> P3_3
+    end
+
+    subgraph P4["🛡️ Phase 4: Advanced Hardware & HIL CI (Planned)"]
+        direction LR
+        P4_1["🔌 Smart Bus Drivers<br/>CAN bus & Modbus Servo Integration"]
+        P4_2["🧪 HIL Hardware Test Matrix<br/>Automated Hardware-in-the-Loop CI"]
+        P4_1 ==> P4_2
+    end
+
+    P1 ===> P2 ===> P3 ===> P4
+
+    classDef p1Header fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:13px,font-weight:bold;
+    classDef p2Header fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb,font-size:13px,font-weight:bold;
+    classDef p3Header fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:13px,font-weight:bold;
+    classDef p4Header fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:13px,font-weight:bold;
+
+    class P1_1,P1_2,P1_3,P1_4 p1Header;
+    class P2_1,P2_2,P2_3 p2Header;
+    class P3_1,P3_2,P3_3 p3Header;
+    class P4_1,P4_2 p4Header;
 ```
 
 ---
@@ -58,53 +85,48 @@ gantt
 
 #### 2. Dual-Core & FreeRTOS Architecture Optimization
 - **Target Boards**: RP2040/RP2350 (Core 0/Core 1), ESP32/ESP32-S3 (FreeRTOS dual-core).
-- **Objective**: Decouple high-frequency motor PID control from sensor acquisition.
+- **Objective**: Decouple motor control loop from communication and sensor polling to ensure deterministic 50Hz control cycles.
 - **Action Items**:
-  - [ ] Offload I2C IMU polling (BNO085/MPU6050) and Sonar readings to Core 1 / background FreeRTOS task.
-  - [ ] Keep Core 0 dedicated strictly to high-priority motor PID control (50Hz–100Hz) and encoder counting.
-  - [ ] Implement thread-safe ring buffers / mutex-guarded state structs for inter-core communication.
-  - [ ] Convert ultrasonic HC-SR04 distance measurement to a non-blocking interrupt/timer state machine (eliminating blocking `pulseIn()` calls).
+  - [ ] Dedicate Core 0 exclusively to high-frequency motor PID computation, encoder counting, and hardware PWM generation.
+  - [ ] Offload I2C IMU polling, sonar reading, micro-ROS agent transport, Syslog telemetry, and OTA server to Core 1.
+  - [ ] Use thread-safe double buffering or atomic spinlocks for shared motor command and odometry states.
+
+#### 3. Non-Blocking Sensor Drivers & Starvation Prevention
+- **Target Sensors**: BNO085/BNO080 IMU, HC-SR04 ultrasonic sonar, INA219 battery monitor.
+- **Objective**: Eliminate all blocking delays (`pulseIn()`, I2C wait loops) in sensor routines.
+- **Action Items**:
+  - [ ] Replace blocking HC-SR04 `pulseIn()` with timer interrupt / input capture echo measurement.
+  - [ ] Optimize BNO085 I2C burst reads to avoid starving sensor fusion state machine.
 
 ---
 
-### 🔵 Planned / Next Up
+### 🔵 Upcoming Features & Next Sprints
 
-#### 1. Web UI In-Browser Web Serial Diagnostics & Live HUD
-- **Objective**: Allow users to calibrate and diagnose robots directly inside the browser using the Web Serial API without opening external terminal programs.
-- **Action Items**:
-  - [ ] Add Web Serial connect button in Web UI Tab 5 (Automation Hub).
-  - [ ] Stream real-time motor velocity, PID error curves, and IMU Euler angles directly to interactive Canvas charts.
-  - [ ] Add 1-click calibration trigger (`spin`, `sample`) directly from browser interface.
+#### 1. In-Browser Web Serial Live Plotting & Telemetry Studio
+- **Scope**: Direct browser-to-robot Web Serial connection via Web Serial API in Tab 5.
+- **Features**:
+  - Real-time oscilloscope-style plotting of motor RPM, target velocity, and PWM duty cycles.
+  - Real-time 3D orientation visualization from live IMU quaternions.
+  - One-click PID parameter tuning with live step-response graphs.
 
-#### 2. Interactive 3D Robot Model Preview (Web UI Tab 1)
-- **Objective**: Provide a real-time 3D visual preview of the robot chassis, wheels, and sensors as geometry dimensions are edited.
-- **Action Items**:
-  - [ ] Integrate lightweight Three.js renderer into Tab 1 (Physical Geometry).
-  - [ ] Render 2WD / 4WD / Mecanum chassis dynamically based on entered track width, wheelbase, and wheel diameter.
-  - [ ] Visualize sensor placement coordinates and LiDAR scan clearance.
+#### 2. Three.js 3D Robot URDF Visualizer
+- **Scope**: Interactive 3D robot preview in Tab 1 (Chassis & Kinematics).
+- **Features**:
+  - Live 3D model rendering matching user-specified wheelbase, track width, wheel diameter, and chassis clearance.
+  - Visual wheel rotation and steering kinematics preview.
 
-#### 3. PID Auto-Tuning Wizard
-- **Objective**: Automated velocity PID parameter identification ($K_p$, $K_i$, $K_d$).
-- **Action Items**:
-  - [ ] Implement Ziegler-Nichols step-response diagnostic routine in `test_motors`.
-  - [ ] Output suggested PID gains directly to Web UI and configuration header.
+#### 3. Hardware-in-the-Loop (HIL) Automated Testing Matrix
+- **Scope**: Dedicated hardware test bench running continuous automated integration tests on real MCUs.
+- **Features**:
+  - Automated physical flashing and verification across RP2040, RP2350, ESP32, and ESP32-S3 targets on each pull request.
 
 ---
 
-### 🟣 Backlog & Research Ideas
+## 🧭 Navigation
 
-#### 1. Intelligent Serial & CAN Bus Motor Drivers
-- Support UART and CAN bus motor controllers (e.g., ODrive, Robomaster C620/M3508, MKS SERVO42C) alongside PWM drivers.
-- Direct velocity and torque control via packetized serial communication.
-
-#### 2. Hardware-in-the-Loop (HIL) Automated CI Matrix
-- Connect physical bench testing microcontrollers (ESP32 / Pico 2) to dedicated self-hosted CI runners.
-- Automatically flash and verify firmware build artifacts against real microcontrollers on every pull request.
-
----
-
-## 🤝 Review & Feedback Process
-
-This roadmap is reviewed and updated after each development cycle. To suggest features or report architecture improvements:
-1. File an issue on [hippo5329/linorobot2_hardware](https://github.com/hippo5329/linorobot2_hardware/issues).
-2. Propose implementation details in the [Development Guide](Development-Guide).
+* [[Home]]
+* [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
+* [[🛠️ Development Guide|Development-Guide]]
+* [[📋 Changelog|Change-Log]]
+* [[🛠️ Troubleshooting Guide|Troubleshooting-Guide]]
+* [[🤖 AI Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]

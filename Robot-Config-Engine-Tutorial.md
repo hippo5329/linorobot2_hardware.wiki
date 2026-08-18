@@ -23,26 +23,34 @@ Configuring a custom mobile robot manually often leads to subtle hardware and so
 
 ```mermaid
 flowchart TD
-    subgraph Input_Modes [Configuration Input]
-        W["🌐 Interactive Web UI\n(tools/robot_config_engine/web/)"]
-        C["💻 JSON Specification\n(spec.json)"]
+    subgraph Input_Modes ["📥 Configuration Input Modes"]
+        W["🌐 Interactive Web UI<br/>(tools/robot_config_engine/web/)"]
+        C["💻 JSON Specification<br/>(spec.json Schema)"]
     end
 
-    subgraph Core_Engine [Validation & Physics Engine]
-        V["validator.py / app.js\n(Hardware Safety Rules)"]
-        K["Kinematics & Physics Engine\n(85% Headroom, Ticks/m, Angular Speed)"]
+    subgraph Core_Engine ["⚙️ Validation & Kinematics Engine"]
+        V["🛡️ Hardware Safety Validator<br/>(validator.py • Strapping / ADC Rules)"]
+        K["📐 Kinematics & Physics Engine<br/>(85% Headroom • Ticks/m • Max Speed)"]
     end
 
-    subgraph Generated_Artifacts [Generated Production Artifacts]
-        D1["config/custom/<robot_name>_config.h\n(C++ Firmware Header)"]
-        D2["platformio_section.ini\n(PlatformIO Target Snippet)"]
-        D3["<robot_name>_properties.urdf.xacro\n(ROS 2 Robot Description)"]
-        D4["wiring_table.md\n(Hardware Wiring & Pinout Chart)"]
+    subgraph Generated_Artifacts ["📦 Generated Production Artifacts"]
+        D1["📄 C++ Firmware Header<br/>(config/custom/&lt;robot&gt;_config.h)"]
+        D2["🔧 PlatformIO Environment<br/>(platformio_section.ini)"]
+        D3["🤖 ROS 2 URDF Description<br/>(&lt;robot&gt;_properties.urdf.xacro)"]
+        D4["📋 Hardware Pinout Table<br/>(wiring_table.md)"]
     end
 
-    W --> V & K
-    C --> V & K
-    V & K --> D1 & D2 & D3 & D4
+    W ==> V & K
+    C ==> V & K
+    V & K ==> D1 & D2 & D3 & D4
+
+    classDef inputStyle fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:13px,font-weight:bold;
+    classDef engineStyle fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:13px,font-weight:bold;
+    classDef artifactStyle fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:13px,font-weight:bold;
+
+    class W,C inputStyle;
+    class V,K engineStyle;
+    class D1,D2,D3,D4 artifactStyle;
 ```
 
 ---

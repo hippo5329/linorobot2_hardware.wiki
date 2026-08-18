@@ -167,19 +167,26 @@ Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.esp
 
 ```mermaid
 flowchart TD
-    W1["1. Clone linorobot2_hardware & Start Web Server (<code>python3 server.py 8000</code>)"]
-    W2["2. Select Hardware Preset or Customize Chassis / Sensors in Web UI"]
-    W3["3. Click ⚡ Smart Auto-Assign & Run 1-Click Full Deploy (Tab 5)"]
-    W4["4. Run Standalone Motor Diagnostics (<code>test_motors</code>) to Verify RPM & Direction"]
-    W5["5. Run Standalone Sensor Diagnostics (<code>test_sensors</code>) to Verify I2C Bus & IMU"]
-    W6["6. Launch micro-ROS Agent & Verify <code>/cmd_vel</code>, <code>/odom/unfiltered</code>, <code>/imu/data</code> Topics"]
-    W7["7. Bring Up Robot & Test Keyboard / Gamepad Teleoperation"]
-    W8["8. Launch Linorobot2 SLAM & Autonomous Nav2 Navigation"]
+    W1["1️⃣ Clone linorobot2_hardware & Start Web Server (<code>python3 server.py 8000</code>)"]
+    W2["2️⃣ Select Hardware Preset or Customize Chassis / Sensors in Web UI"]
+    W3["3️⃣ Click ⚡ Smart Auto-Assign & Run 1-Click Full Deploy (Tab 5)"]
+    W4["4️⃣ Run Standalone Motor Diagnostics (<code>test_motors</code>) to Verify RPM & Direction"]
+    W5["5️⃣ Run Standalone Sensor Diagnostics (<code>test_sensors</code>) to Verify I2C Bus & IMU"]
+    W6["6️⃣ Launch micro-ROS Agent & Verify <code>/cmd_vel</code>, <code>/odom/unfiltered</code>, <code>/imu/data</code> Topics"]
+    W7["7️⃣ Bring Up Robot & Test Keyboard / Gamepad Teleoperation"]
+    W8["8️⃣ Launch Linorobot2 SLAM & Autonomous Nav2 Navigation"]
 
-    W1 --> W2 --> W3 --> W4 --> W5 --> W6 --> W7 --> W8
+    W1 ==> W2 ==> W3 ==> W4 ==> W5 ==> W6 ==> W7 ==> W8
 
-    classDef wfClass fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:14px;
-    class W1,W2,W3,W4,W5,W6,W7,W8 wfClass;
+    classDef stageSetup fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:14px,font-weight:bold;
+    classDef stageConfig fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb,font-size:14px,font-weight:bold;
+    classDef stageDiag fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:14px,font-weight:bold;
+    classDef stageNav fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:14px,font-weight:bold;
+
+    class W1,W2 stageSetup;
+    class W3 stageConfig;
+    class W4,W5 stageDiag;
+    class W6,W7,W8 stageNav;
 ```
 
 1. **Start the Web Configurator**: Clone `linorobot2_hardware`, start `server.py 8000`, and open the **[[🌐 Web UI Configuration Studio|Web-UI-Tutorial]]**.
