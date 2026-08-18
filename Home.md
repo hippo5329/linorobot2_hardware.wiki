@@ -586,12 +586,27 @@ For brush-less motors, ESC motor driver is often used. However, some BLDC motor 
 
 ## Supported sensors
 
-- IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, QMI8658.
+- IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, QMI8658, BNO085.
 - magnetometer - HMC5883L, AK8963, AK8975, AK09918, QMC5883L.
-- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
+- encoder - PCNT (hardware pulse counter on esp32), PIO on pico/pico2, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
-- ultrasonic - HC-SR04
+- ultrasonic - HC-SR04P / RCWL-1601 (3.3V native recommended)
 - lidar forwarder - ldlidar LD19/LD06/STL27L
+
+> [!WARNING]
+> **⚡ Critical Electrical Safety: 3.3V Logic Levels Required (Pico & ESP32 Are NOT 5V Tolerant)**
+>
+> Modern microcontrollers (**Raspberry Pi Pico / Pico 2 [RP2040/RP2350]** and **ESP32 / ESP32-S3**) operate strictly at **3.3V logic levels** and are **NOT 5V tolerant**. Applying 5V directly to any GPIO pin will permanently destroy the microcontroller:
+>
+> 1. **Ultrasonic Range Sensors (HC-SR04)**:
+>    - **DO NOT connect regular 5V HC-SR04 sensors directly** to the microcontroller. A standard 5V HC-SR04 outputs a 5V pulse on its `ECHO` pin that will fry the GPIO.
+>    - **Strongly Recommended**: Use native 3.3V-compatible sensors such as **HC-SR04P** (wide-voltage 3.3V–5V version), **RCWL-1601**, **US-100** (in 3.3V mode), or **HY-SRF05**.
+>    - *If using legacy 5V-only HC-SR04*: You **MUST** install a resistor voltage divider (e.g. 1kΩ / 2kΩ) or a logic level shifter on the `ECHO` line.
+>
+> 2. **Motor Wheel Encoders (Hall Effect & Optical)**:
+>    - **DO NOT connect encoder VCC to 5V if the encoder output pins feed directly into the MCU**.
+>    - **Strongly Recommended**: Power encoder `VCC` with **3.3V** directly from the microcontroller's 3.3V regulator output (`3V3_OUT` on Pico / `3V3` on ESP32). Almost all magnetic Hall-effect motor encoders operate reliably on 3.3V.
+>    - If using 5V-only optical encoder discs, a logic level shifter is required.
 
 A simple battery voltage monitor built with resistors voltage divider and on-chip ADC is very helpful to diagnosis motors and battery issus. When motors start running, there will be a strong current which causes the battery voltage dropped. If the voltage drops too much, it might be a system problem.
 
@@ -1945,16 +1960,26 @@ The serial monitor will show the generated calibration table.
 
 ## Ultrasonic range sensor - Optional
 
-The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
+The ultrasonic range sensor can be used to provide obstacle detection when a LiDAR is not in use or for close-range blind-spot monitoring.
 
-In esp32 configuration example, we use pin 5 for TRIG and pin 32 for ECHO.
+> [!WARNING]
+> **⚡ 3.3V Voltage Warning**: Standard 5V HC-SR04 sensors output 5V on the `ECHO` pin and **will destroy 3.3V GPIOs on Pico and ESP32** if connected directly.
+> - **Recommended**: Use native 3.3V-compatible sensors like **HC-SR04P** or **RCWL-1601**.
+> - If using legacy 5V HC-SR04, connect a 1kΩ / 2kΩ resistor voltage divider to scale the `ECHO` pin signal down to ~3.3V.
 
-    #define TRIG_PIN 5 // ultrasonic sensor HC-SR04
-    #define ECHO_PIN 32
+In the configuration header, define the trigger and echo pins:
 
-Echo Ultrasonic range
+```cpp
+#define USE_SONAR
+#define TRIG_PIN 5   // Ultrasonic sensor trigger output
+#define ECHO_PIN 32  // Ultrasonic sensor echo input (3.3V safe)
+```
 
-    ros2 topic echo /ultrasound
+Echo ultrasonic range topic:
+
+```bash
+ros2 topic echo /range/sonar
+```
 
 ## PCA9685 i2c 16ch pwm controller - Optional
 

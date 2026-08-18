@@ -128,20 +128,27 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 4. **Accurate Counts Per Revolution (CPR) Formula**:
    $$\text{CPR} = \text{Encoder PPR (Pulses Per Revolution)} \times 4 \times \text{Gearbox Ratio}$$
    *(e.g., 11 PPR encoder with a 30:1 gearbox has $\text{CPR} = 11 \times 4 \times 30 = 1320$).*
+5. **⚡ Encoder 3.3V Electrical Safety**:
+   > [!WARNING]
+   > Do **NOT** connect encoder VCC to 5V if the encoder output pins feed directly into the MCU. Modern Pico and ESP32 GPIOs are **NOT 5V-tolerant**. Always power encoder logic from the MCU's **3.3V** output pin.
 
 ---
 
-## 6. Ultrasonic Range Finder (HC-SR04) Hangs & 1-Second Loop Latency
+## 6. Ultrasonic Range Finder (HC-SR04) Hangs & Electrical Safety
 
 ### Symptoms:
 - Main control loop frequency drops drastically from 50Hz (20ms) to 1Hz (1000ms).
+- Or microcontroller GPIO fails permanently after connecting an HC-SR04 sensor.
 
-### Root Cause:
-If `#define USE_SONAR` is enabled without an HC-SR04 sensor physically connected, the `pulseIn(ECHO_PIN, HIGH)` call blocks execution until its 1-second timeout expires on every loop cycle.
-
-### Solution:
-- If no ultrasonic sensor is wired, ensure `#define USE_SONAR` is disabled in your configuration.
-- When connected, ensure `TRIG_PIN` and `ECHO_PIN` are correctly assigned, and `pinMode(ECHO_PIN, INPUT)` is active.
+### Root Causes & Solutions:
+1. **⚡ 5V Overvoltage Hazard on ECHO Pin**:
+   > [!CAUTION]
+   > Standard 5V HC-SR04 sensors output a **5V logic pulse on the `ECHO` pin** that will destroy 3.3V GPIOs on Raspberry Pi Pico and ESP32.
+   > - **Recommended**: Use native 3.3V-compatible sensors like **HC-SR04P**, **RCWL-1601**, or **US-100**.
+   > - If using legacy 5V HC-SR04, connect a 1kΩ / 2kΩ resistor voltage divider or logic level shifter to scale the `ECHO` signal down to 3.3V.
+2. **Missing Sensor Timeout (1000ms Hang)**:
+   - If `#define USE_SONAR` is enabled without an HC-SR04 sensor physically connected, `pulseIn(ECHO_PIN, HIGH)` blocks execution for 1 full second every cycle.
+   - **Fix**: Disable `#define USE_SONAR` when no physical sonar is wired.
 
 ---
 
