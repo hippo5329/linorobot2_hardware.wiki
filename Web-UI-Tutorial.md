@@ -59,20 +59,22 @@ Click any of the quick-start preset badges at the top:
 
 ---
 
-### Step 3: Set Chassis Geometry & Motors (Tab 2)
+### Step 3: Set Chassis Geometry, Motors & Dynamics (Tab 2)
 
 ![Chassis Geometry, Kinematics & Motor Driver Configuration](images/webui_drive_tab.png)
 
 1. **Wheel Diameter**: Diameter in meters (e.g. $0.080\text{ m} = 80\text{ mm}$).
 2. **Track Width**: Center-to-center lateral distance between left and right wheels in meters.
 3. **Wheelbase** *(4WD/Mecanum only)*: Center-to-center longitudinal distance between front and rear axles.
-4. **Motor Driver Type**:
+4. **Robot Total Weight *(Optional)***: Total vehicle mass in kilograms (e.g. $3.5\text{ kg}$). Used to compute vehicle inertia, maximum acceleration ($a_{max}$), and total forward thrust in the live HUD.
+5. **Motor Driver Type**:
    - **Generic 2-IN (TB6612 / L298N) — Recommended for Beginners**: Uses `PWM` (speed), `IN_A`, and `IN_B` (direction) per motor. Standard, widely supported, and highly reliable.
    - **BTS7960**: High-power 43A dual H-bridge (uses `PWM_R`, `PWM_L`, optional `EN`) for heavy-duty DC motors (>5 kg).
    - **Generic 1-IN** (Cytron MD10C / MDD10A): Uses `PWM` (speed) and `DIR` (direction) to conserve GPIO pins.
    - **ESC**: RC Electronic Speed Controller / continuous servo PWM for brushless motors.
-5. **Motor Max RPM & CPR**: Rated motor RPM and encoder Counts Per Revolution ($11\text{ PPR} \times 4 \times 30 = 1320\text{ CPR}$).
-6. **Inversion Toggles**: Check boxes to invert motor or encoder direction polarity.
+6. **Motor Max RPM & CPR**: Rated motor RPM and encoder Counts Per Revolution ($11\text{ PPR} \times 4 \times 30 = 1320\text{ CPR}$).
+7. **Motor Rated Torque & Voltage *(Optional)***: Rated or stall torque per motor (e.g. $1.5\text{ kg}\cdot\text{cm} = 0.147\text{ N}\cdot\text{m}$) and nominal motor operating voltage ($12.0\text{V}$).
+8. **Inversion Toggles**: Check boxes to invert motor or encoder direction polarity.
 
 ---
 
@@ -82,9 +84,12 @@ Click any of the quick-start preset badges at the top:
 
 1. **IMU**: Select 6-DOF or 9-DOF motion sensor (`BNO085`, `MPU6050`, `QMI8658`, `MPU9250`).
 2. **Magnetometer**: Select digital compass (`QMC5883L`, `AK09918`, `HMC5883L`) or `Fake Magnetometer`.
-3. **Battery Monitoring**:
-   - `ADC Resistor Voltage Divider`: Automatically applies the $30\text{k}\Omega / 7.5\text{k}\Omega$ voltage formula.
-   - `INA219`: High-side I2C voltage/current monitoring IC.
+3. **Battery Monitoring & Capacity Telemetry**:
+   - `ADC Resistor Voltage Divider`: Automatically applies the $30\text{k}\Omega / 7.5\text{k}\Omega$ voltage divider equation.
+   - `INA219`: High-side I2C voltage and current monitor.
+   - **Battery Rated Capacity ($Ah$)**: Configures nominal capacity (e.g. $2.2\text{ Ah}$) to populate remaining battery capacity in `sensor_msgs/msg/BatteryState` on the `/battery` ROS topic.
+   - **Nominal & Cutoff Voltages ($V$)**: Configures Nominal ($11.1\text{V}$ for 3S LiPo), Min ($9.0\text{V}$ for 0% charge), and Max ($12.6\text{V}$ for 100% charge) thresholds.
+   - **Voltage Drop Alert (DIP Ratio)**: Threshold ratio ($0.98$) to detect transient voltage sags under sudden motor acceleration loads.
 4. **Ultrasonic Range Sensor**: Publishes `sensor_msgs/msg/Range` on `/sonar` via HC-SR04 trigger/echo pins.
 
 ---
@@ -153,7 +158,17 @@ export ROS_DISTRO=jazzy
 pio run -e <your_board> -t upload --upload-port /dev/ttyACM0
 ```
 - Scans I2C addresses `0x03` to `0x77`, displaying all discovered sensors.
+- Runs a 50Hz sensor polling loop with 1Hz throttled logging (preventing BNO085 state-machine starvation) and converts orientation quaternions into Roll, Pitch, and Yaw degrees.
 - Streams real-time 6-DOF/9-DOF orientation, acceleration, magnetic field vectors, analog battery voltage, and sonar distance.
+
+### 3. `test_acc` (Dynamic Acceleration Profiler)
+```bash
+cd test_acc
+export ROS_DISTRO=jazzy
+pio run -e <your_board> -t upload --upload-port /dev/ttyACM0
+```
+- Measures velocity and acceleration curves under dynamic PWM ramp tests.
+- Computes discrete derivatives ($\Delta v / \Delta t$) into circular kinematic buffers to verify maximum robot linear acceleration.
 
 ---
 
