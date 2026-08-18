@@ -5,7 +5,7 @@
 * [[Motor Drivers (L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]
 * [[Supported Sensors|Home#supported-sensors]]
 * [[I/O Pin Assignments|Home#io-pins-assignment]]
-* [[Troubleshooting Guide|Home#troubleshooting-guide]]
+* [[🛠️ Troubleshooting Guide|Troubleshooting-Guide]]
 * [[🛠️ Development Guide|Development-Guide]]
 * [[📋 Changelog|Change-Log]]
 * [[📌 Roadmap & TODO List|Roadmap-and-TODO]]

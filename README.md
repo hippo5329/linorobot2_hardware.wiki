@@ -11,6 +11,7 @@
 
 - 🏠 **[[Home]]**: Quick start guide, recommended hardware, architecture overview, and bringup workflows.
 - 🌐 **[[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]**: Visual 5-tab browser configurator with kinematics HUD, electrical safety inspector, and smart pin auto-allocator.
+- 🛠️ **[[🛠️ Troubleshooting Guide|Troubleshooting-Guide]]**: Categorized solutions for agent connection, flashing, strapping pins, and motor/IMU tuning.
 - 🛠️ **[[🛠️ Development Guide|Development-Guide]]**: Two-tier repository model, ROS 2 coding style, and verification guidelines.
 - 📋 **[[📋 Changelog|Change-Log]]**: Major release highlights and recent component updates.
 - 📌 **[[📌 Roadmap & TODO List|Roadmap-and-TODO]]**: Active development plan and roadmap.

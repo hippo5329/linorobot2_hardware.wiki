@@ -1,0 +1,185 @@
+# 🛠️ Linorobot2 Hardware Troubleshooting Guide
+
+This troubleshooting guide provides solutions to real-world issues, error codes, and symptoms encountered during the setup, flashing, bringup, and navigation of modern Raspberry Pi Pico / Pico 2 (RP2040 / RP2350), ESP32 / ESP32-S3, and micro-ROS robotics hardware.
+
+---
+
+## 🧭 Troubleshooting Category Index
+
+```mermaid
+flowchart TD
+    Issue["Hardware or Software Issue"]
+    Issue --> Cat1["1️⃣ micro-ROS Agent & Serial Comms"]
+    Issue --> Cat2["2️⃣ Flashing & Bootloader Issues"]
+    Issue --> Cat3["3️⃣ Strapping Pins & Power Cycles"]
+    Issue --> Cat4["4️⃣ IMU Orientation & I2C Bus"]
+    Issue --> Cat5["5️⃣ Motor Inversion & CPR Tuning"]
+    Issue --> Cat6["6️⃣ Sensor Latency & Sonar Timeouts"]
+    Issue --> Cat7["7️⃣ ROS 2 TF & SLAM Bringup"]
+    Issue --> Cat8["8️⃣ PlatformIO Build Errors"]
+```
+
+---
+
+## 1. micro-ROS Agent Connection Failures (`[termios] error` / Session Timeout / No Topics)
+
+### Symptoms:
+- Running `ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0` produces:
+  ```text
+  [1737425652.773743] error    | Termios.cpp | open_port | open error [/dev/ttyACM0] -> Permission denied
+  ```
+- Or the agent starts, but prints `Waiting for agent...` continuously and fails to establish an XRCE-DDS session.
+
+### Solutions:
+1. **Fix Serial Port Permissions**: Add your Linux user account to the `dialout` and `plugdev` groups:
+   ```bash
+   sudo usermod -a -G dialout,plugdev $USER
+   ```
+   *Note: Log out and log back in (or run `newgrp dialout`) for group changes to take effect.*
+2. **Verify Correct Serial Device**:
+   - **Raspberry Pi Pico / Pico 2**: Uses USB CDC ACM (`/dev/ttyACM0` or `/dev/ttyACM1`).
+   - **ESP32 / NodeMCU / General Driver**: Uses USB-UART CP2102/CH340 (`/dev/ttyUSB0` or `/dev/ttyUSB1`).
+   - Check available serial ports:
+     ```bash
+     ls /dev/tty* | grep -E 'ACM|USB'
+     ```
+3. **Check Baud Rate Alignment**: Ensure the micro-ROS agent baud rate matches `firmware/platformio.ini` (`monitor_speed = 115200` by default):
+   ```bash
+   ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 115200
+   ```
+4. **Close Conflicting Serial Monitors**: Only **one** process can access a serial port at a time. Close Arduino IDE Serial Monitor, `screen`, `miniterm`, or previous background agent processes:
+   ```bash
+   sudo fuser -k /dev/ttyACM0
+   ```
+
+---
+
+## 2. Microcontroller Upload & Flashing Errors (`Failed to connect to ESP32`)
+
+### Symptoms:
+- PlatformIO flashing fails on ESP32 or Waveshare General Driver boards with:
+  ```text
+  A fatal error occurred: Failed to connect to ESP32: No serial data received.
+  ```
+
+### Solutions:
+1. **Hold BOOT Button**: On many ESP32 boards (and the Waveshare General Driver board), hold the physical **`BOOT`** button (pulls GPIO 0 LOW) while PlatformIO displays `Connecting........_____`, then release it once flashing starts.
+2. **Install PlatformIO udev Rules**:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/master/scripts/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
+   sudo udevadm control --reload-rules && sudo udevadm trigger
+   ```
+3. **Pico / Pico 2 Bootloader Reset**: If `picotool` fails to reset a Raspberry Pi Pico automatically over USB, unplug the cable, hold the white **`BOOTSEL`** button while reconnecting USB, then run `pio run -t upload` again.
+
+---
+
+## 3. ESP32 Boot Hangs & Strapping Pin Collisions (GPIO 0, 2, 12, 15)
+
+### Symptoms:
+- ESP32 works normally while connected to USB, but fails to boot when powered on by battery.
+- Or flashing succeeds, but upon reboot, the MCU outputs garbage characters in the serial monitor or hangs in download mode.
+
+### Root Cause:
+GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting encoder pull-up resistors or motor driver signals to GPIO 12 alters the internal flash voltage (switching from 3.3V to 1.8V), preventing SPI flash read on boot.
+
+### Solutions:
+- **Use Web UI Smart Auto-Assign**: In Tab 4 (MCU Pinout Matrix), click **`⚡ Smart Auto-Assign`** to compute conflict-free pin maps that automatically avoid all strapping pins.
+- **Safe ESP32 GPIOs for Encoders & Drivers**:
+  - `GPIO 4, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33`.
+  - *Avoid using GPIO 34, 35, 36, 39 for motor drivers (they are input-only ADC pins).*
+
+---
+
+## 4. IMU Orientation, Magnetometer & BNO085 I2C Starvation
+
+### Symptoms:
+- RViz TF frames show the robot upside down or drifting when stationary.
+- Or the BNO085 IMU reports `dataAvailable: false` and stops publishing motion data.
+
+### Solutions:
+1. **Run Standalone `test_sensors` Utility**: Flash `test_sensors` to run the built-in I2C bus scanner:
+   ```bash
+   pio run -d test_sensors -e <your_board> -t upload
+   ```
+   Verify that your IMU is detected at I2C address `0x68` (MPU6050/MPU9250) or `0x4A`/`0x4B` (BNO080/BNO085).
+2. **Verify ROS REP 103 Coordinate Orientation**:
+   - **X axis**: Forward (+)
+   - **Y axis**: Left (+)
+   - **Z axis**: Up (+)
+   - On flat ground, the Z-axis linear acceleration must read approximately **$+9.81 m/s^2$** (or $0 rad/s$ angular velocity when still).
+3. **Prevent BNO085 State-Machine Starvation**: The BNO085 sensor processor requires continuous non-blocking polling at 50Hz. Never insert blocking `delay()` calls into the main control loop.
+
+---
+
+## 5. Motor Spinning Inversion & Incorrect Odometry Direction
+
+### Symptoms:
+- When sending forward `/cmd_vel` (`linear.x: 0.2`), one wheel spins backward, causing the robot to spin in place.
+- Or wheel odometry values on `/odom/unfiltered` decrease instead of increasing during forward motion.
+
+### Solutions:
+1. **Run `test_motors` Diagnostic Utility**:
+   ```bash
+   pio run -d test_motors -e <your_board> -t upload
+   ```
+   The utility spins Motor 1 through Motor 4 forward sequentially for 3 seconds each.
+2. **Invert Motor Direction**: If Motor 1 spins backward, set `MOTOR1_INV true` in your configuration header.
+3. **Invert Encoder Direction**: If the motor spins forward but the reported RPM/speed is negative, set `MOTOR1_ENCODER_INV true`.
+4. **Accurate Counts Per Revolution (CPR) Formula**:
+   $$\text{CPR} = \text{Encoder PPR (Pulses Per Revolution)} \times 4 \times \text{Gearbox Ratio}$$
+   *(e.g., 11 PPR encoder with a 30:1 gearbox has $\text{CPR} = 11 \times 4 \times 30 = 1320$).*
+
+---
+
+## 6. Ultrasonic Range Finder (HC-SR04) Hangs & 1-Second Loop Latency
+
+### Symptoms:
+- Main control loop frequency drops drastically from 50Hz (20ms) to 1Hz (1000ms).
+
+### Root Cause:
+If `#define USE_SONAR` is enabled without an HC-SR04 sensor physically connected, the `pulseIn(ECHO_PIN, HIGH)` call blocks execution until its 1-second timeout expires on every loop cycle.
+
+### Solution:
+- If no ultrasonic sensor is wired, ensure `#define USE_SONAR` is disabled in your configuration.
+- When connected, ensure `TRIG_PIN` and `ECHO_PIN` are correctly assigned, and `pinMode(ECHO_PIN, INPUT)` is active.
+
+---
+
+## 7. SLAM / Nav2 Pausing (`[joint_state_publisher]: Waiting for robot_description`)
+
+### Symptoms:
+- `linorobot2_bringup` launches, but SLAM or Nav2 navigation does not start. RViz reports missing transform from `odom` to `base_link`.
+
+### Solution:
+- The ROS 2 Navigation stack requires an initial pose estimate (or active SLAM node publishing `map ➔ odom`).
+- Ensure the generated URDF Xacro file from the Web UI (`tools/robot_config_engine/generate_config.py --merge`) is installed in your robot description package so `robot_state_publisher` can broadcast the full transform tree.
+
+---
+
+## 8. PlatformIO Build Error: `KeyError: ''` or `Unknown environment names`
+
+### Symptoms:
+```text
+Configuring rpipico2 with transport serial
+KeyError: ''
+File ".../platformio/builder/main.py", line 173
+```
+
+### Solution:
+This error occurs when `board_microros_distro` cannot be detected from the environment.
+- Export your ROS 2 distribution before building:
+  ```bash
+  export ROS_DISTRO=jazzy
+  ```
+- Or specify `board_microros_distro = jazzy` in `firmware/platformio.ini`.
+
+---
+
+## 🧭 Navigation
+
+* [[Home]]
+* [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
+* [[🛠️ Development Guide|Development-Guide]]
+* [[📋 Changelog|Change-Log]]
+* [[📌 Roadmap & TODO List|Roadmap-and-TODO]]
+* [[🤖 AI Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]
