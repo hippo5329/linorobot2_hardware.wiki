@@ -38,20 +38,36 @@ flowchart TD
     class Nav navNode;
     class Build buildNode;
 
-    click Comms href "#comms" "Jump to micro-ROS Agent & Serial Comms Troubleshooting"
-    click Flash href "#flashing" "Jump to Flashing & Bootloader Recovery"
-    click Power href "#strapping" "Jump to ESP32 Strapping Pins & Boot Hangs"
-    click Sensors href "#sensors" "Jump to IMU Orientation & I2C Bus Detection"
-    click Motors href "#motors" "Jump to Motor Inversion & CPR Tuning"
-    click Sonar href "#sonar" "Jump to Sonar 3.3V Safety & Latency Spikes"
-    click Nav href "#nav" "Jump to ROS 2 TF & SLAM Bringup"
-    click Build href "#build" "Jump to PlatformIO Build Errors"
+    click Comms href "#comms" "Jump to Section 1" _self
+    click Flash href "#flashing" "Jump to Section 2" _self
+    click Power href "#strapping" "Jump to Section 3" _self
+    click Sensors href "#sensors" "Jump to Section 4" _self
+    click Motors href "#motors" "Jump to Section 5" _self
+    click Sonar href "#sonar" "Jump to Section 6" _self
+    click Nav href "#nav" "Jump to Section 7" _self
+    click Build href "#build" "Jump to Section 8" _self
 ```
 
 ---
 
+### ⚡ Quick Navigation Directory
+
+| Category | Common Symptoms & Key Diagnostics | Direct Jump Link |
+| :--- | :--- | :---: |
+| 🔌 **1. Serial Comms** | `Permission denied`, `[termios] error`, baud rate mismatch, port locking | [👉 **Jump to Section 1**](#1-micro-ros-agent-connection-failures) |
+| ⚡ **2. Flashing & Upload** | `Failed to connect to ESP32`, BOOT button sequence, udev rules, BOOTSEL | [👉 **Jump to Section 2**](#2-microcontroller-upload--flashing-errors) |
+| 🔋 **3. ESP32 Strapping Pins** | Boot failure on battery, GPIO 0, 2, 12, 15 flash voltage collisions | [👉 **Jump to Section 3**](#3-esp32-boot-hangs--strapping-pin-collisions) |
+| 🧭 **4. IMU & Sensors** | `test_sensors` I2C scanner, BNO085 50Hz starvation, ROS REP 103 orientation | [👉 **Jump to Section 4**](#4-imu-orientation-magnetometer--bno085-i2c-starvation) |
+| ⚙️ **5. Motors & Encoders** | `test_motors` direction check, CPR formula, 3.3V encoder electrical safety | [👉 **Jump to Section 5**](#5-motor-spinning-inversion--incorrect-odometry-direction) |
+| 📡 **6. Sonar Safety & Latency** | 3.3V wide-voltage sensors, `pulseIn` 1-second timeout loop hang fix | [👉 **Jump to Section 6**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) |
+| 🗺️ **7. ROS 2 TF & SLAM** | `[joint_state_publisher]: Waiting for robot_description`, missing `odom` TF | [👉 **Jump to Section 7**](#7-slam--nav2-pausing-missing-robot-description--tf) |
+| 📦 **8. PlatformIO Build** | `ROS_DISTRO` environment detection, `KeyError: ''` resolution | [👉 **Jump to Section 8**](#8-platformio-build--dependency-errors) |
+
+---
+
 <a id="comms"></a>
-## 1. micro-ROS Agent Connection Failures (`[termios] error` / Session Timeout / No Topics)
+<a id="1-micro-ros-agent-connection-failures"></a>
+## 1. micro-ROS Agent Connection Failures
 
 ### Symptoms:
 - Running `ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0` produces:
@@ -85,7 +101,8 @@ flowchart TD
 ---
 
 <a id="flashing"></a>
-## 2. Microcontroller Upload & Flashing Errors (`Failed to connect to ESP32`)
+<a id="2-microcontroller-upload--flashing-errors"></a>
+## 2. Microcontroller Upload & Flashing Errors
 
 ### Symptoms:
 - PlatformIO flashing fails on ESP32 or Waveshare General Driver boards with:
@@ -105,7 +122,8 @@ flowchart TD
 ---
 
 <a id="strapping"></a>
-## 3. ESP32 Boot Hangs & Strapping Pin Collisions (GPIO 0, 2, 12, 15)
+<a id="3-esp32-boot-hangs--strapping-pin-collisions"></a>
+## 3. ESP32 Boot Hangs & Strapping Pin Collisions
 
 ### Symptoms:
 - ESP32 works normally while connected to USB, but fails to boot when powered on by battery.
@@ -123,6 +141,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 ---
 
 <a id="sensors"></a>
+<a id="4-imu-orientation-magnetometer--bno085-i2c-starvation"></a>
 ## 4. IMU Orientation, Magnetometer & BNO085 I2C Starvation
 
 ### Symptoms:
@@ -145,6 +164,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 ---
 
 <a id="motors"></a>
+<a id="5-motor-spinning-inversion--incorrect-odometry-direction"></a>
 ## 5. Motor Spinning Inversion & Incorrect Odometry Direction
 
 ### Symptoms:
@@ -169,6 +189,7 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 ---
 
 <a id="sonar"></a>
+<a id="6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety"></a>
 ## 6. Ultrasonic Range Finder (HC-SR04) Hangs & Electrical Safety
 
 ### Symptoms:
@@ -188,7 +209,8 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 ---
 
 <a id="nav"></a>
-## 7. SLAM / Nav2 Pausing (`[joint_state_publisher]: Waiting for robot_description`)
+<a id="7-slam--nav2-pausing-missing-robot-description--tf"></a>
+## 7. SLAM / Nav2 Pausing (Missing Robot Description & TF)
 
 ### Symptoms:
 - `linorobot2_bringup` launches, but SLAM or Nav2 navigation does not start. RViz reports missing transform from `odom` to `base_link`.
@@ -200,7 +222,8 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 ---
 
 <a id="build"></a>
-## 8. PlatformIO Build Error: `KeyError: ''` or `Unknown environment names`
+<a id="8-platformio-build--dependency-errors"></a>
+## 8. PlatformIO Build & Dependency Errors
 
 ### Symptoms:
 ```text
