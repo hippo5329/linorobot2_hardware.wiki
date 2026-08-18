@@ -37,20 +37,11 @@ flowchart TD
     class Sonar sonarNode;
     class Nav navNode;
     class Build buildNode;
-
-    click Comms href "#comms" "Jump to Section 1" _self
-    click Flash href "#flashing" "Jump to Section 2" _self
-    click Power href "#strapping" "Jump to Section 3" _self
-    click Sensors href "#sensors" "Jump to Section 4" _self
-    click Motors href "#motors" "Jump to Section 5" _self
-    click Sonar href "#sonar" "Jump to Section 6" _self
-    click Nav href "#nav" "Jump to Section 7" _self
-    click Build href "#build" "Jump to Section 8" _self
 ```
 
 ---
 
-### ⚡ Quick Navigation Directory
+### ⚡ Quick Jump Navigation Directory
 
 | Category | Common Symptoms & Key Diagnostics | Direct Jump Link |
 | :--- | :--- | :---: |
