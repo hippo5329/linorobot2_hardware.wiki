@@ -31,7 +31,7 @@ To combine rapid innovation with upstream stability, development follows a two-t
   - Each PR branch is squashed into **1 single atomic commit** on top of upstream `lino/jazzy` (or `lino/master`).
   - **Stable Branch Protection**: Forced rebase / force push on **stable branches** (`master`, `main`, `jazzy`, `humble`, `rolling`) is **strictly prohibited**, unless critical private or sensitive credentials were accidentally released.
   - **Forced Rebase Policy on PR Branches**: Force-rebasing topic/PR branches (`git push --force origin <pr-branch>`) is explicitly **allowed and standard practice** whenever rebasing onto updated upstream targets or squashing review iterations into single atomic commits.
-  - **Branch Pruning Policy**: PR branches are **pruned and deleted regularly** from all remotes (`origin`, `baobao`) once accepted and merged upstream to keep repositories clean and uncluttered.
+  - **Branch Pruning Policy**: PR branches are **pruned and deleted regularly** from remote repositories once accepted and merged upstream to keep branches clean and uncluttered.
   - Commit messages follow standard Conventional Commits (`feat(tools): ...`, `fix(firmware): ...`, `docs: ...`).
   - Co-authorship credits are included where applicable (`Co-authored-by: Paul Bouchier <paul.bouchier@gmail.com>`).
 

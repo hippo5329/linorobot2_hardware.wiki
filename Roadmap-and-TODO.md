@@ -98,7 +98,7 @@ gantt
 - Direct velocity and torque control via packetized serial communication.
 
 #### 2. Hardware-in-the-Loop (HIL) Automated CI Matrix
-- Connect physical bench testing nodes (ESP32 / Pico 2) to self-hosted Gitea runner on node `a20`.
+- Connect physical bench testing microcontrollers (ESP32 / Pico 2) to dedicated self-hosted CI runners.
 - Automatically flash and verify firmware build artifacts against real microcontrollers on every pull request.
 
 ---

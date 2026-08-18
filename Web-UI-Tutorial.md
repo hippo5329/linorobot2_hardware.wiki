@@ -189,7 +189,7 @@ pio run -e <your_board> -t upload --upload-port /dev/ttyACM0
 
 ---
 
-## 6. Advanced: AI-Assisted CLI & LLM Prompting
+## 6. Advanced: Automated CLI & Headless Pipeline
 
 For headless servers and CI/CD pipelines:
 * **Command-Line Validator & Generator**:
@@ -197,7 +197,7 @@ For headless servers and CI/CD pipelines:
   python3 tools/robot_config_engine/generate_config.py tools/robot_config_engine/examples/scout_pico2.json --merge --commit
   ```
 
-For complete CLI documentation and LLM prompt templates, see the [[CLI Configuration Engine Reference|Robot-Config-Engine-Tutorial]].
+For complete CLI documentation, schema specifications, and hardware templates, see the [[CLI Configuration Engine Reference|Robot-Config-Engine-Tutorial]].
 
 ---
 

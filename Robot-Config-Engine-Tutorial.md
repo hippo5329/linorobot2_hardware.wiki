@@ -239,9 +239,9 @@ pio run -e scout_pico2 -t upload
 
 ---
 
-## 6. AI Prompt Template (Natural Language to Robot Spec)
+## 6. Specification Generator Template (Natural Language to Robot Spec)
 
-You can use this prompt with any LLM (Antigravity, ChatGPT, Claude, or local Ollama `gemma4:31b` / `gpt-oss:120b`) to convert your hardware parts list into a validated JSON specification or paste it directly into the Web UI:
+You can use this template to structure your hardware parts list into a validated JSON specification or paste it directly into the Web UI:
 
 ```text
 You are a Linorobot2 hardware configuration assistant. Generate a valid JSON specification matching the schema for the following robot:

@@ -1629,7 +1629,7 @@ The engine automatically:
 - Computes kinematics, wheel circumferences, maximum linear/angular velocities (with 85% PID headroom), and ticks per meter.
 - Generates production-ready `config/custom/<robot>_config.h`, `firmware/platformio.ini` environments, ROS 2 `urdf/<robot>_properties.urdf.xacro`, and wiring charts.
 
-See the complete **[[AI Robot Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]** for the full Web UI guide, step-by-step instructions, and LLM prompt templates.
+See the complete **[[AI Robot Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]** for the full Web UI guide, step-by-step instructions, and hardware specification templates.
 
 ### Manual Custom Configuration
 
