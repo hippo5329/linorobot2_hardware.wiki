@@ -7,7 +7,7 @@ Welcome to the **Linorobot2 Hardware** documentation. This project provides micr
 > 1. **Clone Repo**: `git clone https://github.com/linorobot/linorobot2_hardware.git && cd linorobot2_hardware`
 > 2. **Start Web Server**: `cd tools/robot_config_engine/web && python3 server.py 8000` (Open `http://localhost:8000`)
 > 3. **Select Config & 1-Click Full Deploy**: Choose a preset or customize pins, then click **`🚀 Run Full Deploy`** in **Tab 5 (Automation Hub)** to install tools, merge configs, compile, and flash!
-> 
+>
 > 👉 **[Explore the Interactive Web UI User Guide & Tutorial](Web-UI-Tutorial)**
 
 ---
@@ -54,7 +54,7 @@ Open your browser to **`http://localhost:8000/?tab=tab-automation&artifact=tab-c
 
 | 🔰 **Beginner's Fast Track** | 🛠️ **Hardware Setup & Wiring** |
 | :--- | :--- |
-| • [How It Works](#-how-it-works)<br>• [Recommended MCU for Beginners](#recommended-mcu-for-beginners--pico2-pico)<br>• [Suggested Starter Robot Configurations](#suggested-robot-configuration-for-beginners---recommended)<br>• [Recommended 12-Step Build Workflow](#workflow---recommended)<br>• [🌐 Web UI Visual Configurator Studio](Web-UI-Tutorial) | • [Supported MCUs & Variants](#supported-esp32-variants)<br>• [Motor Drivers (Generic 2-IN: L298N / TB6612)](#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)<br>• [Supported Sensors (IMU, Compass, Sonar)](#supported-sensors)<br>• [I/O Pin Assignments & Safety Limits](#io-pins-assignment)<br>• [Waveshare General Driver Board](#waveshare-general-driver-for-robots---recommended-for-2wd) |
+| • [How It Works](#-how-it-works)<br>• [Recommended MCU for Beginners](#recommended-mcu-for-beginners--pico2-pico)<br>• [Suggested Starter Robot Configurations](#suggested-robot-configuration-for-beginners---recommended)<br>• [Recommended 12-Step Build Workflow](#workflow---recommended)<br>• [🌐 Web UI Visual Configurator Studio](Web-UI-Tutorial)<br>• [📋 Changelog & Release Notes](Change-Log) | • [Supported MCUs & Variants](#supported-esp32-variants)<br>• [Motor Drivers (Generic 2-IN: L298N / TB6612)](#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)<br>• [Supported Sensors (IMU, Compass, Sonar)](#supported-sensors)<br>• [I/O Pin Assignments & Safety Limits](#io-pins-assignment)<br>• [Waveshare General Driver Board](#waveshare-general-driver-for-robots---recommended-for-2wd)<br>• [🛠️ Development & Contribution Guide](Development-Guide) |
 | 🤖 **Bringup, SLAM & Navigation** | 🔬 **Advanced Topics & Deep Dives** |
 | • [Firmware Build & Upload](#install-firmware-source)<br>• [micro-ROS Agent Connection Test](#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended)<br>• [Sensor Diagnostics (`test_sensors`)](#connect-the-imu-and-test_sensors)<br>• [Robot Bringup & Keyboard/Gamepad Teleop](#bring-up-the-robot)<br>• [Linorobot SLAM & Nav2 Navigation](#linorobot-slam-and-navigation) | • [Custom Configuration Headers & CLI Engine](#custom-configuration-file---recommended)<br>• [Fast-DDS Discovery Server](#use-ros2-with-fast-dds-discovery-server---optional)<br>• [Remote WiFi Upload (ArduinoOTA) & Syslog](#switch-to-remote-upload-using-arduinoota---recommended-for-wifi-transport)<br>• [Battery Percentage & ADC Calibration](#battery-capacity-percentage-estimation---optional)<br>• [Covariance Matrix & Localization Tuning](#fine-tune-covariance-matrix---optional)<br>• [Troubleshooting Guide](#troubleshooting-guide) |
 
@@ -75,7 +75,7 @@ flowchart TD
         Agent["micro-ROS Agent<br/>micro_ros_agent Node"]
         EKF["robot_localization (EKF)<br/>Sensor Fusion Engine"]
         TF["Robot State Publisher<br/>TF: odom ➔ base_link ➔ laser"]
-        
+
         Nav2 ==>|"Topic: /cmd_vel [Twist]"| Agent
         Agent ==>|"Topic: /odom/unfiltered [Odometry]"| EKF
         Agent ==>|"Topic: /imu/data [Imu]"| EKF
@@ -1329,7 +1329,7 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
 The purpose of the next two steps is to test your linorobot2_hardware configuration and robot hardware by running
 unmodified nav2 software launch files and configuration. While this won't be exactly correct for your robot, it will
-serve as a smoke test to show that the lower levels of your robot are working correctly before you configure the linorobot2 
+serve as a smoke test to show that the lower levels of your robot are working correctly before you configure the linorobot2
 software for your robot. You should be able to use SLAM to make a map and get the robot to navigate within the map
 using these steps.
 
@@ -1374,7 +1374,7 @@ In another terminal, start rviz.
     ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 
 Note: you may need to start rviz before you start navigation to get it to all come up properly.
-The first thing you need to do once rviz shows the map is set the 2D pose of the linorobot in the map as shown in the 
+The first thing you need to do once rviz shows the map is set the 2D pose of the linorobot in the map as shown in the
 [tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#initialize-the-location-of-turtlebot-3).
 You can then set a new goal and check the robot moves to the goal.
 
@@ -1484,7 +1484,7 @@ For mecanum, set Y=X.
 Laser filters are used to remove robot body parts from the laser scan. The filters chain can be adjusted in linorobot2/linorobot2_bringup/config/laser_filter.yaml.
 You may change or add more filters in the filter chain. Check [Laser Filter wiki](http://wiki.ros.org/laser_filters).
 
-The default is a LaserScanAngularBoundsFilter with default all pass. This filter removes points in a [sensor_msgs/LaserScan](http://docs.ros.org/en/api/sensor_msgs/html/msg/LaserScan.html) that are outside of angular bounds set by the lower_angle and upper_angle parameters. Appropriate values for lower_angle and upper_angle vary depending on the laser sensor - some sensors report that they emit laser points from -pi to +pi, whereas the ld19 sensor reports that it emits laser points from 0 to two-pi. Echo the data on the /scan topic; the header contains the minimum and maximum angle of data emitted by the sensor. Remove data from the scan by setting the lower_angle parameter higher than angle_min and/or by setting the upper_angle parameter lower than angle_max reported by the sensor. 
+The default is a LaserScanAngularBoundsFilter with default all pass. This filter removes points in a [sensor_msgs/LaserScan](http://docs.ros.org/en/api/sensor_msgs/html/msg/LaserScan.html) that are outside of angular bounds set by the lower_angle and upper_angle parameters. Appropriate values for lower_angle and upper_angle vary depending on the laser sensor - some sensors report that they emit laser points from -pi to +pi, whereas the ld19 sensor reports that it emits laser points from 0 to two-pi. Echo the data on the /scan topic; the header contains the minimum and maximum angle of data emitted by the sensor. Remove data from the scan by setting the lower_angle parameter higher than angle_min and/or by setting the upper_angle parameter lower than angle_max reported by the sensor.
 
 The default parameters, which should pass all data regardless of sensor type, are:
 

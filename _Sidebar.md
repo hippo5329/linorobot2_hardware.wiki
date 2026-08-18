@@ -6,3 +6,5 @@
 * [[Supported Sensors|Home#supported-sensors]]
 * [[I/O Pin Assignments|Home#io-pins-assignment]]
 * [[Troubleshooting Guide|Home#troubleshooting-guide]]
+* [[🛠️ Development Guide|Development-Guide]]
+* [[📋 Changelog|Change-Log]]
