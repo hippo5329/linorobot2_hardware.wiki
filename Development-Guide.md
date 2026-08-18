@@ -12,7 +12,7 @@ To combine rapid innovation with upstream stability, development follows a two-t
 ┌─────────────────────────────────────────────────────────────┐
 │    hippo5329/linorobot2_hardware (Active Development)       │
 │  - Fast-paced development, experimental features & Web UI   │
-│  - master / main: Always green, multi-distro unified       │
+│  - master / main: Always green, multi-distro unified        │
 └──────────────────────────────┬──────────────────────────────┘
                                │ Atomic, squashed PRs
                                ▼
@@ -70,16 +70,77 @@ All code in this repository adheres to official **ROS 2 C++ and Python Style Sta
 
 ---
 
-## 3. Universal Multi-Distro Micro-ROS Architecture
+## 3. Universal Single-Branch Architecture for Multi-Distro ROS 2 Support
 
-In `linorobot2_hardware`, the C++ firmware and `rclc` client APIs are **100% distribution-agnostic**.
+### The Multi-Branch Problem in Micro-ROS
+Traditionally, micro-ROS firmware repositories maintain separate git branches for each ROS 2 distribution (e.g., `humble`, `iron`, `jazzy`, `rolling`). This legacy branching approach introduces severe maintenance hurdles:
+- **Severe Code Divergence**: Bug fixes, board pinout updates, and diagnostics tools must be manually cherry-picked across 4+ branches.
+- **Merge Conflicts**: Header reorganizations and library version bumps create massive merge conflicts.
+- **Upstream PR Fragmentation**: Contributors must duplicate PRs for each individual ROS 2 release branch.
 
-- **Single Branch Strategy**: We maintain **one single unified branch** (`master`) across all active ROS 2 distributions:
-  - **ROS 2 Humble** (Ubuntu 22.04 LTS)
-  - **ROS 2 Jazzy** (Ubuntu 24.04 LTS)
-  - **ROS 2 Lyrical** (Ubuntu 26.04 LTS)
-  - **ROS 2 Rolling** (Rolling development branch)
-- **Zero `#ifdef ROS_DISTRO` in Firmware**: Micro-ROS transport decoupling is handled cleanly via `micro_ros_platformio`, which detects `$ROS_DISTRO` or `board_microros_distro` at build time without requiring separate firmware branches.
+### Our Solution: Universal Single-Branch Architecture
+In `hippo5329/linorobot2_hardware`, we maintain **one single, unified `master` branch** that natively compiles and operates across all active ROS 2 distributions without any code modifications:
+
+```mermaid
+flowchart TD
+    subgraph MasterBranch ["🌳 Unified Single Codebase (master)"]
+        FW["C++ Firmware Core & Diagnostics<br/>(firmware.ino • test_sensors • test_motors)"]
+        CFG["Modular Config & Pinout Matrix<br/>(config.h • Pico 2 / ESP32 / S3 Presets)"]
+        WEB["AI Robot Configuration Engine & Web Studio<br/>(tools/robot_config_engine/)"]
+    end
+
+    subgraph DistroEngine ["⚙️ Dynamic Distro Injection (${sysenv.ROS_DISTRO})"]
+        ENV["PlatformIO Build Toolchain<br/>board_microros_distro = ${sysenv.ROS_DISTRO}"]
+    end
+
+    subgraph SupportedDistros ["🚀 Verified ROS 2 Target Distributions"]
+        D1["🟢 ROS 2 Humble LTS<br/>(Ubuntu 22.04 • micro-ROS Humble)"]
+        D2["🟢 ROS 2 Jazzy LTS<br/>(Ubuntu 24.04 • micro-ROS Jazzy)"]
+        D3["🟢 ROS 2 Lyrical LTS<br/>(Ubuntu 26.04 • micro-ROS Lyrical)"]
+        D4["🟢 ROS 2 Rolling<br/>(Continuous Dev • micro-ROS Rolling)"]
+    end
+
+    MasterBranch ==> DistroEngine
+    DistroEngine ==> D1
+    DistroEngine ==> D2
+    DistroEngine ==> D3
+    DistroEngine ==> D4
+
+    classDef masterStyle fill:#1e1b4b,stroke:#818cf8,stroke-width:3px,color:#ffffff,font-size:14px,font-weight:bold;
+    classDef engineStyle fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb,font-size:14px,font-weight:bold;
+    classDef humbleStyle fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:13px,font-weight:bold;
+    classDef jazzyStyle fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:13px,font-weight:bold;
+    classDef lyricalStyle fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:13px,font-weight:bold;
+    classDef rollingStyle fill:#831843,stroke:#f472b6,stroke-width:2px,color:#fdf2f8,font-size:13px,font-weight:bold;
+
+    class FW,CFG,WEB masterStyle;
+    class ENV engineStyle;
+    class D1 humbleStyle;
+    class D2 jazzyStyle;
+    class D3 lyricalStyle;
+    class D4 rollingStyle;
+```
+
+---
+
+### Key Architectural Pillars of the Single-Branch Plan
+
+1. **Dynamic Environment Variable Distro Injection**:
+   In `firmware/platformio.ini`, `board_microros_distro = ${sysenv.ROS_DISTRO}` dynamically binds the micro-ROS builder to whatever ROS 2 distribution is present in the host environment or build container. If `$ROS_DISTRO` is unset, developers can pass `-e <board>` with standard environment overrides without editing source code.
+2. **Stable Message Interface Standardization**:
+   All telemetry and control topics use core, universally stable ROS 2 message types:
+   - `geometry_msgs/msg/Twist` (`/cmd_vel`)
+   - `nav_msgs/msg/Odometry` (`/odom/unfiltered`)
+   - `sensor_msgs/msg/Imu` (`/imu/data`)
+   - `sensor_msgs/msg/BatteryState` (`/battery`)
+   - `sensor_msgs/msg/Range` (`/range/sonar`)
+   These schemas have guaranteed binary compatibility across all supported ROS 2 distros.
+3. **Zero Hardcoded Distro Macros (`#ifdef ROS_DISTRO`)**:
+   Firmware business logic is completely isolated from ROS 2 distribution branching. Hardware drivers, PID kinematics, encoder counting, and diagnostics run identically regardless of the underlying ROS 2 distribution.
+4. **Automated Multi-Distro CI Verification Matrix**:
+   GitHub Actions workflows automatically validate clean compilation against multiple ROS 2 distributions on every push, ensuring changes never break compatibility with older or newer ROS 2 versions.
+5. **Seamless Upstream Synchronization**:
+   Features developed and validated on `master` can be cherry-picked or backported as clean single atomic commits to any upstream branch (`linorobot/linorobot2_hardware:jazzy`, `humble`, `rolling`) with zero code adaptation.
 
 ---
 
