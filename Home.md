@@ -2271,12 +2271,58 @@ Wheel velocity can be computed as:
 
 - **BOARD_INIT** - board specific setup, eg I/O ports mode or extra startup delay, sleep(5)
 
-### 2. Hardware Pin Assignments
+---
 
-The pin number described here is the I/O pin number of esp32. It is not the pin number of the module package.
-Only modify the pin assignments under the motor driver constant that you are using ie. `#ifdef USE_BTS7960_MOTOR_DRIVER`. For teensy, you can check out PJRC's [pinout page](https://www.pjrc.com/teensy/pinout.html) for each board's pin layout.
+<a id="io-pins-assignment"></a>
+## I/O Pins Assignment
 
-The pin assignments found in lino_base_config.h are based on Linorobot's PCB board. You can wire up your electronic components based on the default pin assignments but you're also free to modify it depending on your setup. Just ensure that you're connecting MOTORX_PWM pins to a PWM enabled pin on the microcontroller and reserve SCL and SDA pins for the IMU, and pin 2 (built-in LED) for debugging.
+Linorobot2 hardware firmware supports flexible microcontroller pin mapping. With smart pin assignment, **Raspberry Pi Pico / Pico 2 (RP2040 / RP2350)** effortlessly supports **4WD / Mecanum Drive** with 4 independent motor drivers, 4 hardware PIO quadrature encoders, I2C IMU bus, Battery ADC, Sonar, and status LED with **zero pin conflicts**.
+
+### 1. Raspberry Pi Pico & Pico 2 (RP2040 / RP2350) Pin Matrix
+
+The RP2040 and RP2350 microcontrollers provide 26 user-accessible GPIO pins (`GP0`–`GP22` and `GP26`–`GP28`) on standard 40-pin DIP headers. All 8 encoder channels use dedicated PIO hardware state machines (`rp2040-encoder-library`), offloading pulse counting completely from the CPU.
+
+| Subsystem | Signal Name | GPIO # | Physical Pin | Description |
+| :--- | :--- | :---: | :---: | :--- |
+| **I2C Bus** | `I2C0_SDA` | **GP0** | Pin 1 | I2C Data for IMU (MPU6050, BNO085, QMI8658) & INA219 |
+| **I2C Bus** | `I2C0_SCL` | **GP1** | Pin 2 | I2C Clock for IMU & INA219 |
+| **Motor 1 Encoder** | `MOTOR1_ENCODER_A` | **GP2** | Pin 4 | Front Left / Left — PIO Quadrature Phase A |
+| **Motor 1 Encoder** | `MOTOR1_ENCODER_B` | **GP3** | Pin 5 | Front Left / Left — PIO Quadrature Phase B |
+| **Motor 2 Encoder** | `MOTOR2_ENCODER_A` | **GP4** | Pin 6 | Front Right / Right — PIO Quadrature Phase A |
+| **Motor 2 Encoder** | `MOTOR2_ENCODER_B` | **GP5** | Pin 7 | Front Right / Right — PIO Quadrature Phase B |
+| **Motor 3 Encoder (4WD)** | `MOTOR3_ENCODER_A` | **GP6** | Pin 9 | Rear Left — PIO Quadrature Phase A |
+| **Motor 3 Encoder (4WD)** | `MOTOR3_ENCODER_B` | **GP7** | Pin 10 | Rear Left — PIO Quadrature Phase B |
+| **Motor 4 Encoder (4WD)** | `MOTOR4_ENCODER_A` | **GP8** | Pin 11 | Rear Right — PIO Quadrature Phase A |
+| **Motor 4 Encoder (4WD)** | `MOTOR4_ENCODER_B` | **GP9** | Pin 12 | Rear Right — PIO Quadrature Phase B |
+| **Motor 1 Driver** | `MOTOR1_PWM` | **GP10** | Pin 14 | Motor 1 PWM Speed Control (Hardware PWM Slice 5A) |
+| **Motor 1 Driver** | `MOTOR1_IN_A` | **GP11** | Pin 15 | Motor 1 Direction A / Forward |
+| **Motor 1 Driver** | `MOTOR1_IN_B` | **GP12** | Pin 16 | Motor 1 Direction B / Reverse |
+| **Motor 2 Driver** | `MOTOR2_PWM` | **GP13** | Pin 17 | Motor 2 PWM Speed Control (Hardware PWM Slice 6B) |
+| **Motor 2 Driver** | `MOTOR2_IN_A` | **GP14** | Pin 19 | Motor 2 Direction A / Forward |
+| **Motor 2 Driver** | `MOTOR2_IN_B` | **GP15** | Pin 20 | Motor 2 Direction B / Reverse |
+| **Motor 3 Driver (4WD)** | `MOTOR3_PWM` | **GP16** | Pin 21 | Motor 3 PWM Speed Control (Hardware PWM Slice 0A) |
+| **Motor 3 Driver (4WD)** | `MOTOR3_IN_A` | **GP17** | Pin 22 | Motor 3 Direction A / Forward |
+| **Motor 3 Driver (4WD)** | `MOTOR3_IN_B` | **GP18** | Pin 24 | Motor 3 Direction B / Reverse |
+| **Motor 4 Driver (4WD)** | `MOTOR4_PWM` | **GP19** | Pin 25 | Motor 4 PWM Speed Control (Hardware PWM Slice 1B) |
+| **Motor 4 Driver (4WD)** | `MOTOR4_IN_A` | **GP20** | Pin 26 | Motor 4 Direction A / Forward |
+| **Motor 4 Driver (4WD)** | `MOTOR4_IN_B` | **GP21** | Pin 27 | Motor 4 Direction B / Reverse |
+| **Ultrasonic Range** | `TRIG_PIN` | **GP22** | Pin 29 | HC-SR04 Trigger Pulse Output |
+| **Status Indicator** | `LED_PIN` | **GP25** | Internal | Built-in Status LED (*Pico/Pico 2: GP25; Pico W/Pico 2 W: Pin 32 / CYW43*) |
+| **Battery ADC** | `BATTERY_PIN` | **GP26** | Pin 31 | Hardware ADC0 (0–3.3V from 4:1 voltage divider) |
+| **Ultrasonic Range** | `ECHO_PIN` | **GP27** | Pin 32 | HC-SR04 Echo Input (*requires 3.3V divider*) |
+
+> [!TIP]
+> For **2WD Differential Drive robots**, Motor 3 and Motor 4 pins are automatically set to `-1` (disabled), freeing `GP6`, `GP7`, `GP8`, `GP9`, `GP16`, `GP17`, `GP18`, `GP19`, `GP20`, `GP21` for auxiliary sensors, servos, or lighting.
+
+### 2. Hardware Pin Assignments Guide
+
+When wiring your robot, ensure that:
+1. `MOTORX_PWM` pins connect to PWM-capable pins on your microcontroller.
+2. `SDA` and `SCL` pins are reserved exclusively for the I2C bus and pulled up to 3.3V with 4.7kΩ resistors (usually integrated on sensor breakout boards).
+3. On ESP32, avoid using input-only pins (`GPIO 34`, `35`, `36`, `39`) for motor outputs or PWM.
+4. On Pico W / Pico 2 W, `GP25` is used for SPI WiFi communication and is not exposed as a standard GPIO.
+
+You can automatically generate and validate any custom pinout using the **[[🌐 Web UI Visual Configurator|Web-UI-Tutorial]]** or the CLI tool `tools/robot_config_engine/generate_config.py`.
 
     // ENCODER PINS
     #define MOTOR1_ENCODER_A 36
