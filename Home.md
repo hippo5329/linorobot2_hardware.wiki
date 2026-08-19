@@ -426,13 +426,35 @@ After upload and reset, it will try to connect to the wifi and micro-ROS agent. 
 
 ## Connect the IMU and test_sensors
 
-Uncomment the IMU you will use to enable the IMU driver, eg. "#define USE_MPU6050_IMU" for MPU6050, in the configuration file you will use, eg. config/custom/pico_config.h.
+Uncomment the IMU driver in your robot configuration header (e.g. `#define USE_MPU6050_IMU` or `#define USE_BNO085_IMU` in `config/custom/pico_config.h`).
 
-Connect VCC,GND,SCL,SDA on the MPU6050 (GY521) to VSYS(5V),GND,5,4 on the pico module. Add a 2K resistor between SCL and 3V3. Add another 2K resistor between SDA and 3V3.
+### 📐 I2C Wiring & Pull-up Circuit Schematic
 
-[I2C Bus Pullup Resistor Calculation](https://www.ti.com/lit/an/slva689/slva689.pdf) Most i2c sensor modules have on-board i2c pullup resistors of 10K Ohm. When there are more than three i2c sensors on an i2c bus, some of the pullup resistors need to be adjusted.
+Connect the IMU breakout board (GY-521 MPU6050, BNO085, or MPU9250) to your microcontroller using proper I2C bus wiring with external 2.2kΩ–4.7kΩ pull-up resistors to the **3.3V** rail:
 
-![335893254-0996b23c-7b0e-492e-a576-f8e89f593d83](https://github.com/hippo5329/linorobot2_hardware/assets/3335/0ccc58a5-dee3-437e-8718-62501a9a93bc)
+```
+                          +3.3V Rail
+                              │
+                    ┌─────────┴─────────┐
+                    │                   │
+                  [2.2kΩ]             [2.2kΩ]
+                 Pull-up             Pull-up
+                    │                   │
+MCU I2C SCL ────────┼───────────────────┼─────────── IMU SCL
+MCU I2C SDA ────────────────────────────┼─────────── IMU SDA
+MCU 3.3V / VSYS ──────────────────────────────────── IMU VCC
+MCU GND ──────────────────────────────────────────── IMU GND
+```
+
+| MCU Pin (Pico / ESP32) | IMU Module Pin | Recommended Pull-Up | Notes |
+| :--- | :--- | :--- | :--- |
+| **3.3V** (or VSYS for 5V LDO) | **VCC** | — | GY-521 has on-board 3.3V LDO regulator |
+| **GND** | **GND** | — | Common ground |
+| **SCL** (Pico GP5 / ESP32 GP22) | **SCL** | 2.2kΩ to 3.3V | Clock line (avoid long flying wires) |
+| **SDA** (Pico GP4 / ESP32 GP21) | **SDA** | 2.2kΩ to 3.3V | Data line |
+
+> [!TIP]
+> **Best Practice**: Always use a dedicated carrier board, protoboard, or PCB schematic rather than soldering pull-up resistors directly across microcontroller module pins. Reference: [TI Application Report: I2C Bus Pullup Resistor Calculation](https://www.ti.com/lit/an/slva689/slva689.pdf).
 
 ### Build and run test_sensors
 
