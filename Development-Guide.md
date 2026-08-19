@@ -33,7 +33,6 @@ To combine rapid innovation with upstream stability, development follows a clean
   - **Forced Rebase Policy on PR Branches**: Force-rebasing topic/PR branches (`git push --force origin <pr-branch>`) is explicitly **allowed and standard practice** whenever rebasing onto updated upstream targets or squashing review iterations into single atomic commits.
   - **Branch Pruning Policy**: PR branches are **pruned and deleted regularly** from remote repositories once accepted and merged upstream to keep branches clean and uncluttered.
   - Commit messages follow standard Conventional Commits (`feat(tools): ...`, `fix(firmware): ...`, `docs: ...`).
-  - Co-authorship credits are included where applicable (`Co-authored-by: Paul Bouchier <paul.bouchier@gmail.com>`).
 
 ---
 
