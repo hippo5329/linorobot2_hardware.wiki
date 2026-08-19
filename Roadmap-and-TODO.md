@@ -33,12 +33,13 @@ flowchart TD
         P3_1 ==> P3_2 ==> P3_3
     end
 
-    subgraph P4["🦾 Phase 4: Robot Arm, Smart Drivers & HIL CI (Planned)"]
+    subgraph P4["🦾 Phase 4: Outdoor GPS, Robot Arm & HIL CI (Planned)"]
         direction LR
-        P4_1["🦾 Robot Arm & Gripper<br/>Multi-DOF Servos • MoveIt 2 Trajectory"]
-        P4_2["🔌 Smart Bus Drivers<br/>CAN bus & Serial Bus Servos"]
-        P4_3["🧪 HIL Hardware Test Matrix<br/>Automated Hardware-in-the-Loop CI"]
-        P4_1 ==> P4_2 ==> P4_3
+        P4_1["🛰️ Outdoor GPS & RTK<br/>NavSatFix • Dual-EKF • Waypoint Nav"]
+        P4_2["🦾 Robot Arm & Gripper<br/>Multi-DOF Servos • MoveIt 2 Trajectory"]
+        P4_3["🔌 Smart Bus Drivers<br/>CAN bus & Serial Bus Servos"]
+        P4_4["🧪 HIL Hardware Test Matrix<br/>Automated Hardware-in-the-Loop CI"]
+        P4_1 ==> P4_2 ==> P4_3 ==> P4_4
     end
 
     P1 ===> P2 ===> P3 ===> P4
@@ -51,7 +52,7 @@ flowchart TD
     class P1_1,P1_2,P1_3,P1_4 p1Header;
     class P2_1,P2_2,P2_3 p2Header;
     class P3_1,P3_2,P3_3 p3Header;
-    class P4_1,P4_2,P4_3 p4Header;
+    class P4_1,P4_2,P4_3,P4_4 p4Header;
 ```
 
 ---
@@ -103,7 +104,19 @@ flowchart TD
 
 ### 🔵 Upcoming Features & Next Sprints
 
-#### 1. 🦾 Multi-DOF Robot Arm & Manipulator Support
+#### 1. 🛰️ Outdoor GPS / GNSS & RTK Navigation Support
+- **Scope**: Native GPS / GNSS module integration on micro-ROS and host navigation for outdoor autonomous ground vehicles (AGVs) and field robotics.
+- **Features**:
+  - **ROS 2 NavSatFix Telemetry**: `#ifdef USE_GPS`-guarded `sensor_msgs/msg/NavSatFix` (`/gps/fix`) publisher broadcasting latitude, longitude, altitude, status fix level, and position covariance.
+  - **GNSS Hardware Backends**:
+    - Standard UART NMEA GNSS modules (u-blox NEO-6M, NEO-7M, NEO-M8N, NEO-M9N).
+    - High-precision RTK GNSS receivers (u-blox ZED-F9P, RTK centimetre accuracy, RTCM3 correction input).
+    - Lightweight non-blocking NMEA 0183 / UBX parser with ring-buffered hardware UART interrupts.
+  - **Outdoor Dual-EKF Sensor Fusion**: Seamless integration with `robot_localization` (`navsat_transform_node` + `ekf_node`) fusing wheel odometry, 9-DOF IMU orientation, and GPS UTM coordinates into continuous `map ➔ odom ➔ base_link` TF transforms.
+  - **Nav2 GPS Waypoint Follower**: Native support for `nav2_waypoint_follower` and `nav2_gps_waypoint_follower` for outdoor autonomous patrol and field waypoint tracking.
+  - **Web UI Outdoor GPS Preset**: In Tab 3 (Sensors & Telemetry), toggle GPS driver, baud rate (9600 / 38400 / 115200), update rate (1Hz–10Hz), and auto-assign hardware UART TX/RX pins.
+
+#### 2. 🦾 Multi-DOF Robot Arm & Manipulator Support
 - **Scope**: Native robotic arm, end-effector gripper, and pan-tilt turret support for mobile manipulation.
 - **Features**:
   - **ROS 2 Joint State Feedback**: `sensor_msgs/msg/JointState` publisher broadcasting real-time joint positions, velocities, and effort.
@@ -115,20 +128,20 @@ flowchart TD
   - **Gripper & End-Effector Control**: Support for parallel jaw grippers, servo pinchers, and solenoid suction grippers.
   - **Web UI Manipulator Studio**: 3D interactive forward kinematics arm visualizer and joint angle slider calibration tab.
 
-#### 2. In-Browser Web Serial Live Plotting & Telemetry Studio
+#### 3. In-Browser Web Serial Live Plotting & Telemetry Studio
 - **Scope**: Direct browser-to-robot Web Serial connection via Web Serial API in Tab 5.
 - **Features**:
   - Real-time oscilloscope-style plotting of motor RPM, target velocity, and PWM duty cycles.
   - Real-time 3D orientation visualization from live IMU quaternions.
   - One-click PID parameter tuning with live step-response graphs.
 
-#### 3. Three.js 3D Robot URDF Visualizer
+#### 4. Three.js 3D Robot URDF Visualizer
 - **Scope**: Interactive 3D robot preview in Tab 1 (Chassis & Kinematics).
 - **Features**:
   - Live 3D model rendering matching user-specified wheelbase, track width, wheel diameter, and chassis clearance.
   - Visual wheel rotation and steering kinematics preview.
 
-#### 4. Hardware-in-the-Loop (HIL) Automated Testing Matrix
+#### 5. Hardware-in-the-Loop (HIL) Automated Testing Matrix
 - **Scope**: Dedicated hardware test bench running continuous automated integration tests on real MCUs.
 - **Features**:
   - Automated physical flashing and verification across RP2040, RP2350, ESP32, and ESP32-S3 targets on each pull request.
