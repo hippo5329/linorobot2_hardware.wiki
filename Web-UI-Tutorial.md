@@ -49,7 +49,8 @@ Click any of the quick-start preset badges at the top:
    - **4WD Skid Steer**: 4 fixed wheels turning via differential wheel slip.
    - **4WD Mecanum Drive**: 4 omnidirectional Mecanum roller wheels.
 3. **Microcontroller Unit (MCU)**:
-   - `PICO2` (RP2350) / `PICO` (RP2040) — High performance with native USB CDC (`/dev/ttyACM0`).
+   - `PICO2` (RP2350) / `PICO2W` (RP2350 + CYW43439 Wi-Fi) — High performance with native USB CDC (`/dev/ttyACM0`).
+   - `PICO` (RP2040) / `PICOW` (RP2040 + CYW43439 Wi-Fi) — Dual-core ARM Cortex-M0+ with PIO quadrature encoders.
    - `ESP32` — Standard dual-core with WiFi / Bluetooth.
    - `ESP32S3` — SuperMini with native USB CDC.
    - `GENDRV` — Waveshare ESP32 Robot Driver Board.
@@ -100,9 +101,10 @@ Click any of the quick-start preset badges at the top:
 
 Click the **⚡ Smart Auto-Assign** button to instantly generate a verified, conflict-free pin layout customized to your selected MCU:
 - Allocates hardware timer channels for motor PWM.
-- Places encoder lines on hardware interrupt GPIOs.
-- Connects I2C SDA/SCL to the primary hardware bus.
-- Reserves analog pins exclusively for battery monitoring (`GP26-28` on Pico).
+- Places encoder lines on hardware interrupt GPIOs (or hardware PIO blocks on Pico/Pico 2).
+- Connects I2C SDA/SCL to the primary hardware bus (`GP0/GP1` on Pico series).
+- Reserves analog pins exclusively for battery monitoring (`GP26-GP28` on Pico series).
+- Avoids internal wireless pins (`GP23, GP24, GP25, GP29`) on Pico W & Pico 2 W.
 - Avoids ESP32 boot strapping pins (`GPIO 0, 2, 12, 15`) and internal SPI Flash (`GPIO 6-11`).
 
 ---

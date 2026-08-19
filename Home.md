@@ -757,19 +757,46 @@ There may be two USB connectors on esp32-s3 boards. Use the one marked as USB.
 - battery INA219
 - lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
 
-### pico/pico2 i/o pins assignment
+### Raspberry Pi Pico, Pico W, Pico 2, and Pico 2 W Pinout & Wireless Routing
 
-- motor 12 13 14 15 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 6 7 10 11 20 21 2 3, power 3.3V gnd, encoder pins pair must be consecutive
-- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 2.2k pull high to 3.3V
-- battery 28,  divider 12V-33k-10k-gnd
-- led 25
+All four boards (**Pico [RP2040]**, **Pico W [RP2040 + CYW43439]**, **Pico 2 [RP2350]**, and **Pico 2 W [RP2350 + CYW43439]**) share the identical physical 40-pin DIP form factor, 2.54mm pin pitch, and external pin headers:
+- **40 Total External Header Pins**: 1-to-1 drop-in electrical compatibility across the whole series.
+- **26 User-Accessible GPIO Pins**: `GP0` through `GP22`, and `GP26` through `GP28`.
+- **3 User Analog Input (ADC) Pins**: `ADC0` (`GP26`), `ADC1` (`GP27`), and `ADC2` (`GP28`).
+- **Power & Ground**: `VBUS` (Pin 40), `VSYS` (Pin 39), `3V3(OUT)` (Pin 36), `3V3_EN` (Pin 37), `AGND` (Pin 33), `ADC_VREF` (Pin 35), and 8 distributed ground (`GND`) pins.
 
-available i/o pins,
+#### ⚡ Internal Chip Routing & Pin Allocation Differences
 
-- 22 26 27
-- uart0 txd 0 rxd 1
-- uart1 txd 8 rxd 9
+| Feature / Pin Function | Raspberry Pi Pico (RP2040) / Pico 2 (RP2350) | Raspberry Pi Pico W (RP2040W) / Pico 2 W (RP2350W) |
+| :--- | :--- | :--- |
+| **Microcontroller Core** | RP2040 (Dual Cortex-M0+) / RP2350 (Dual Cortex-M33 / Hazard3 RISC-V) | RP2040 / RP2350 with Infineon CYW43439 Wi-Fi 4 / BT 5.2 |
+| **Onboard User Status LED** | Directly connected to MCU internal pin **`GP25`** | Connected to **`WL_GPIO0`** on CYW43439 module (addressed as `LED_BUILTIN`) |
+| **`GP23` (Internal)** | User controllable / OPMODE / Power saving | Reserved: CYW43439 SPI Data / DIN / DOUT (`WL_DIN`/`DOUT`) |
+| **`GP24` (Internal)** | User controllable / VBUS voltage sensing | Reserved: CYW43439 SPI Clock (`WL_CLK`) |
+| **`GP25` (Internal)** | Connected directly to Onboard Green LED | Reserved: CYW43439 SPI Chip Select (`WL_CS`) |
+| **`GP29` (Internal)** | `ADC3` internal VSYS voltage sensing | Reserved: CYW43439 SPI CLK / Interrupt (`WL_DIO`) & internal ADC3 |
+| **Battery Monitoring ADC** | `GP26` (`ADC0`), `GP27` (`ADC1`), `GP28` (`ADC2`) | `GP26` (`ADC0`), `GP27` (`ADC1`), `GP28` (`ADC2`) (Do NOT allocate `GP29`) |
+
+#### 🛡️ Conflict-Free Smart Auto-Assign Pinout (2WD & 4WD)
+
+To maintain 100% compatibility across both wireless (`Pico W`, `Pico 2 W`) and non-wireless (`Pico`, `Pico 2`) boards, use this verified conflict-free pinout:
+
+| Function | MCU Pin (GPIO) | Target Peripheral / Signal | Wire Color / Notes |
+| :--- | :---: | :--- | :--- |
+| **Status LED** | `LED_BUILTIN` | Onboard Status LED | `GP25` (Pico/Pico 2) or `WL_GPIO0` (Pico W/Pico 2 W) |
+| **I2C SDA** | `GP0` | IMU / Magnetometer SDA | I2C0 Bus Data (Requires 2.2kΩ–4.7kΩ pullup to 3.3V) |
+| **I2C SCL** | `GP1` | IMU / Magnetometer SCL | I2C0 Bus Clock (Requires 2.2kΩ–4.7kΩ pullup to 3.3V) |
+| **Encoder 1 (M1 A/B)** | `GP2`, `GP3` | Motor 1 Quadrature Encoder | Consecutive hardware PIO encoder channels |
+| **Encoder 2 (M2 A/B)** | `GP4`, `GP5` | Motor 2 Quadrature Encoder | Consecutive hardware PIO encoder channels |
+| **Encoder 3 (M3 A/B)** | `GP6`, `GP7` | Motor 3 Quadrature Encoder (4WD) | Consecutive hardware PIO encoder channels |
+| **Encoder 4 (M4 A/B)** | `GP8`, `GP9` | Motor 4 Quadrature Encoder (4WD) | Consecutive hardware PIO encoder channels |
+| **Motor 1 Driver** | `GP10` (PWM), `GP11` (INA), `GP12` (INB) | Motor 1 Speed / Direction | 2-IN Driver (e.g. L298N, TB6612, A4950) |
+| **Motor 2 Driver** | `GP13` (PWM), `GP14` (INA), `GP15` (INB) | Motor 2 Speed / Direction | 2-IN Driver (e.g. L298N, TB6612, A4950) |
+| **Motor 3 Driver** | `GP16` (PWM), `GP17` (INA), `GP18` (INB) | Motor 3 Speed / Direction (4WD) | 2-IN Driver (e.g. L298N, TB6612, A4950) |
+| **Motor 4 Driver** | `GP19` (PWM), `GP20` (INA), `GP21` (INB) | Motor 4 Speed / Direction (4WD) | 2-IN Driver (e.g. L298N, TB6612, A4950) |
+| **Sonar Trigger** | `GP22` | HC-SR04 Trig Pin | 10µs trigger pulse |
+| **Battery Divider ADC** | `GP26` (`ADC0`) | Voltage Divider Center | 30kΩ/7.5kΩ resistor divider to battery |
+| **Sonar Echo** | `GP27` (`ADC1`/GPIO) | HC-SR04 Echo Pin | Requires 5V-to-3.3V divider before MCU pin |
 
 ## Build the robot
 

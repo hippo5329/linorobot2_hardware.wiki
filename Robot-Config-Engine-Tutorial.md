@@ -98,8 +98,8 @@ Instantly warns about electrical mistakes before you solder or compile:
 - 🔴 **Duplicate Pin Collision**: Alerts if any single GPIO is assigned to multiple functions (e.g. `GP14` for both LED and PWM).
 - 🔴 **ESP32 Input-Only GPIOs**: Blocks using `GPIO 34–39` as motor PWM, direction, or trigger outputs.
 - 🔴 **SPI Flash Memory Pins**: Strictly forbids using internal flash memory pins `GPIO 6–11`.
-- ⚠️ **Boot Strapping Warning**: Alerts when encoder interrupt lines are connected to `GPIO 0, 2, 12, 15` on ESP32 or `0, 3, 45, 46` on ESP32-S3.
-- 🔴 **Pico ADC Bounds**: Enforces battery divider connection exclusively to analog pins `GP26, GP27, GP28`.
+- 🔴 **Pico Series ADC Bounds**: Enforces battery divider connection exclusively to external analog pins `GP26 (ADC0), GP27 (ADC1), GP28 (ADC2)`.
+- ⚠️ **Pico W / Pico 2 W CYW43439 Reservations**: Warns if internal wireless pins `GP23, GP24, GP25, GP29` are assigned to peripherals, and notes that the onboard status LED is mapped to `WL_GPIO0` (`LED_BUILTIN`).
 
 #### 4. ⚡ Smart Auto-Assign Pinout Button
 Click the **⚡ Smart Auto-Assign** button to automatically populate an optimal, verified, conflict-free pinout layout tailored to your selected microcontroller.
