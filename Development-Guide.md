@@ -4,41 +4,31 @@ This guide outlines the development workflow, coding standards, branch managemen
 
 ---
 
-### 1. Repository & Branching Strategy
+## 1. Repository & Branching Strategy
 
-To combine rapid innovation, safe internal experimentation, and flawless upstream stability, development follows a structured three-tier repository workflow:
+To combine rapid innovation with upstream stability, development follows a clean two-tier repository workflow:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Tier 1: Internal Gitea (baobao / gitea.tail711f99.ts.net)  │
-│  - Fast-paced active development & rapid prototyping        │
-│  - Firmware latency profiling & multi-cycle test suites     │
-│  - Local hardware-in-the-loop validation                    │
+│    hippo5329/linorobot2_hardware (Active Development)       │
+│  - Fast-paced development, experimental features & Web UI   │
+│  - master / main: Always green, multi-distro unified        │
 └──────────────────────────────┬──────────────────────────────┘
-                               │ Verified 100% Green CI & Tested
+                               │ Atomic, squashed PRs
                                ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Tier 2: Staging GitHub (origin / hippo5329)                │
-│  - Synced ONLY when fully tested and ready for review       │
-│  - Atomic, squashed PR branches (upstream-pr/<feature>)     │
-│  - GitHub Actions multi-target CI matrices                  │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ Mergify Queue & Maintainer Review
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Tier 3: Upstream Stable (linorobot/linorobot2_hardware)    │
-│  - Formal releases & production stable branches             │
-│  - Reviewed and maintained by Juan Jimenes & Paul Bouchier  │
+│    linorobot/linorobot2_hardware (Upstream Stable)          │
+│  - Reviewed and accepted stable releases                    │
+│  - Maintained by Juan Jimenes & Paul Bouchier               │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-- **Tier 1: Internal Development on Gitea (`baobao`)**:
-  - Most active day-to-day firmware development, diagnostic tooling, and prototyping occur here.
-  - Features are committed and iterated rapidly, tested across physical test benches, and validated across all target MCUs.
-- **Tier 2: Staging & Validation on GitHub (`hippo5329`)**:
-  - Changes are synchronized and pushed to GitHub **only after** passing full local multi-target CI compilation and hardware verification.
-  - PR branches (`upstream-pr/<feature-name>`) are staged as **1 single atomic squashed commit** on top of upstream `lino/jazzy` (or `lino/master`).
-- **Tier 3: Upstream PR Workflow (`linorobot/linorobot2_hardware`)**:
+- **Active Development (`hippo5329/linorobot2_hardware`)**:
+  - `master`: Main integration branch reflecting the latest firmware features, Web UI tools, board presets, and hardware diagnostics.
+  - Features, presets, and documentation are committed here first and validated across all hardware targets.
+- **Upstream PR Workflow (`linorobot/linorobot2_hardware`)**:
+  - Upstream contributions are staged on dedicated `upstream-pr/<feature-name>` branches.
+  - Each PR branch is squashed into **1 single atomic commit** on top of upstream `lino/jazzy` (or `lino/master`).
   - **Stable Branch Protection**: Forced rebase / force push on **stable branches** (`master`, `main`, `jazzy`, `humble`, `rolling`) is **strictly prohibited**, unless critical private or sensitive credentials were accidentally released.
   - **Forced Rebase Policy on PR Branches**: Force-rebasing topic/PR branches (`git push --force origin <pr-branch>`) is explicitly **allowed and standard practice** whenever rebasing onto updated upstream targets or squashing review iterations into single atomic commits.
   - **Branch Pruning Policy**: PR branches are **pruned and deleted regularly** from remote repositories once accepted and merged upstream to keep branches clean and uncluttered.
