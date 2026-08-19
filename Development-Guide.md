@@ -186,3 +186,25 @@ Check for any trailing whitespaces or formatting issues:
 git diff --check
 ```
 *Expected: Clean output with 0 whitespace errors.*
+
+---
+
+## 5. AI-Assisted Development with Google Antigravity
+
+In `linorobot2_hardware`, we utilize **Google Antigravity** as an autonomous AI agent to accelerate development, streamline architectural brainstorming, and maintain high engineering rigor:
+
+- **Architectural Brainstorming & System Design**: Rapidly conceptualizing and validating firmware designs, such as dual-core FreeRTOS task decoupling, non-blocking I2C state machines, and universal single-branch micro-ROS compatibility across ROS 2 Humble, Jazzy, Lyrical, and Rolling.
+- **AI Robot Configuration Engine & Web Studio**: Designing and implementing the schema-validated 5-tab browser configurator (`tools/robot_config_engine/`), real-time kinematics HUD, conflict-free pinout allocation algorithms, and automated multi-artifact code generators (C++ headers, PlatformIO envs, URDF Xacro).
+- **Rigorous ROS 2 Code Standards & Clean PRs**: Automating strict ROS 2 style compliance, zero trailing whitespace linting, atomic squashed commit staging, and seamless upstream GitHub pull request synchronization.
+- **Automated Verification & Diagnostics**: Developing standalone hardware diagnostic suites (`test_sensors`, `test_motors`, `test_acc`) and verifying clean-slate firmware compilations across RP2040, RP2350, ESP32, ESP32-S3, and Waveshare hardware.
+
+---
+
+## 🧭 Navigation
+
+* [[Home]]
+* [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
+* [[📋 Changelog|Change-Log]]
+* [[📌 Roadmap & TODO List|Roadmap-and-TODO]]
+* [[🛠️ Troubleshooting Guide|Troubleshooting-Guide]]
+* [[🤖 AI Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]
