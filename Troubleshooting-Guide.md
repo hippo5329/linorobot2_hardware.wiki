@@ -41,18 +41,18 @@ flowchart TD
 
 ---
 
-### ⚡ Quick Jump Navigation Directory
+### ⚡ Interactive Navigation Directory & Category Hub
 
-| Category | Common Symptoms & Key Diagnostics | Direct Jump Link |
+| Category & Domain | Primary Symptoms & Targeted Diagnostics | Quick Section Link |
 | :--- | :--- | :---: |
-| 🔌 **1. Serial Comms** | `Permission denied`, `[termios] error`, baud rate mismatch, port locking | [👉 **Jump to Section 1**](#1-micro-ros-agent-connection-failures) |
-| ⚡ **2. Flashing & Upload** | `Failed to connect to ESP32`, BOOT button sequence, udev rules, BOOTSEL | [👉 **Jump to Section 2**](#2-microcontroller-upload--flashing-errors) |
-| 🔋 **3. ESP32 Strapping Pins** | Boot failure on battery, GPIO 0, 2, 12, 15 flash voltage collisions | [👉 **Jump to Section 3**](#3-esp32-boot-hangs--strapping-pin-collisions) |
-| 🧭 **4. IMU & Sensors** | `test_sensors` I2C scanner, BNO085 50Hz starvation, ROS REP 103 orientation | [👉 **Jump to Section 4**](#4-imu-orientation-magnetometer--bno085-i2c-starvation) |
-| ⚙️ **5. Motors & Encoders** | `test_motors` direction check, CPR formula, 3.3V encoder electrical safety | [👉 **Jump to Section 5**](#5-motor-spinning-inversion--incorrect-odometry-direction) |
-| 📡 **6. Sonar Safety & Latency** | 3.3V wide-voltage sensors, `pulseIn` 1-second timeout loop hang fix | [👉 **Jump to Section 6**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) |
-| 🗺️ **7. ROS 2 TF & SLAM** | `[joint_state_publisher]: Waiting for robot_description`, missing `odom` TF | [👉 **Jump to Section 7**](#7-slam--nav2-pausing-missing-robot-description--tf) |
-| 📦 **8. PlatformIO Build** | `ROS_DISTRO` environment detection, `KeyError: ''` resolution | [👉 **Jump to Section 8**](#8-platformio-build--dependency-errors) |
+| [🔌 **1. Serial & micro-ROS Comms**](#1-micro-ros-agent-connection-failures) | `Permission denied`, `[termios] error`, baud rate mismatch, port locking (`fuser`) | [👉 **Section 1: Serial Comms**](#1-micro-ros-agent-connection-failures) |
+| [⚡ **2. Upload & Flashing**](#2-microcontroller-upload--flashing-errors) | `Failed to connect to ESP32`, BOOT button sequence, PlatformIO udev rules, BOOTSEL | [👉 **Section 2: Flashing & Upload**](#2-microcontroller-upload--flashing-errors) |
+| [🔋 **3. ESP32 Strapping Pins**](#3-esp32-boot-hangs--strapping-pin-collisions) | Boot failure on battery, GPIO 0, 2, 12, 15 flash voltage collisions, input-only pins | [👉 **Section 3: Strapping Pins**](#3-esp32-boot-hangs--strapping-pin-collisions) |
+| [🧭 **4. IMU & Sensors**](#4-imu-orientation-magnetometer--bno085-i2c-starvation) | `test_sensors` I2C scanner, BNO085 50Hz starvation, ROS REP 103 orientation | [👉 **Section 4: IMU & Sensors**](#4-imu-orientation-magnetometer--bno085-i2c-starvation) |
+| [⚙️ **5. Motors & Encoders**](#5-motor-spinning-inversion--incorrect-odometry-direction) | `test_motors` direction check, CPR formula, 3.3V encoder electrical safety | [👉 **Section 5: Motors & Encoders**](#5-motor-spinning-inversion--incorrect-odometry-direction) |
+| [📡 **6. Sonar Safety & Latency**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) | 3.3V wide-voltage sensors, `pulseIn` 1-second timeout loop hang fix, 5V level shifter | [👉 **Section 6: Sonar Safety**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) |
+| [🗺️ **7. ROS 2 TF & SLAM**](#7-slam--nav2-pausing-missing-robot-description--tf) | `[joint_state_publisher]: Waiting for robot_description`, missing `odom` TF | [👉 **Section 7: SLAM & TF**](#7-slam--nav2-pausing-missing-robot-description--tf) |
+| [📦 **8. PlatformIO Build**](#8-platformio-build--dependency-errors) | `ROS_DISTRO` environment detection, `KeyError: ''` resolution, clean rebuilds | [👉 **Section 8: PlatformIO Build**](#8-platformio-build--dependency-errors) |
 
 ---
 
@@ -89,6 +89,8 @@ flowchart TD
    sudo fuser -k /dev/ttyACM0
    ```
 
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
+
 ---
 
 <a id="flashing"></a>
@@ -110,6 +112,8 @@ flowchart TD
    ```
 3. **Pico / Pico 2 Bootloader Reset**: If `picotool` fails to reset a Raspberry Pi Pico automatically over USB, unplug the cable, hold the white **`BOOTSEL`** button while reconnecting USB, then run `pio run -t upload` again.
 
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
+
 ---
 
 <a id="strapping"></a>
@@ -128,6 +132,8 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 - **Safe ESP32 GPIOs for Encoders & Drivers**:
   - `GPIO 4, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33`.
   - *Avoid using GPIO 34, 35, 36, 39 for motor drivers (they are input-only ADC pins).*
+
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
 
 ---
 
@@ -151,6 +157,8 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
    - **Z axis**: Up (+)
    - On flat ground, the Z-axis linear acceleration must read approximately **$+9.81 m/s^2$** (or $0 rad/s$ angular velocity when still).
 3. **Prevent BNO085 State-Machine Starvation**: The BNO085 sensor processor requires continuous non-blocking polling at 50Hz. Never insert blocking `delay()` calls into the main control loop.
+
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
 
 ---
 
@@ -177,6 +185,8 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
    > [!WARNING]
    > Do **NOT** connect encoder VCC to 5V if the encoder output pins feed directly into the MCU. Modern Pico and ESP32 GPIOs are **NOT 5V-tolerant**. Always power encoder logic from the MCU's **3.3V** output pin.
 
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
+
 ---
 
 <a id="sonar"></a>
@@ -197,6 +207,8 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
    - If `#define USE_SONAR` is enabled without an HC-SR04 sensor physically connected, `pulseIn(ECHO_PIN, HIGH)` blocks execution for 1 full second every cycle.
    - **Fix**: Disable `#define USE_SONAR` when no physical sonar is wired.
 
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
+
 ---
 
 <a id="nav"></a>
@@ -209,6 +221,8 @@ GPIO 0, 2, 12, and 15 are **hardware strapping pins** on the ESP32. Connecting e
 ### Solution:
 - The ROS 2 Navigation stack requires an initial pose estimate (or active SLAM node publishing `map ➔ odom`).
 - Ensure the generated URDF Xacro file from the Web UI (`tools/robot_config_engine/generate_config.py --merge`) is installed in your robot description package so `robot_state_publisher` can broadcast the full transform tree.
+
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
 
 ---
 
@@ -230,6 +244,8 @@ This error occurs when `board_microros_distro` cannot be detected from the envir
   export ROS_DISTRO=jazzy
   ```
 - Or specify `board_microros_distro = jazzy` in `firmware/platformio.ini`.
+
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)
 
 ---
 
