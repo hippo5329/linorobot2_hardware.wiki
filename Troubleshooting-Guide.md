@@ -8,16 +8,16 @@ This troubleshooting guide provides solutions to real-world issues, error codes,
 
 Select your hardware symptom or diagnostic domain below to jump directly to verified troubleshooting procedures, code fixes, and safety rules:
 
-| Category & Domain | Primary Symptoms & Targeted Diagnostics | Quick Section Link |
-| :--- | :--- | :---: |
-| [🔌 **1. Serial & micro-ROS Comms**](#1-micro-ros-agent-connection-failures) | `Permission denied`, `[termios] error`, baud rate mismatch, port locking (`fuser`) | [👉 **Section 1: Serial Comms**](#1-micro-ros-agent-connection-failures) |
-| [⚡ **2. Upload & Flashing**](#2-microcontroller-upload--flashing-errors) | `Failed to connect to ESP32`, BOOT button sequence, PlatformIO udev rules, BOOTSEL | [👉 **Section 2: Flashing & Upload**](#2-microcontroller-upload--flashing-errors) |
-| [🔋 **3. ESP32 Strapping Pins**](#3-esp32-boot-hangs--strapping-pin-collisions) | Boot failure on battery, GPIO 0, 2, 12, 15 flash voltage collisions, input-only pins | [👉 **Section 3: Strapping Pins**](#3-esp32-boot-hangs--strapping-pin-collisions) |
-| [🧭 **4. IMU & Sensors**](#4-imu-orientation-magnetometer--bno085-i2c-starvation) | `test_sensors` I2C scanner, BNO085 50Hz starvation, ROS REP 103 orientation | [👉 **Section 4: IMU & Sensors**](#4-imu-orientation-magnetometer--bno085-i2c-starvation) |
-| [⚙️ **5. Motors & Encoders**](#5-motor-spinning-inversion--incorrect-odometry-direction) | `test_motors` direction check, CPR formula, 3.3V encoder electrical safety | [👉 **Section 5: Motors & Encoders**](#5-motor-spinning-inversion--incorrect-odometry-direction) |
-| [📡 **6. Sonar Safety & Latency**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) | 3.3V wide-voltage sensors, `pulseIn` 1-second timeout loop hang fix, 5V level shifter | [👉 **Section 6: Sonar Safety**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) |
-| [🗺️ **7. ROS 2 TF & SLAM**](#7-slam--nav2-pausing-missing-robot-description--tf) | `[joint_state_publisher]: Waiting for robot_description`, missing `odom` TF | [👉 **Section 7: SLAM & TF**](#7-slam--nav2-pausing-missing-robot-description--tf) |
-| [📦 **8. PlatformIO Build**](#8-platformio-build--dependency-errors) | `ROS_DISTRO` environment detection, `KeyError: ''` resolution, clean rebuilds | [👉 **Section 8: PlatformIO Build**](#8-platformio-build--dependency-errors) |
+| Diagnostic Category & Domain | Primary Symptoms, Common Error Codes & Targeted Solutions |
+| :--- | :--- |
+| [🔌 **1. micro-ROS Agent & Serial Comms**](#1-micro-ros-agent-connection-failures) | `Permission denied`, `[termios] error`, baud rate mismatch, port locking (`fuser`) |
+| [⚡ **2. Microcontroller Upload & Flashing**](#2-microcontroller-upload--flashing-errors) | `Failed to connect to ESP32`, BOOT button sequence, PlatformIO udev rules, BOOTSEL |
+| [🔋 **3. ESP32 Strapping Pins & Boot Hangs**](#3-esp32-boot-hangs--strapping-pin-collisions) | Boot failure on battery, GPIO 0, 2, 12, 15 flash voltage collisions, input-only pins |
+| [🧭 **4. IMU Orientation & I2C Bus Detection**](#4-imu-orientation-magnetometer--bno085-i2c-starvation) | `test_sensors` I2C scanner, BNO085 50Hz starvation, ROS REP 103 orientation |
+| [⚙️ **5. Motor Inversion & CPR Tuning**](#5-motor-spinning-inversion--incorrect-odometry-direction) | `test_motors` direction check, CPR formula, 3.3V encoder electrical safety |
+| [📡 **6. Sonar 3.3V Safety & Latency Spikes**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) | 3.3V wide-voltage sensors, `pulseIn` 1-second timeout loop hang fix, 5V level shifter |
+| [🗺️ **7. ROS 2 TF & SLAM Bringup**](#7-slam--nav2-pausing-missing-robot-description--tf) | `[joint_state_publisher]: Waiting for robot_description`, missing `odom` TF |
+| [📦 **8. PlatformIO Build & Dependency Errors**](#8-platformio-build--dependency-errors) | `ROS_DISTRO` environment detection, `KeyError: ''` resolution, clean rebuilds |
 
 ---
 
