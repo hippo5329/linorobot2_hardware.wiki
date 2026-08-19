@@ -33,11 +33,12 @@ flowchart TD
         P3_1 ==> P3_2 ==> P3_3
     end
 
-    subgraph P4["🛡️ Phase 4: Advanced Hardware & HIL CI (Planned)"]
+    subgraph P4["🦾 Phase 4: Robot Arm, Smart Drivers & HIL CI (Planned)"]
         direction LR
-        P4_1["🔌 Smart Bus Drivers<br/>CAN bus & Modbus Servo Integration"]
-        P4_2["🧪 HIL Hardware Test Matrix<br/>Automated Hardware-in-the-Loop CI"]
-        P4_1 ==> P4_2
+        P4_1["🦾 Robot Arm & Gripper<br/>Multi-DOF Servos • MoveIt 2 Trajectory"]
+        P4_2["🔌 Smart Bus Drivers<br/>CAN bus & Serial Bus Servos"]
+        P4_3["🧪 HIL Hardware Test Matrix<br/>Automated Hardware-in-the-Loop CI"]
+        P4_1 ==> P4_2 ==> P4_3
     end
 
     P1 ===> P2 ===> P3 ===> P4
@@ -50,7 +51,7 @@ flowchart TD
     class P1_1,P1_2,P1_3,P1_4 p1Header;
     class P2_1,P2_2,P2_3 p2Header;
     class P3_1,P3_2,P3_3 p3Header;
-    class P4_1,P4_2 p4Header;
+    class P4_1,P4_2,P4_3 p4Header;
 ```
 
 ---
@@ -102,20 +103,32 @@ flowchart TD
 
 ### 🔵 Upcoming Features & Next Sprints
 
-#### 1. In-Browser Web Serial Live Plotting & Telemetry Studio
+#### 1. 🦾 Multi-DOF Robot Arm & Manipulator Support
+- **Scope**: Native robotic arm, end-effector gripper, and pan-tilt turret support for mobile manipulation.
+- **Features**:
+  - **ROS 2 Joint State Feedback**: `sensor_msgs/msg/JointState` publisher broadcasting real-time joint positions, velocities, and effort.
+  - **MoveIt 2 Trajectory Execution**: `trajectory_msgs/msg/JointTrajectory` subscriber for smooth trajectory following and motion planning from MoveIt 2.
+  - **Actuator Hardware Backends**:
+    - **I2C PWM Drivers**: 16-channel PCA9685 servo driver support for standard RC PWM servos.
+    - **Smart Serial Bus Servos**: Half-duplex UART driver support for position-feedback smart servos (e.g. Waveshare ST3215, Dynamixel XL/XC, Feetech STS/SCS).
+    - **Stepper / Closed-Loop Joints**: TMC2209 silent stepper driver control with micro-stepping.
+  - **Gripper & End-Effector Control**: Support for parallel jaw grippers, servo pinchers, and solenoid suction grippers.
+  - **Web UI Manipulator Studio**: 3D interactive forward kinematics arm visualizer and joint angle slider calibration tab.
+
+#### 2. In-Browser Web Serial Live Plotting & Telemetry Studio
 - **Scope**: Direct browser-to-robot Web Serial connection via Web Serial API in Tab 5.
 - **Features**:
   - Real-time oscilloscope-style plotting of motor RPM, target velocity, and PWM duty cycles.
   - Real-time 3D orientation visualization from live IMU quaternions.
   - One-click PID parameter tuning with live step-response graphs.
 
-#### 2. Three.js 3D Robot URDF Visualizer
+#### 3. Three.js 3D Robot URDF Visualizer
 - **Scope**: Interactive 3D robot preview in Tab 1 (Chassis & Kinematics).
 - **Features**:
   - Live 3D model rendering matching user-specified wheelbase, track width, wheel diameter, and chassis clearance.
   - Visual wheel rotation and steering kinematics preview.
 
-#### 3. Hardware-in-the-Loop (HIL) Automated Testing Matrix
+#### 4. Hardware-in-the-Loop (HIL) Automated Testing Matrix
 - **Scope**: Dedicated hardware test bench running continuous automated integration tests on real MCUs.
 - **Features**:
   - Automated physical flashing and verification across RP2040, RP2350, ESP32, and ESP32-S3 targets on each pull request.
