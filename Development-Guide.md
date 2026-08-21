@@ -217,22 +217,59 @@ flowchart LR
 
 ### Comprehensive CI Test Matrix
 
-| Target Environment | MCU / Board | Kinematics Base | Motor Driver | IMU Sensor | Magnetometer | Battery / Range Sensors | Transport & Telemetry |
+| Target Environment | MCU / Board | Kinematics Base | Motor Driver | IMU Sensor | Magnetometer | Battery & Range Sensors | Transport & Telemetry |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `[env:pico]` | **RP2040** | `DIFFERENTIAL_DRIVE` (2WD) | `BTS7960` (H-Bridge) | `MPU6050` | `HMC5883L` | ADC Pin 28 + HC-SR04 Sonar | Serial USB CDC |
-| `[env:picow]` | **RP2040 W** | `SKID_STEER` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` (9-DOF) | `AK8963` | ADC Pin 28 | Serial USB CDC |
-| `[env:picow_wifi]` | **RP2040 W** | `SKID_STEER` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` (9-DOF) | `AK8963` | ADC Pin 28 | Wi-Fi UDP + Syslog + OTA |
-| `[env:pico2]` | **RP2350** | `MECANUM` (4WD) | `Generic 1-IN` (Dir + PWM) | `QMI8658` (6-DOF) | `AK09918` | ADC Pin 28 | Serial USB CDC |
-| `[env:pico2w]` | **RP2350 W** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` (AHRS) | Integrated | ADC Pin 28 | Serial USB CDC |
-| `[env:pico2w_wifi]` | **RP2350 W** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` (AHRS) | Integrated | ADC Pin 28 | Wi-Fi UDP + Syslog + OTA |
+| `[env:pico]` | **RP2040** | `DIFFERENTIAL_DRIVE` (2WD) | `BTS7960` (H-Bridge) | `MPU6050` | `HMC5883L` | ADC Pin 28 + Sonar (6/7) | Serial USB CDC |
+| `[env:picow]` | **RP2040 W** | `SKID_STEER` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` (9-DOF) | `AK8963` | ADC Pin 28 + Sonar (6/7) | Serial USB CDC |
+| `[env:picow_wifi]` | **RP2040 W** | `SKID_STEER` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` (9-DOF) | `AK8963` | ADC Pin 28 + Sonar (6/7) | Wi-Fi UDP + Syslog + OTA |
+| `[env:pico2]` | **RP2350** | `MECANUM` (4WD) | `Generic 1-IN` (Dir + PWM) | `QMI8658` (6-DOF) | `AK09918` | ADC Pin 28 + Sonar (6/7) | Serial USB CDC |
+| `[env:pico2w]` | **RP2350 W** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` (AHRS) | Integrated | ADC Pin 28 + Sonar (6/7) | Serial USB CDC |
+| `[env:pico2w_wifi]` | **RP2350 W** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` (AHRS) | Integrated | ADC Pin 28 + Sonar (6/7) | Wi-Fi UDP + Syslog + OTA |
 | `[env:esp32]` | **ESP32** | `DIFFERENTIAL_DRIVE` (2WD) | `BTS7960` (H-Bridge) | `MPU6050` | `HMC5883L` | ADC Pin 33 (LUT) + Sonar (19/18) | Serial UART (921600) |
 | `[env:esp32_wifi]` | **ESP32** | `DIFFERENTIAL_DRIVE` (2WD) | `BTS7960` (H-Bridge) | `MPU6050` | `HMC5883L` | ADC Pin 33 (LUT) + Sonar (19/18) | Wi-Fi UDP + Syslog + OTA |
-| `[env:gendrv]` | **ESP32** (Waveshare) | `DIFFERENTIAL_DRIVE` (2WD) | `Generic 2-IN` (L298/DRV) | `QMI8658` | `AK09918` | **INA219** (I2C Current/Power) | Serial UART (921600) |
-| `[env:gendrv_wifi]`| **ESP32** (Waveshare) | `DIFFERENTIAL_DRIVE` (2WD) | `Generic 2-IN` (L298/DRV) | `QMI8658` | `AK09918` | **INA219** (I2C Current/Power) | Wi-Fi UDP + Syslog + OTA |
-| `[env:esp32s2]` / `_wifi`| **ESP32-S2** | `SKID_STEER` (4WD) | `Generic 1-IN` (Dir + PWM) | `MPU9250` | `AK8963` | ADC Battery Pin | Serial / Wi-Fi UDP |
-| `[env:esp32s3]` / `_wifi`| **ESP32-S3** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` | Integrated | ADC Battery Pin | Serial / Wi-Fi UDP |
+| `[env:gendrv]` | **ESP32** (Waveshare) | `DIFFERENTIAL_DRIVE` (2WD) | `Generic 2-IN` (L298/DRV) | `QMI8658` | `AK09918` | **INA219** (I2C) + Sonar (18/19) | Serial UART (921600) |
+| `[env:gendrv_wifi]`| **ESP32** (Waveshare) | `DIFFERENTIAL_DRIVE` (2WD) | `Generic 2-IN` (L298/DRV) | `QMI8658` | `AK09918` | **INA219** (I2C) + Sonar (18/19) | Wi-Fi UDP + Syslog + OTA |
+| `[env:esp32s2]` / `_wifi`| **ESP32-S2** | `SKID_STEER` (4WD) | `Generic 1-IN` (Dir + PWM) | `MPU9250` | `AK8963` | ADC Battery Pin + Sonar (10/11) | Serial / Wi-Fi UDP |
+| `[env:esp32s3]` / `_wifi`| **ESP32-S3** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` | Integrated | ADC Battery Pin + Sonar (10/11) | Serial / Wi-Fi UDP |
 | `[env:vattenkar]` | **Teensy 4.0** | `SKID_STEER` (4WD) | `Generic 1-IN` (Dir + PWM) | `GY85` (ADXL345 + ITG3200) | `HMC5883L` | ADC Battery Pin | Teensy Serial |
 | `[env:dev]` | **Teensy 4.0** | `MECANUM` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` | `AK8963` | ADC Battery Pin | Teensy Serial |
+
+---
+
+### Hardware Architectural Differences & Hardware-Assisted Drivers
+
+To ensure optimal real-time performance, firmware development distinguishes between microcontroller family architectures and peripheral subsystems:
+
+#### 1. ESP32 Microcontroller Family
+- **ESP32 (Classic)**:
+  - Dual Xtensa 32-bit LX6 cores @ 240MHz.
+  - MCPWM & RMT peripherals for motor and sensor timing.
+  - Dual 12-bit SAR ADCs with non-linear response, compensated via our built-in `USE_ADC_LUT` calibration lookup table.
+  - Standard Sonar Pins: `TRIG_PIN 19`, `ECHO_PIN 18`.
+- **ESP32-S2**:
+  - Single Xtensa 32-bit LX7 core @ 240MHz.
+  - Native USB OTG / CDC support with dedicated GPIO routing matrix.
+  - Standard Sonar Pins: `TRIG_PIN 10`, `ECHO_PIN 11`.
+- **ESP32-S3**:
+  - Dual Xtensa 32-bit LX7 cores @ 240MHz with vector instructions (DSP/AI acceleration).
+  - Dedicated hardware RMT / LEDC channels with high-resolution edge capture.
+  - Standard Sonar Pins: `TRIG_PIN 10`, `ECHO_PIN 11`.
+- **Waveshare GenDrv Board (ESP32)**:
+  - Integrated dual H-bridge motor driver, power management, and on-board I2C INA219 high-side current and voltage sensor (`USE_INA219`).
+  - Standard Sonar Pins: `TRIG_PIN 18`, `ECHO_PIN 19`.
+
+#### 2. Raspberry Pi Pico & Pico 2 Family
+- **RP2040 (Pico / Pico W)**:
+  - Dual ARM Cortex-M0+ cores @ 133MHz.
+  - 8 Programmable I/O (PIO) state machines across 2 PIO blocks, offloading encoder pulse counting and high-precision pulse timing from the main CPU cores.
+  - Standard Sonar Pins: `TRIG_PIN 6`, `ECHO_PIN 7`.
+- **RP2350 (Pico 2 / Pico 2 W)**:
+  - Dual ARM Cortex-M33 cores @ 150MHz with DSP and TrustZone security extensions.
+  - 12 PIO state machines across 3 PIO blocks.
+  - Standard Sonar Pins: `TRIG_PIN 6`, `ECHO_PIN 7`.
+
+> [!TIP]
+> **Hardware-Assisted Sonar Driver Roadmap**: Non-blocking ultrasonic range pulse capture will utilize PIO state machines on RP2040/RP2350 and RMT/MCPWM timer capture on the ESP32 family. This eliminates `pulseIn()` CPU blocking and delivers jitter-free microsecond timing during high-frequency ROS 2 control loops.
 
 ---
 
