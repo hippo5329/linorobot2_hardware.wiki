@@ -67,8 +67,8 @@ flowchart TD
   - **Forced rebase is explicitly ALLOWED on `devel`** to keep the cumulative stack cleanly rebased on `main`.
 * **`upstream-pr/*` (Queued Topic PR Branches)**:
   - Ephemeral topic branches prepared for upstream review (e.g. `upstream-pr/picow-support`, `upstream-pr/adc-calibrate`, `upstream-pr/robot-config-webui`, `upstream-pr/ci-build-targets`).
-  - Each PR branch contains clean, atomic squashed commits based directly on `main`.
-  - **Forced rebase is ALLOWED and ENCOURAGED** on PR branches to maintain clean alignment against upstream review targets.
+  - **PR branches MUST ALWAYS be force-rebased to a single atomic squashed commit against `main`**.
+  - **Forced rebase is ALLOWED and ENCOURAGED** on PR branches to maintain clean, atomic alignment against upstream review targets.
   - **Branch Pruning Policy**: PR branches **MUST be pruned / deleted regularly** from all remotes once accepted and merged upstream.
 * **`master` (Removed)**:
   - The legacy `master` branch has been completely removed to avoid ambiguity. Development uses `main` for upstream stable mirroring and `devel` for cumulative feature integration.
