@@ -100,6 +100,15 @@ flowchart TD
   - [ ] Replace blocking HC-SR04 `pulseIn()` with timer interrupt / input capture echo measurement.
   - [ ] Optimize BNO085 I2C burst reads to avoid starving sensor fusion state machine.
 
+#### 4. 🧪 ROS 2 Lyrical (Ubuntu 26.04) Physical Hardware Verification
+- **Target Boards**: Raspberry Pi Pico 2 (RP2350), Pico (RP2040), ESP32 (Waveshare General Driver Board), ESP32-S3.
+- **Objective**: Conduct physical hardware testing of micro-ROS motor controller and sensor telemetry under **ROS 2 Lyrical** (`Ubuntu 26.04` on `j10-robot-kvm` and `lyrical-1632` on `a20` @ `100.71.156.114`).
+- **Action Items**:
+  - [ ] Validate XRCE-DDS serial agent connectivity over `/dev/ttyACM0` (USB CDC) and `/dev/ttyUSB0` (CP210x / CH340) at 921600 baud.
+  - [ ] Verify 50Hz motor closed-loop PID control and `/odom/unfiltered` odometry publishing.
+  - [ ] Verify `/imu/data`, `/sonar`, and `/battery` topic publication under ROS 2 Lyrical.
+  - [ ] Verify wireless micro-ROS UDP transport, Arduino OTA, and remote Syslog delivery.
+
 ---
 
 ### 🔵 Upcoming Features & Next Sprints
