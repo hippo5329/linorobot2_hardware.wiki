@@ -96,6 +96,13 @@ Click any of the quick-start preset badges at the top:
    - **Voltage Drop Alert (DIP Ratio)**: Threshold ratio ($0.98$) to detect transient voltage sags under sudden motor acceleration loads.
 4. **Ultrasonic Range Sensor**: Publishes `sensor_msgs/msg/Range` on `/sonar` via HC-SR04 trigger (`GPIO 5`) and echo (`GPIO 15`) pins.
 
+#### 🔋 Interactive ADC Calibration Studio & LUT Visualizer
+When configuring an ESP32 with ADC voltage divider monitoring, the Web UI Studio features an integrated ADC calibration and compensation visualizer:
+* **Real-time Dual-Trace Canvas**: Visually contrasts the uncalibrated raw SAR ADC response against the inverted compensation curve.
+* **Hover Crosshair & HUD**: Inspect exact input voltage, raw ADC counts, calibrated counts, and correction offset $\Delta$.
+* **1-Click Config Merge**: Clicking **Merge ADC_LUT into Config** automatically populates `#define USE_ADC_LUT` and the 4096-element calibration array into your custom header (`config.h`).
+* *For complete details on hardware calibration wiring and mathematical modeling, see the [[🔋 ADC Calibration & LUT Guide|ADC-Calibration-Tutorial]].*
+
 ---
 
 ### Step 5: Allocate MCU Pins with Smart Auto-Assign (Tab 4)
