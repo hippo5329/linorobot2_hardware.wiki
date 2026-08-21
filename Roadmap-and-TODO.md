@@ -101,13 +101,17 @@ flowchart TD
   - [ ] Optimize BNO085 I2C burst reads to avoid starving sensor fusion state machine.
 
 #### 4. 🧪 ROS 2 Lyrical (Ubuntu 26.04) Physical Hardware Verification
-- **Target Boards**: Raspberry Pi Pico 2 (RP2350), Pico (RP2040), ESP32 (Waveshare General Driver Board), ESP32-S3.
-- **Objective**: Conduct physical hardware testing of micro-ROS motor controller and sensor telemetry under **ROS 2 Lyrical** (`Ubuntu 26.04` on `j10-robot-kvm` and `lyrical-1632` on `a20` @ `100.71.156.114`).
+- **Target Hardware & Inventory Mapping**:
+  - **Node `j10` (`j10-robot-kvm`)**: Waveshare General Driver Board (`gendrv` ESP32) with integrated `QMI8658` 6-DoF IMU, `AK09918` magnetometer, `INA219` battery monitor, and on-board dual motor H-bridges. *(No Sonar, No BNO085/BNO055 sensor attached)*.
+  - **Node `j15` (`100.76.39.69`)**: Bare ESP32 DevKit with DAC 1 (`GPIO 25`) wired to Battery ADC (`GPIO 33`) for `adc_calibrate`, HC-SR04 ultrasonic sonar on `GPIO 5`/`15`, and Syslog collector (:514). *(Runs bare MCU testing with `#define USE_FAKE_IMU`)*.
+  - **Node `a20`**: `lyrical-1632` (ROS 2 Lyrical on Ubuntu 26.04, Foxglove :8765, Rosbridge :9090).
+- **Objective**: Conduct physical hardware validation of micro-ROS motor controller, odometry, and telemetry under **ROS 2 Lyrical**.
 - **Action Items**:
-  - [ ] Validate XRCE-DDS serial agent connectivity over `/dev/ttyACM0` (USB CDC) and `/dev/ttyUSB0` (CP210x / CH340) at 921600 baud.
-  - [ ] Verify 50Hz motor closed-loop PID control and `/odom/unfiltered` odometry publishing.
-  - [ ] Verify `/imu/data`, `/sonar`, and `/battery` topic publication under ROS 2 Lyrical.
-  - [ ] Verify wireless micro-ROS UDP transport, Arduino OTA, and remote Syslog delivery.
+  - [ ] Validate XRCE-DDS serial agent connectivity over `/dev/ttyUSB0` at 921600 baud under ROS 2 Lyrical.
+  - [ ] Verify 50Hz motor closed-loop PID control and `/odom/unfiltered` odometry publishing on `j10` (`gendrv`).
+  - [ ] Verify `/imu/data` (`QMI8658`), `/imu/mag` (`AK09918`), and `/battery` (`INA219`) telemetry publishing on `j10`.
+  - [ ] Verify bare ESP32 telemetry, ADC calibration, Sonar (GPIO 5/15), and remote Syslog delivery on `j15`.
+  - [ ] Verify wireless micro-ROS UDP transport and Arduino OTA under ROS 2 Lyrical.
 
 ---
 
