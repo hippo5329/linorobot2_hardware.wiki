@@ -183,7 +183,60 @@ flowchart TD
 
 ---
 
-## 4. Verification & Testing Protocol
+---
+
+## 4. Comprehensive Sensor & Driver CI Test Matrix Architecture
+
+With the introduction of the **AI Robot Configuration Engine & Web UI Studio**, user robot configurations are now generated dynamically in the browser rather than relying on static template headers. Consequently, maintainer configuration headers in `config/custom/` and `firmware/platformio.ini` serve as **CI Test Build Targets** engineered to maximize compile and regression coverage across diverse hardware combinations.
+
+```mermaid
+flowchart LR
+    subgraph MatrixTargets ["🧪 Distributed CI Build Targets"]
+        T1["Pico / Pico W<br/>(RP2040)"]
+        T2["Pico 2 / Pico 2 W<br/>(RP2350)"]
+        T3["ESP32 / GenDrv<br/>(Xtensa Dual-Core)"]
+        T4["ESP32-S2 / S3<br/>(Single/Dual-Core)"]
+        T5["Teensy 4.0 / 4.1<br/>(Cortex-M7)"]
+    end
+
+    subgraph HardwareDrivers ["⚙️ 100% Driver & Sensor Matrix Coverage"]
+        K["Kinematics Bases<br/>• 2WD Differential Drive<br/>• 4WD Skid Steer<br/>• 4WD Mecanum Drive"]
+        M["Motor Drivers<br/>• BTS7960 (H-Bridge)<br/>• Generic 2-IN (L298/L293)<br/>• Generic 1-IN (Dir + PWM)<br/>• ESC (Brushless PWM)"]
+        I["IMU & Magnetometers<br/>• MPU6050 / MPU9250<br/>• QMI8658 / BNO085<br/>• GY-85 (ADXL345+ITG3200)<br/>• HMC5883L / AK8963 / AK09918"]
+        P["Peripherals & Telemetry<br/>• HC-SR04 Ultrasonic Sonar<br/>• INA219 Current/Power<br/>• ESP32 ADC Linearization LUT<br/>• Remote Syslog & ArduinoOTA"]
+    end
+
+    MatrixTargets ==> HardwareDrivers
+
+    classDef targetStyle fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#f8fafc,font-weight:bold;
+    classDef driverStyle fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#ffffff,font-weight:bold;
+
+    class T1,T2,T3,T4,T5 targetStyle;
+    class K,M,I,P driverStyle;
+```
+
+### Comprehensive CI Test Matrix
+
+| Target Environment | MCU / Board | Kinematics Base | Motor Driver | IMU Sensor | Magnetometer | Battery / Range Sensors | Transport & Telemetry |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `[env:pico]` | **RP2040** | `DIFFERENTIAL_DRIVE` (2WD) | `BTS7960` (H-Bridge) | `MPU6050` | `HMC5883L` | ADC Pin 28 + HC-SR04 Sonar | Serial USB CDC |
+| `[env:picow]` | **RP2040 W** | `SKID_STEER` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` (9-DOF) | `AK8963` | ADC Pin 28 | Serial USB CDC |
+| `[env:picow_wifi]` | **RP2040 W** | `SKID_STEER` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` (9-DOF) | `AK8963` | ADC Pin 28 | Wi-Fi UDP + Syslog + OTA |
+| `[env:pico2]` | **RP2350** | `MECANUM` (4WD) | `Generic 1-IN` (Dir + PWM) | `QMI8658` (6-DOF) | `AK09918` | ADC Pin 28 | Serial USB CDC |
+| `[env:pico2w]` | **RP2350 W** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` (AHRS) | Integrated | ADC Pin 28 | Serial USB CDC |
+| `[env:pico2w_wifi]` | **RP2350 W** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` (AHRS) | Integrated | ADC Pin 28 | Wi-Fi UDP + Syslog + OTA |
+| `[env:esp32]` | **ESP32** | `DIFFERENTIAL_DRIVE` (2WD) | `BTS7960` (H-Bridge) | `MPU6050` | `HMC5883L` | ADC Pin 33 (LUT) + Sonar (19/18) | Serial UART (921600) |
+| `[env:esp32_wifi]` | **ESP32** | `DIFFERENTIAL_DRIVE` (2WD) | `BTS7960` (H-Bridge) | `MPU6050` | `HMC5883L` | ADC Pin 33 (LUT) + Sonar (19/18) | Wi-Fi UDP + Syslog + OTA |
+| `[env:gendrv]` | **ESP32** (Waveshare) | `DIFFERENTIAL_DRIVE` (2WD) | `Generic 2-IN` (L298/DRV) | `QMI8658` | `AK09918` | **INA219** (I2C Current/Power) | Serial UART (921600) |
+| `[env:gendrv_wifi]`| **ESP32** (Waveshare) | `DIFFERENTIAL_DRIVE` (2WD) | `Generic 2-IN` (L298/DRV) | `QMI8658` | `AK09918` | **INA219** (I2C Current/Power) | Wi-Fi UDP + Syslog + OTA |
+| `[env:esp32s2]` / `_wifi`| **ESP32-S2** | `SKID_STEER` (4WD) | `Generic 1-IN` (Dir + PWM) | `MPU9250` | `AK8963` | ADC Battery Pin | Serial / Wi-Fi UDP |
+| `[env:esp32s3]` / `_wifi`| **ESP32-S3** | `MECANUM` (4WD) | `ESC` (Brushless PWM) | `BNO085` | Integrated | ADC Battery Pin | Serial / Wi-Fi UDP |
+| `[env:vattenkar]` | **Teensy 4.0** | `SKID_STEER` (4WD) | `Generic 1-IN` (Dir + PWM) | `GY85` (ADXL345 + ITG3200) | `HMC5883L` | ADC Battery Pin | Teensy Serial |
+| `[env:dev]` | **Teensy 4.0** | `MECANUM` (4WD) | `Generic 2-IN` (L298/L293) | `MPU9250` | `AK8963` | ADC Battery Pin | Teensy Serial |
+
+---
+
+## 5. Verification & Testing Protocol
 
 Before pushing any commit or submitting an upstream PR, execute the complete verification test matrix:
 
@@ -193,23 +246,17 @@ python3 tools/robot_config_engine/test_config_engine.py
 ```
 *Expected: 100% tests passing.*
 
-### 2. Multi-Target Firmware Clean-Slate Matrix
-Validate build success across all supported microcontrollers:
+### 2. Distributed 3-Node Parallel Compilation Protocol
+Whenever running full matrix verification, distribute multi-target builds across the cluster (`dino`, `a20`, `a21`) for high-speed parallel compilation:
 ```bash
-# RP2040 / RP2350
-pio run -d firmware -e pico
-pio run -d firmware -e pico2
-pio run -d firmware -e scout_pico2
-pio run -d firmware -e mech_pico2
+# Node 1 (dino @ 100.93.127.16): Pico & Pico 2 Families
+pio run -d firmware -e pico -e picow -e picow_wifi -e pico2
 
-# Espressif ESP32 & ESP32-S3
-pio run -d firmware -e esp32
-pio run -d firmware -e esp32s3
-pio run -d firmware -e mech_esp32
-pio run -d firmware -e crawler_esp32s3
+# Node 2 (a20 @ 100.96.255.6): Pico 2W & ESP32-S2 Families
+pio run -d firmware -e pico2w -e pico2w_wifi -e esp32s2 -e esp32s2_wifi
 
-# Waveshare General Driver
-pio run -d firmware -e gendrv
+# Node 3 (a21 @ 100.101.238.39): ESP32, ESP32-S3 & GenDrv Families
+pio run -d firmware -e esp32 -e esp32_wifi -e esp32s3 -e esp32s3_wifi -e gendrv -e gendrv_wifi
 ```
 
 ### 3. Diagnostics Suite Compilation
