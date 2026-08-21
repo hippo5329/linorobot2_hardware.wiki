@@ -4,41 +4,38 @@ All notable changes, architectural improvements, and new features in the `linoro
 
 ---
 
-## [Unreleased / Latest] — 2026-08-19
+## [Unreleased / Latest] — 2026-08-21
 
 ### 🚀 Major Highlights
 
-- **AI Robot Configuration Engine & Interactive Web UI Studio**:
-  - Full client-side 5-tab Configuration Studio in `tools/robot_config_engine/web/` (`index.html`, `app.js`, `style.css`).
-  - Real-time kinematics HUD with linear/angular speed, CPR, ticks/m, and maximum acceleration ($a_{max}$) estimation badge.
-  - Interactive electrical safety inspector preventing pin collisions, invalid ADC channels, and strapping pin hazards.
-  - Multi-artifact generation: C++ configuration header, PlatformIO environment, and ROS 2 URDF Xacro descriptions.
-  - Built-in zero-dependency Python backend runner (`server.py`) with real-time SSE streaming terminal output and process abort control.
-  - 1-Click execution buttons: Toolchain setup, configuration merge & commit, firmware build, MCU flash, and standalone diagnostics.
+- **Unified 921600 Baud Rate Standard Across Entire Repository**:
+  - Replaced legacy 115200 baud with high-speed **`921600`** baud across all diagnostics utilities (`adc_calibrate`, `test_sensors`, `test_motors`, `bno085_cal`), configuration headers (`pico2_config.h`, `gendrv_config.h`), code generator (`generator.py`), and the Web UI studio.
+  - Ensures ultra-low latency serial micro-ROS XRCE-DDS transport and high-frequency telemetry streaming.
 
-- **Smart Auto-Assign Pinout Algorithm for Raspberry Pi Pico & Pico 2**:
-  - Implemented conflict-free 4WD Mecanum and Skid Steer GPIO auto-allocation across all 26 GPIOs of RP2040/RP2350.
-  - Allocates 4 motor drivers (12 PWM/DIR lines), 4 hardware PIO quadrature encoders (8 GPIOs decoded in parallel with zero CPU load), I2C (`GP0`/`GP1`), Sonar (`GP22`/`GP27`), Battery ADC (`GP26`), and Status LED (`GP25`).
-  - Added reference preset `mech_pico2` (`tools/robot_config_engine/examples/mech_pico2.json`).
+- **ESP32 ADC Calibration Studio & Interactive CAD Circuit Schematic**:
+  - Added standalone `adc_calibrate` utility utilizing hardware DAC Channel 1 (`GPIO 25`) to sweep analog voltages across the ADC input (`GPIO 33`).
+  - Generates a 4096-entry linearized lookup table (`ADC_LUT`) correcting ESP32 non-linearities and knee deadbands (<0.15V and >3.15V).
+  - Integrated interactive vector CAD Circuit Schematic into the Web UI displaying Battery $(+V_{BAT}) \to R_1 \to \text{ADC Node} \to R_2 \to \text{GND}$, $1000\text{pF}$ filter capacitor, and DAC calibration jumper.
+  - Implemented dynamic **3.0V ADC input safety warning** ($V_{ADC\_MAX} \le 3.0\text{V}$) across Python validator and Web UI.
 
-- **Standalone Hardware Diagnostics Utilities**:
-  - **`test_sensors`**: Standalone I2C bus scanner (`i2cdetect`) and 50Hz sensor polling loop with 1Hz throttled log output, Euler RPY orientation readouts, battery telemetry, and sonar range.
-  - **`test_motors`**: Sequential motor verification spinning each motor forward/reverse, verifying CPR and directional inversion, and measuring maximum linear speed ($m/s$) and stopping distance.
-  - **`test_acc`**: Dynamic acceleration and velocity profiling executing stepped PWM bursts (100%, 50%, 25%), calculating discrete derivative accelerations ($m/s^2$, $rad/s^2$), and correlating with IMU linear acceleration.
+- **Configurable Battery Resistor Dividers & 1000pF Noise Filter Capacitor**:
+  - Added user-configurable upper resistor $R_1$ (default $30\text{k}\Omega$), lower resistor $R_2$ (default $7.5\text{k}\Omega$), and parallel noise filter capacitor $C_{filter}$ (default $1000\text{pF}$ / 1nF) in Tab 3 and schema.
+  - Dynamic `BATTERY_ADJUST` calculation in generated C++ headers.
 
-- **Micro-ROS Telemetry & Upstream Refinements**:
-  - Implemented `#ifdef`-guarded `sensor_msgs/msg/BatteryState` (`/battery`) and `sensor_msgs/msg/Range` (`/range/sonar`) publishers in main firmware.
-  - Added battery capacity (Ah), nominal voltage, and low-voltage alert threshold configurations.
-  - Fixed ultrasonic HC-SR04 `ECHO_PIN` `pinMode(INPUT)` initialization.
-  - Fixed BNO085 state-machine starvation by maintaining 50Hz non-blocking polling loops.
+- **ESP32 Ultrasonic Sonar Default Pin Allocation**:
+  - Standardized HC-SR04 sonar pinout to `Trigger: GPIO 5` and `Echo: GPIO 15` across all ESP32 and Waveshare General Driver configurations.
+  - Verified strapping pin safety and documented 5V $\to$ 3.3V voltage divider protection for legacy 5V echo pulses.
 
-- **Raspberry Pi Pico W & Pico 2 W Support**:
-  - Added build environments and pinouts for `picow` and `pico2w`.
-  - Enabled background WiFi OTA update server (`PicoOTA`) and Syslog telemetry (`Syslog`) while micro-ROS runs on high-speed USB Serial.
+- **Multi-Tier Git Repository Workflow & Clear Branch Roles**:
+  - Updated [[🛠️ Development Guide|Development-Guide]] with structured multi-tier workflow:
+    - **Internal Remote (Gitea - `baobao`)**: Rapid prototyping, private testing, and 48-core distributed CI validation without force-rebase constraints.
+    - **Public Remote (GitHub - `hippo5329`)**:
+      - `main`: Default stable universal branch tracking upstream `jazzy`. Force push strictly prohibited.
+      - `devel`: Cumulative development branch integrating queued PRs. Force rebase explicitly allowed.
+      - `upstream-pr/*`: Topic PR branches for upstream review. Force rebase allowed; pruned regularly on merge.
 
-- **ROS 2 Universal Multi-Distro Compatibility**:
-  - Verified full micro-ROS compatibility across **ROS 2 Humble**, **ROS 2 Jazzy**, **ROS 2 Lyrical**, and **ROS 2 Rolling** with a single unified codebase.
-  - Standardized timer callback function pointers with explicit `(rcl_timer_callback_t)` casts.
+- **Roadmap Expansion: Podman & Docker Containerized Support**:
+  - Added "Containerized Development Support with Podman & Docker" to the active roadmap for zero-friction local setup and reproducible multi-distro builds.
 
 ---
 

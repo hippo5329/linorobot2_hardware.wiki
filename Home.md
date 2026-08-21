@@ -691,17 +691,19 @@ The i/o voltage of esp32 is 3.3V. It will need a logic level converter to interf
 
 ### esp32 i/o pins assignment
 
-- motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
-- i2c scl 22 sda 21, power 3.3v gnd, need 2.2k pull high to 3.3V
-- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
-- uart0 txd 1 rxd 3
-- led 2
-- lidar 14
+- **Motors**: GPIO 19, 18, 16, 17, 13, 12, 4, 23 (2 PWM / INA, INB pins per motor)
+- **Encoders**: GPIO 35, 34, 39, 36, 32, 27, 26, 25 (Hardware PCNT pulse counter)
+- **I2C**: SCL `GPIO 22`, SDA `GPIO 21` (requires 2.2kΩ pull-up to 3.3V)
+- **Battery ADC**: `GPIO 33` with resistor divider ($R_1 = 30\text{k}\Omega$, $R_2 = 7.5\text{k}\Omega$, $1000\text{pF}$ filter capacitor, $V_{ADC} \le 3.0\text{V}$ max limit; hardware DAC calibration on `GPIO 25`)
+- **Ultrasonic Sonar**: Trigger `GPIO 5`, Echo `GPIO 15`
+  - *Strapping analysis*: GPIO 5 has weak pull-up at boot (safe for Trigger output); GPIO 15 low at boot silences ROM debug log (safe for Echo input).
+  - *Voltage Safety*: Standard 5V HC-SR04 Echo outputs 5V $\to$ must use $1\text{k}\Omega / 2\text{k}\Omega$ voltage divider or 3.3V native sensor (HC-SR04P / RCWL-9610).
+- **UART0**: TXD `GPIO 1`, RXD `GPIO 3` (Baud rate: **921600**)
+- **LED**: `GPIO 2`
+- **Lidar**: `GPIO 14`
 
-available i/o pins,
-
-- 5 15
+Available I/O pins:
+- In 2WD configurations, unused motors pins (13, 12, 4, 23) and encoders pins (32, 27, 26, 25) can be repurposed for general-purpose I/O by setting unused pin defines to `-1`.
 
 For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
 

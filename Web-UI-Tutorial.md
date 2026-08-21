@@ -85,13 +85,16 @@ Click any of the quick-start preset badges at the top:
 
 1. **IMU**: Select 6-DOF or 9-DOF motion sensor (`BNO085`, `MPU6050`, `QMI8658`, `MPU9250`).
 2. **Magnetometer**: Select digital compass (`QMC5883L`, `AK09918`, `HMC5883L`) or `Fake Magnetometer`.
-3. **Battery Monitoring & Capacity Telemetry**:
-   - `ADC Resistor Voltage Divider`: Automatically applies the $30\text{k}\Omega / 7.5\text{k}\Omega$ voltage divider equation.
+3. **Battery Monitoring & Configurable Voltage Divider**:
+   - `ADC Resistor Voltage Divider`: Automatically generates configurable $R_1$ (Upper) and $R_2$ (Lower) resistors, $1000\text{pF}$ filter capacitor, and dynamic voltage calculations.
+   - **Configurable $R_1$ & $R_2$ Values**: Set custom upper resistor (e.g. $30\text{k}\Omega$, $33\text{k}\Omega$) and lower resistor (e.g. $7.5\text{k}\Omega$, $10\text{k}\Omega$) with live ratio computation ($K = \frac{R_2}{R_1 + R_2}$).
+   - **$1000\text{pF}$ Filter Capacitor**: Adds parallel capacitor across the ADC pin to GND for high-frequency PWM noise suppression.
+   - **⚡ 3.0V ADC Safety Limit Warning**: Real-time validation checks that max ADC voltage at full charge ($V_{ADC\_MAX} = V_{BAT\_MAX} \times \frac{R_2}{R_1 + R_2}$) **must NOT exceed $3.0\text{V}$** to protect the ESP32 ADC from saturation and non-linear distortion.
    - `INA219`: High-side I2C voltage and current monitor.
    - **Battery Rated Capacity ($Ah$)**: Configures nominal capacity (e.g. $2.2\text{ Ah}$) to populate remaining battery capacity in `sensor_msgs/msg/BatteryState` on the `/battery` ROS topic.
    - **Nominal & Cutoff Voltages ($V$)**: Configures Nominal ($11.1\text{V}$ for 3S LiPo), Min ($9.0\text{V}$ for 0% charge), and Max ($12.6\text{V}$ for 100% charge) thresholds.
    - **Voltage Drop Alert (DIP Ratio)**: Threshold ratio ($0.98$) to detect transient voltage sags under sudden motor acceleration loads.
-4. **Ultrasonic Range Sensor**: Publishes `sensor_msgs/msg/Range` on `/sonar` via HC-SR04 trigger/echo pins.
+4. **Ultrasonic Range Sensor**: Publishes `sensor_msgs/msg/Range` on `/sonar` via HC-SR04 trigger (`GPIO 5`) and echo (`GPIO 15`) pins.
 
 ---
 
@@ -103,17 +106,18 @@ Click the **⚡ Smart Auto-Assign** button to instantly generate a verified, con
 - Allocates hardware timer channels for motor PWM.
 - Places encoder lines on hardware interrupt GPIOs (or hardware PIO blocks on Pico/Pico 2).
 - Connects I2C SDA/SCL to the primary hardware bus (`GP0/GP1` on Pico series).
-- Reserves analog pins exclusively for battery monitoring (`GP26-GP28` on Pico series).
+- Reserves analog pins exclusively for battery monitoring (`GP26-GP28` on Pico series, `GPIO 33` on ESP32).
+- Allocates ultrasonic sonar trigger (`GPIO 5`) and echo (`GPIO 15`) pins.
 - Avoids internal wireless pins (`GP23, GP24, GP25, GP29`) on Pico W & Pico 2 W.
 - Avoids ESP32 boot strapping pins (`GPIO 0, 2, 12, 15`) and internal SPI Flash (`GPIO 6-11`).
 
 ---
 
-### Step 6: Automation Hub & 1-Click Browser Execution (Tab 5)
+### Step 6: Automation Hub, CAD Schematic & 1-Click Browser Execution (Tab 5)
 
 ![Automation Hub, 1-Click Execution & Live Interactive Terminal](images/webui_automation_tab.png)
 
-The **Automation Hub** streamlines deployment into a single, unified interface:
+The **Automation Hub** streamlines deployment and diagnostics into a single, unified interface:
 
 1. **Client OS Auto-Detection**:
    - Automatically detects your client OS (Ubuntu 24.04/26.04/22.04, Debian, Fedora, Arch, macOS, WSL2) and CPU architecture (`x86_64` / `arm64`).
@@ -130,12 +134,16 @@ The **Automation Hub** streamlines deployment into a single, unified interface:
      - 🧭 **`Upload test_sensors`**: Compiles and flashes I2C scanner & real-time telemetry readout.
      - ⚙️ **`Upload test_motors`**: Compiles and flashes sequential motor & CPR tester.
      - 📈 **`Upload test_acc`**: Compiles and flashes dynamic acceleration profiler.
+     - 🔋 **`Upload adc_calibrate`**: Compiles and flashes ESP32 hardware DAC ADC calibration & linearization sweep.
      - 🏎️ **`Upload firmware`**: Compiles and flashes main micro-ROS robot motor controller.
    - Click **`🔨 Run Build`** to compile without flashing, or **`🚀 Run Full Deploy`** to execute the complete end-to-end deployment lifecycle.
 6. **Live Interactive Terminal Console**:
    - Displays real-time streaming `stdout` and `stderr` from all command executions with color highlights, timestamps, and process abort control (**`⏹️ Stop Process`**).
 7. **Browser Web Serial Console**:
-   - Direct in-browser serial monitor at 115200 baud to view live odometry, IMU, and sensor packets over USB CDC.
+   - Direct in-browser serial monitor at **`921600`** baud to view live odometry, IMU, sonar, and battery packets over USB CDC / UART.
+8. **🔋 Section 7: ESP32 ADC Calibration Studio & Interactive CAD Schematic**:
+   - **Interactive CAD Circuit Schematic**: Visual vector schematic diagram showing Battery $(+V_{BAT}) \to R_1 \to \text{ADC Node} \to R_2 \to \text{GND}$, $1000\text{pF}$ filter capacitor, MCU ADC pin, and DAC1 calibration jumper (`GPIO 25`).
+   - **Hardware DAC Sweep & LUT Linearizer**: Sweeps DAC 0–255, measures raw ADC values, generates a 4096-entry linearized lookup table (`ADC_LUT`), and merges directly into the robot configuration.
 
 ---
 

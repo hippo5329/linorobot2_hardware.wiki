@@ -6,33 +6,69 @@ This guide outlines the development workflow, coding standards, branch managemen
 
 ## 1. Repository & Branching Strategy
 
-To combine rapid innovation with upstream stability, development follows a clean two-tier repository workflow:
+To combine rapid internal prototyping, cluster CI validation, and upstream stability, development follows a structured **multi-tier repository and branch management workflow**:
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│    hippo5329/linorobot2_hardware (Active Development)       │
-│  - Fast-paced development, experimental features & Web UI   │
-│  - master / main: Always green, multi-distro unified        │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ Atomic, squashed PRs
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│    linorobot/linorobot2_hardware (Upstream Stable)          │
-│  - Reviewed and accepted stable releases                    │
-│  - Maintained by Juan Jimenes & Paul Bouchier               │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph InternalDev ["🔒 Internal Workspace (Gitea - baobao)"]
+        GB["Feature & Topic Branches<br/>• Rapid prototyping & testing<br/>• No forced rebase requirement"]
+        GCI["Distributed Gitea Actions CI<br/>• 3-Node Cluster (dino, a20, a21)<br/>• 48-Core parallel firmware build"]
+    end
+
+    subgraph GitHubStaging ["🌐 Public Staging & Review (GitHub - hippo5329)"]
+        MAIN["main (Stable Universal)<br/>• Default universal branch<br/>• Tracks upstream jazzy<br/>• Force push STRICTLY PROHIBITED"]
+        DEVEL["devel (Cumulative Unified Dev)<br/>• Integrates queued PRs & features<br/>• Force rebase explicitly ALLOWED"]
+        PR["upstream-pr/* (Queued PR Branches)<br/>• Atomic squashed commits<br/>• Force rebase ALLOWED & ENCOURAGED<br/>• Pruned/deleted regularly on merge"]
+    end
+
+    subgraph UpstreamRelease ["🚀 Upstream Master (linorobot/linorobot2_hardware)"]
+        UP["Upstream jazzy / master<br/>• Reviewed & merged by maintainers<br/>• Releases & packaging"]
+    end
+
+    GB --> GCI
+    GCI -->|Green Checkmark Gate| PR
+    PR -->|Cumulative Integration| DEVEL
+    PR -->|Pull Request Review| UP
+    UP -->|Sync / Track| MAIN
+
+    classDef giteaStyle fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#f8fafc,font-weight:bold;
+    classDef mainStyle fill:#064e3b,stroke:#10b981,stroke-width:3px,color:#ecfdf5,font-weight:bold;
+    classDef develStyle fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#faf5ff,font-weight:bold;
+    classDef prStyle fill:#78350f,stroke:#f59e0b,stroke-width:2px,color:#fffbeb,font-weight:bold;
+    classDef upStyle fill:#831843,stroke:#f43f5e,stroke-width:3px,color:#fff1f2,font-weight:bold;
+
+    class GB,GCI giteaStyle;
+    class MAIN mainStyle;
+    class DEVEL develStyle;
+    class PR prStyle;
+    class UP upStyle;
 ```
 
-- **Active Development (`hippo5329/linorobot2_hardware`)**:
-  - `master`: Main integration branch reflecting the latest firmware features, Web UI tools, board presets, and hardware diagnostics.
-  - Features, presets, and documentation are committed here first and validated across all hardware targets.
-- **Upstream PR Workflow (`linorobot/linorobot2_hardware`)**:
-  - Upstream contributions are staged on dedicated `upstream-pr/<feature-name>` branches.
-  - Each PR branch is squashed into **1 single atomic commit** on top of upstream `lino/jazzy` (or `lino/master`).
-  - **Stable Branch Protection**: Forced rebase / force push on **stable branches** (`master`, `main`, `jazzy`, `humble`, `rolling`) is **strictly prohibited**, unless critical private or sensitive credentials were accidentally released.
-  - **Forced Rebase Policy on PR Branches**: Force-rebasing topic/PR branches (`git push --force origin <pr-branch>`) is explicitly **allowed and standard practice** whenever rebasing onto updated upstream targets or squashing review iterations into single atomic commits.
-  - **Branch Pruning Policy**: PR branches are **pruned and deleted regularly** from remote repositories once accepted and merged upstream to keep branches clean and uncluttered.
-  - Commit messages follow standard Conventional Commits (`feat(tools): ...`, `fix(firmware): ...`, `docs: ...`).
+### Multi-Tier Remote Roles
+
+1. **Internal Remote (Gitea - `baobao`)**:
+   - Primary workspace for rapid development, experimental prototyping, and local testing.
+   - Work branches can be freely created and pushed; **no need to force rebase on private development branches**.
+   - Triggers distributed local cluster CI (`dino-runner`, `a21-runner`, `a20-runner`) across **48 AMD Ryzen 9 9950X cores / 96 threads** before submitting PRs.
+
+2. **Public Remote (GitHub - `origin` / `hippo5329`)**:
+   - Public staging and upstream PR staging hub.
+   - Changes and PR branches are synchronized and pushed to GitHub **ONLY after tasks pass local CI matrices/hardware validation and undergo strict self-review**.
+   - **Zero Leaks**: Sensitive information (Wi-Fi passwords, internal IPs, API keys, credentials) is strictly sanitized using standard placeholders (`YOUR_WIFI_SSID`, `YOUR_WIFI_PASSWORD`, `192.168.1.50`).
+
+### GitHub Branch Roles (`hippo5329`)
+
+* **`main` (Default Stable Universal Branch)**:
+  - Default stable universal branch on `hippo5329`, tracking exactly upstream `jazzy` until an upstream universal `main` branch is created.
+  - Forced push / forced rebase on `main` is **STRICTLY PROHIBITED**.
+* **`devel` (Accumulated Unified Development Branch)**:
+  - Cumulative branch integrating multiple queued PRs, pending features, and Web UI enhancements.
+  - **Forced rebase is explicitly ALLOWED on `devel`** to maintain clean alignment with `main` and upstream.
+* **`upstream-pr/*` (Queued PR Branches)**:
+  - Ephemeral topic branches prepared for upstream review (e.g. `upstream-pr/robot-config-webui`, `upstream-pr/adc-calibrate`, `upstream-pr/picow-support`).
+  - Multiple PRs can be queued simultaneously.
+  - **Forced rebase is ALLOWED and ENCOURAGED** on PR branches to maintain clean, atomic squashed commits against upstream targets.
+  - **Branch Pruning Policy**: PR branches **MUST be pruned / deleted regularly** from all remotes once accepted and merged upstream to keep repositories clean and uncluttered.
 
 ---
 

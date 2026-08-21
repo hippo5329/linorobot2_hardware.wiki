@@ -128,20 +128,28 @@ flowchart TD
   - **Gripper & End-Effector Control**: Support for parallel jaw grippers, servo pinchers, and solenoid suction grippers.
   - **Web UI Manipulator Studio**: 3D interactive forward kinematics arm visualizer and joint angle slider calibration tab.
 
-#### 3. In-Browser Web Serial Live Plotting & Telemetry Studio
+#### 3. 🐳 Containerized Development Support with Podman & Docker
+- **Scope**: Seamless, rootless containerized development environments and CI pipelines using **Podman** and **Docker** for zero-friction local setup and reproducible multi-distro builds across ROS 2 Humble, Jazzy, Lyrical, and Rolling.
+- **Features**:
+  - **Standardized Multi-Distro Containerfiles**: Official rootless Containerfiles / Dockerfiles for ROS 2 Humble (`Ubuntu 22.04`), Jazzy (`Ubuntu 24.04`), and Lyrical (`Ubuntu 26.04`) pre-configured with PlatformIO toolchains, micro-ROS agent builders, and Python 3 dependencies.
+  - **Rootless Podman with USB Passthrough**: Native support for rootless Podman execution on Linux desktops and robot SBCs with clean USB serial passthrough (`--device /dev/ttyUSB0`, `--device /dev/ttyACM0`) and user namespace preservation (`--userns=keep-id`).
+  - **Distrobox & Docker Compose Recipes**: 1-click startup scripts (`tools/docker/run_podman.sh`, `compose.yml`) bundling the Web UI Studio, PlatformIO compilation engine, and micro-ROS agent bridge.
+  - **Zero Host Toolchain Pollution**: Developers can build, flash, and test robot firmware without needing to install local ROS 2 distributions, udev rules, or toolchains on the host operating system (ideal for immutable/atomic OS like Bluefin/Silverblue, macOS, Windows WSL2).
+
+#### 4. In-Browser Web Serial Live Plotting & Telemetry Studio
 - **Scope**: Direct browser-to-robot Web Serial connection via Web Serial API in Tab 5.
 - **Features**:
   - Real-time oscilloscope-style plotting of motor RPM, target velocity, and PWM duty cycles.
   - Real-time 3D orientation visualization from live IMU quaternions.
   - One-click PID parameter tuning with live step-response graphs.
 
-#### 4. Three.js 3D Robot URDF Visualizer
+#### 5. Three.js 3D Robot URDF Visualizer
 - **Scope**: Interactive 3D robot preview in Tab 1 (Chassis & Kinematics).
 - **Features**:
   - Live 3D model rendering matching user-specified wheelbase, track width, wheel diameter, and chassis clearance.
   - Visual wheel rotation and steering kinematics preview.
 
-#### 5. Hardware-in-the-Loop (HIL) Automated Testing Matrix
+#### 6. Hardware-in-the-Loop (HIL) Automated Testing Matrix
 - **Scope**: Dedicated hardware test bench running continuous automated integration tests on real MCUs.
 - **Features**:
   - Automated physical flashing and verification across RP2040, RP2350, ESP32, and ESP32-S3 targets on each pull request.
