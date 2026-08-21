@@ -58,17 +58,20 @@ flowchart TD
 
 ### GitHub Branch Roles (`hippo5329`)
 
-* **`main` (Default Stable Universal Branch)**:
-  - Default stable universal branch on `hippo5329`, tracking exactly upstream `jazzy` until an upstream universal `main` branch is created.
-  - Forced push / forced rebase on `main` is **STRICTLY PROHIBITED**.
-* **`devel` (Accumulated Unified Development Branch)**:
-  - Cumulative branch integrating multiple queued PRs, pending features, and Web UI enhancements.
-  - **Forced rebase is explicitly ALLOWED on `devel`** to maintain clean alignment with `main` and upstream.
-* **`upstream-pr/*` (Queued PR Branches)**:
-  - Ephemeral topic branches prepared for upstream review (e.g. `upstream-pr/robot-config-webui`, `upstream-pr/adc-calibrate`, `upstream-pr/picow-support`).
-  - Multiple PRs can be queued simultaneously.
-  - **Forced rebase is ALLOWED and ENCOURAGED** on PR branches to maintain clean, atomic squashed commits against upstream targets.
-  - **Branch Pruning Policy**: PR branches **MUST be pruned / deleted regularly** from all remotes once accepted and merged upstream to keep repositories clean and uncluttered.
+* **`main` (Stable Universal Upstream Mirror)**:
+  - Default stable universal branch on `hippo5329`, **exactly identical to upstream stable `jazzy`** (`upstream/jazzy`).
+  - Represents pristine upstream baseline code.
+  - Force push on `main` is strictly prohibited except when mirroring upstream releases.
+* **`devel` (Accumulated PR Integration Branch)**:
+  - Cumulative development branch integrating all active queued PRs, hardware configurations, and experimental features on top of `main`.
+  - **Forced rebase is explicitly ALLOWED on `devel`** to keep the cumulative stack cleanly rebased on `main`.
+* **`upstream-pr/*` (Queued Topic PR Branches)**:
+  - Ephemeral topic branches prepared for upstream review (e.g. `upstream-pr/picow-support`, `upstream-pr/adc-calibrate`, `upstream-pr/robot-config-webui`, `upstream-pr/ci-build-targets`).
+  - Each PR branch contains clean, atomic squashed commits based directly on `main`.
+  - **Forced rebase is ALLOWED and ENCOURAGED** on PR branches to maintain clean alignment against upstream review targets.
+  - **Branch Pruning Policy**: PR branches **MUST be pruned / deleted regularly** from all remotes once accepted and merged upstream.
+* **`master` (Removed)**:
+  - The legacy `master` branch has been completely removed to avoid ambiguity. Development uses `main` for upstream stable mirroring and `devel` for cumulative feature integration.
 
 ---
 
@@ -113,12 +116,13 @@ Traditionally, micro-ROS firmware repositories maintain separate git branches fo
 - **Merge Conflicts**: Header reorganizations and library version bumps create massive merge conflicts.
 - **Upstream PR Fragmentation**: Contributors must duplicate PRs for each individual ROS 2 release branch.
 
-### Our Solution: Universal Single-Branch Architecture
-In `hippo5329/linorobot2_hardware`, we maintain **one single, unified `master` branch** that natively compiles and operates across all active ROS 2 distributions without any code modifications:
+### Our Solution: Universal Multi-Distro Architecture
+
+In `hippo5329/linorobot2_hardware`, our universal codebase natively compiles and operates across all active ROS 2 distributions without any code modifications:
 
 ```mermaid
 flowchart TD
-    subgraph MasterBranch ["🌳 Unified Single Codebase (master)"]
+    subgraph UnifiedCodebase ["🌳 Universal Multi-Distro Codebase (main / devel)"]
         FW["C++ Firmware Core & Diagnostics<br/>(firmware.ino • test_sensors • test_motors)"]
         CFG["Modular Config & Pinout Matrix<br/>(config.h • Pico 2 / ESP32 / S3 Presets)"]
         WEB["AI Robot Configuration Engine & Web Studio<br/>(tools/robot_config_engine/)"]
@@ -135,7 +139,7 @@ flowchart TD
         D4["🟢 ROS 2 Rolling<br/>(Continuous Dev • micro-ROS Rolling)"]
     end
 
-    MasterBranch ==> DistroEngine
+    UnifiedCodebase ==> DistroEngine
     DistroEngine ==> D1
     DistroEngine ==> D2
     DistroEngine ==> D3
@@ -158,7 +162,7 @@ flowchart TD
 
 ---
 
-### Key Architectural Pillars of the Single-Branch Plan
+### Key Architectural Pillars of the Multi-Distro Plan
 
 1. **Dynamic Environment Variable Distro Injection**:
    In `firmware/platformio.ini`, `board_microros_distro = ${sysenv.ROS_DISTRO}` dynamically binds the micro-ROS builder to whatever ROS 2 distribution is present in the host environment or build container. If `$ROS_DISTRO` is unset, developers can pass `-e <board>` with standard environment overrides without editing source code.
@@ -175,7 +179,7 @@ flowchart TD
 4. **Automated Multi-Distro CI Verification Matrix**:
    GitHub Actions workflows automatically validate clean compilation against multiple ROS 2 distributions on every push, ensuring changes never break compatibility with older or newer ROS 2 versions.
 5. **Seamless Upstream Synchronization**:
-   Features developed and validated on `master` can be cherry-picked or backported as clean single atomic commits to any upstream branch (`linorobot/linorobot2_hardware:jazzy`, `humble`, `rolling`) with zero code adaptation.
+   Features developed and validated on `devel` and topic PR branches can be submitted as clean single atomic commits to upstream (`linorobot/linorobot2_hardware:jazzy`) with zero code adaptation.
 
 ---
 

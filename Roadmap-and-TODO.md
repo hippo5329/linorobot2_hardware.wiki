@@ -60,7 +60,7 @@ flowchart TD
 ## 📋 Task Status Board
 
 ### 🟢 Completed Milestones
-- [x] **Universal Multi-Distro Support**: Single `master` branch verified across ROS 2 Humble, Jazzy, Lyrical, and Rolling.
+- [x] **Universal Multi-Distro Support**: Universal codebase verified across ROS 2 Humble, Jazzy, Lyrical, and Rolling (`main` tracks upstream Jazzy, `devel` integrates queued PRs).
 - [x] **Modular Arduino `.ino` Restoration**: Re-established `firmware.ino` and `calibration.ino` entry points for full Arduino IDE and PlatformIO compatibility.
 - [x] **Standalone Hardware Diagnostics Suite**:
   - `test_sensors`: I2C scanner (`i2cdetect`) and 50Hz sensor polling loop with RPY readouts.
@@ -102,15 +102,15 @@ flowchart TD
 
 #### 4. 🧪 ROS 2 Lyrical (Ubuntu 26.04) Physical Hardware Verification
 - **Target Hardware & Inventory Mapping**:
-  - **Node `j10` (`j10-robot-kvm`)**: Waveshare General Driver Board (`gendrv` ESP32) with integrated `QMI8658` 6-DoF IMU, `AK09918` magnetometer, `INA219` battery monitor, and on-board dual motor H-bridges. *(No Sonar, No BNO085/BNO055 sensor attached)*.
-  - **Node `j15` (`100.76.39.69`)**: Bare ESP32 DevKit with DAC 1 (`GPIO 25`) wired to Battery ADC (`GPIO 33`) for `adc_calibrate`, HC-SR04 ultrasonic sonar on `GPIO 5`/`15`, and Syslog collector (:514). *(Runs bare MCU testing with `#define USE_FAKE_IMU`)*.
+  - **Node `j10` (`j10-robot-kvm`)**: Bare Raspberry Pi Pico 2 (`rpipico2` / RP2350) on `/dev/ttyACM0` (bare MCU mode `#define USE_FAKE_IMU`, 921600 baud, 50Hz sensor stream) and Waveshare General Driver Board (`gendrv` ESP32) on `/dev/ttyUSB0` with integrated `QMI8658` 6-DoF IMU, `AK09918` magnetometer, `INA219` battery monitor, and on-board dual motor H-bridges. *(No Sonar, No BNO085/BNO055 sensor attached)*.
+  - **Node `j15` (`100.76.39.69`)**: Bare ESP32 DevKit with DAC 1 (`GPIO 25`) wired to Battery ADC (`GPIO 33`) for `adc_calibrate`, HC-SR04 ultrasonic sonar on Trigger `GPIO 19` / Echo `GPIO 18` (hardware verified: 63cm distance & 1676mV ADC), and Syslog collector (:514). *(Runs bare MCU testing with `#define USE_FAKE_IMU`)*.
   - **Node `a20`**: `lyrical-1632` (ROS 2 Lyrical on Ubuntu 26.04, Foxglove :8765, Rosbridge :9090).
 - **Objective**: Conduct physical hardware validation of micro-ROS motor controller, odometry, and telemetry under **ROS 2 Lyrical**.
 - **Action Items**:
-  - [ ] Validate XRCE-DDS serial agent connectivity over `/dev/ttyUSB0` at 921600 baud under ROS 2 Lyrical.
-  - [ ] Verify 50Hz motor closed-loop PID control and `/odom/unfiltered` odometry publishing on `j10` (`gendrv`).
+  - [ ] Validate XRCE-DDS serial agent connectivity over `/dev/ttyUSB0` / `/dev/ttyACM0` at 921600 baud under ROS 2 Lyrical.
+  - [ ] Verify 50Hz motor closed-loop PID control and `/odom/unfiltered` odometry publishing on `j10` (`gendrv` / `pico2`).
   - [ ] Verify `/imu/data` (`QMI8658`), `/imu/mag` (`AK09918`), and `/battery` (`INA219`) telemetry publishing on `j10`.
-  - [ ] Verify bare ESP32 telemetry, ADC calibration, Sonar (GPIO 5/15), and remote Syslog delivery on `j15`.
+  - [ ] Verify bare ESP32 telemetry, ADC calibration, Sonar (GPIO 19/18), and remote Syslog delivery on `j15`.
   - [ ] Verify wireless micro-ROS UDP transport and Arduino OTA under ROS 2 Lyrical.
 
 ---
