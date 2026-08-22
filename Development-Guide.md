@@ -6,16 +6,15 @@ This guide outlines the development workflow, coding standards, branch managemen
 
 ## 1. Repository & Branching Strategy
 
-To combine rapid internal prototyping, cluster CI validation, and upstream stability, development follows a structured **multi-tier repository and branch management workflow**:
+To combine rapid prototyping, automated CI validation, and upstream stability, development follows a structured **branch management workflow**:
 
 ```mermaid
 flowchart TD
-    subgraph InternalDev ["🔒 Internal Workspace (Gitea - baobao)"]
-        GB["Feature & Topic Branches<br/>• Rapid prototyping & testing<br/>• No forced rebase requirement"]
-        GCI["Distributed Gitea Actions CI<br/>• 3-Node Cluster (dino, a20, a21)<br/>• 48-Core parallel firmware build"]
+    subgraph InternalCI ["🔒 Internal CI & Staging"]
+        GB["Feature & Topic Branches<br/>• Rapid prototyping & testing<br/>• Distributed CI runner cluster<br/>• Parallel multi-MCU firmware build"]
     end
 
-    subgraph GitHubStaging ["🌐 Public Staging & Review (GitHub - hippo5329)"]
+    subgraph PublicStaging ["🌐 Public Staging & Review (GitHub)"]
         MAIN["main (Stable Universal)<br/>• Default universal branch<br/>• Tracks upstream jazzy<br/>• Force push STRICTLY PROHIBITED"]
         DEVEL["devel (Cumulative Unified Dev)<br/>• Integrates queued PRs & features<br/>• Force rebase explicitly ALLOWED"]
         PR["upstream-pr/* (Queued PR Branches)<br/>• Atomic squashed commits<br/>• Force rebase ALLOWED & ENCOURAGED<br/>• Pruned/deleted regularly on merge"]
@@ -25,41 +24,40 @@ flowchart TD
         UP["Upstream jazzy / master<br/>• Reviewed & merged by maintainers<br/>• Releases & packaging"]
     end
 
-    GB --> GCI
-    GCI -->|Green Checkmark Gate| PR
+    GB -->|CI Green Gate| PR
     PR -->|Cumulative Integration| DEVEL
     PR -->|Pull Request Review| UP
     UP -->|Sync / Track| MAIN
 
-    classDef giteaStyle fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#f8fafc,font-weight:bold;
+    classDef ciStyle fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#f8fafc,font-weight:bold;
     classDef mainStyle fill:#064e3b,stroke:#10b981,stroke-width:3px,color:#ecfdf5,font-weight:bold;
     classDef develStyle fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#faf5ff,font-weight:bold;
     classDef prStyle fill:#78350f,stroke:#f59e0b,stroke-width:2px,color:#fffbeb,font-weight:bold;
     classDef upStyle fill:#831843,stroke:#f43f5e,stroke-width:3px,color:#fff1f2,font-weight:bold;
 
-    class GB,GCI giteaStyle;
+    class GB ciStyle;
     class MAIN mainStyle;
     class DEVEL develStyle;
     class PR prStyle;
     class UP upStyle;
 ```
 
-### Multi-Tier Remote Roles
+### Remote & Workflow Roles
 
-1. **Internal Remote (Gitea - `baobao`)**:
+1. **Internal Staging & CI**:
    - Primary workspace for rapid development, experimental prototyping, and local testing.
-   - Work branches can be freely created and pushed; **no need to force rebase on private development branches**.
-   - Triggers distributed local cluster CI (`dino-runner`, `a21-runner`, `a20-runner`) across **48 AMD Ryzen 9 9950X cores / 96 threads** before submitting PRs.
+   - Work branches can be freely created and pushed; **no forced rebase required on internal development branches**.
+   - Triggers a **distributed CI runner cluster** that performs parallel multi-MCU firmware builds before submissions are considered ready.
 
-2. **Public Remote (GitHub - `origin` / `hippo5329`)**:
+2. **Public Remote (GitHub)**:
    - Public staging and upstream PR staging hub.
-   - Changes and PR branches are synchronized and pushed to GitHub **ONLY after tasks pass local CI matrices/hardware validation and undergo strict self-review**.
-   - **Zero Leaks**: Sensitive information (Wi-Fi passwords, internal IPs, API keys, credentials) is strictly sanitized using standard placeholders (`YOUR_WIFI_SSID`, `YOUR_WIFI_PASSWORD`, `192.168.1.50`).
+   - Changes and PR branches are pushed to GitHub **ONLY after tasks pass CI matrices and hardware validation and undergo strict self-review**.
+   - **Zero Leaks**: Sensitive information (Wi-Fi credentials, internal IPs, API keys, credentials) is strictly sanitized using standard placeholders (`YOUR_WIFI_SSID`, `YOUR_WIFI_PASSWORD`, `192.168.1.50`).
 
-### GitHub Branch Roles (`hippo5329`)
+### GitHub Branch Roles
 
 * **`main` (Stable Universal Upstream Mirror)**:
-  - Default stable universal branch on `hippo5329`, **exactly identical to upstream stable `jazzy`** (`upstream/jazzy`).
+   - Default stable universal branch, **exactly identical to the upstream stable `jazzy`** release.
   - Represents pristine upstream baseline code.
   - Force push on `main` is strictly prohibited except when mirroring upstream releases.
 * **`devel` (Accumulated PR Integration Branch)**:
@@ -118,7 +116,7 @@ Traditionally, micro-ROS firmware repositories maintain separate git branches fo
 
 ### Our Solution: Universal Multi-Distro Architecture
 
-In `hippo5329/linorobot2_hardware`, our universal codebase natively compiles and operates across all active ROS 2 distributions without any code modifications:
+In `linorobot2_hardware`, our universal codebase natively compiles and operates across all active ROS 2 distributions without any code modifications:
 
 ```mermaid
 flowchart TD
@@ -283,16 +281,16 @@ python3 tools/robot_config_engine/test_config_engine.py
 ```
 *Expected: 100% tests passing.*
 
-### 2. Distributed 3-Node Parallel Compilation Protocol
-Whenever running full matrix verification, distribute multi-target builds across the cluster (`dino`, `a20`, `a21`) for high-speed parallel compilation:
+### 2. Distributed Parallel Compilation Protocol
+Whenever running full matrix verification, distribute multi-target builds across a CI runner cluster for high-speed parallel compilation. The firmware matrix is split into three groups: Pico & Pico 2 families, Pico 2W & ESP32-S2 families, and ESP32 / ESP32-S3 / GenDrv families. Each group can run on a separate machine in parallel:
 ```bash
-# Node 1 (dino @ 100.93.127.16): Pico & Pico 2 Families
+# Group 1: Pico & Pico 2 Families
 pio run -d firmware -e pico -e picow -e picow_wifi -e pico2
 
-# Node 2 (a20 @ 100.96.255.6): Pico 2W & ESP32-S2 Families
+# Group 2: Pico 2W & ESP32-S2 Families
 pio run -d firmware -e pico2w -e pico2w_wifi -e esp32s2 -e esp32s2_wifi
 
-# Node 3 (a21 @ 100.101.238.39): ESP32, ESP32-S3 & GenDrv Families
+# Group 3: ESP32, ESP32-S3 & GenDrv Families
 pio run -d firmware -e esp32 -e esp32_wifi -e esp32s3 -e esp32s3_wifi -e gendrv -e gendrv_wifi
 ```
 
@@ -312,9 +310,9 @@ git diff --check
 
 ---
 
-## 5. AI-Assisted Development with Google Antigravity
+## 6. AI-Assisted Development
 
-In `linorobot2_hardware`, we utilize **Google Antigravity** as an autonomous AI agent to accelerate development, streamline architectural brainstorming, and maintain high engineering rigor:
+In `linorobot2_hardware`, we utilize AI-assisted development (autonomous AI agents) to accelerate development, streamline architectural brainstorming, and maintain high engineering rigor:
 
 - **Architectural Brainstorming & System Design**: Rapidly conceptualizing and validating firmware designs, such as dual-core FreeRTOS task decoupling, non-blocking I2C state machines, and universal single-branch micro-ROS compatibility across ROS 2 Humble, Jazzy, Lyrical, and Rolling.
 - **AI Robot Configuration Engine & Web Studio**: Designing and implementing the schema-validated 5-tab browser configurator (`tools/robot_config_engine/`), real-time kinematics HUD, conflict-free pinout allocation algorithms, and automated multi-artifact code generators (C++ headers, PlatformIO envs, URDF Xacro).
