@@ -18,6 +18,7 @@ Select your hardware symptom or diagnostic domain below to jump directly to veri
 | [📡 **6. Sonar 3.3V Safety & Latency Spikes**](#6-ultrasonic-range-finder-hc-sr04-hangs--electrical-safety) | 3.3V wide-voltage sensors, `pulseIn` 1-second timeout loop hang fix, 5V level shifter |
 | [🗺️ **7. ROS 2 TF & SLAM Bringup**](#7-slam--nav2-pausing-missing-robot-description--tf) | `[joint_state_publisher]: Waiting for robot_description`, missing `odom` TF |
 | [📦 **8. PlatformIO Build & Dependency Errors**](#8-platformio-build--dependency-errors) | `ROS_DISTRO` environment detection, `KeyError: ''` resolution, clean rebuilds |
+| [🧪 **9. Hardware Bench Test & Bring-up**](#9-hardware-bench-test--bringup) | `test_sensors` per-board procedure, expected bare-board results, USB recovery (`usbreset`) |
 
 ---
 
@@ -45,10 +46,10 @@ Select your hardware symptom or diagnostic domain below to jump directly to veri
      ```bash
      ls /dev/tty* | grep -E 'ACM|USB'
      ```
-3. **Check Baud Rate Alignment**: Ensure the micro-ROS agent baud rate matches `firmware/platformio.ini` (`monitor_speed = 115200` by default):
-   ```bash
-   ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 115200
-   ```
+3. **Check Baud Rate Alignment**: Ensure the micro-ROS agent baud rate matches `firmware/platformio.ini` (the project standardizes the serial `BAUDRATE` at **921600**):
+    ```bash
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
+    ```
 4. **Close Conflicting Serial Monitors**: Only **one** process can access a serial port at a time. Close Arduino IDE Serial Monitor, `screen`, `miniterm`, or previous background agent processes:
    ```bash
    sudo fuser -k /dev/ttyACM0
@@ -211,6 +212,60 @@ This error occurs when `board_microros_distro` cannot be detected from the envir
 - Or specify `board_microros_distro = jazzy` in `firmware/platformio.ini`.
 
 [🔝 Back to Navigation Hub](#-troubleshooting-category-index)
+
+---
+
+<a id="bench"></a>
+<a id="9-hardware-bench-test--bringup"></a>
+## 9. Hardware Bench Test & Bring-up
+
+### Procedure (one MCU, one bench port)
+
+1. **Build inside an isolated sandbox** (Distrobox `jazzy` for ROS 2 Jazzy, or a KVM with ROS — never pollute the host toolchain):
+   ```bash
+   distrobox enter jazzy -- bash -lc "cd <repo> && . /opt/ros/jazzy/setup.bash && ROS_DISTRO=jazzy pio run -e <env> -d test_sensors"
+   ```
+2. **Flash to the attached MCU** (repeat 3–4 times with a short pause between; the MCU may need a reset to enter download mode):
+   ```bash
+   distrobox enter jazzy -- bash -lc "cd <repo> && pio run -e <env> -d test_sensors -t upload --upload-port /dev/ttyUSB0"
+   ```
+3. **Capture serial for ~20 s at 921600 baud** (the unified project `BAUDRATE`), then read the diagnostics banner:
+   ```bash
+   python3 -c "import serial,time as t; s=serial.Serial('/dev/ttyUSB0',921600,timeout=1); end=t.time()+20
+   while t.time()<end:
+       if s.in_waiting: print(s.read_all().decode('utf8','replace'))"
+   ```
+   - `pyserial` install under PEP 668-managed sandboxes: use your distro's `apt`/`dnf` package (e.g. `python3-serial`), not `pip`.
+
+### Expected results on a **bare** MCU (no peripherals wired)
+
+| Board target | Serial | I2C scanner | IMU | Magnetometer | Battery | Sonar |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Pico / Pico 2 (`/dev/ttyACM0`) | OK at 921600 | empty bus | `[-] FAILED` **expected** | `[-] FAILED` **expected** | `0 V` (no wiring) | `inf m` |
+| ESP32 / NodeMCU (`/dev/ttyUSB0`) | OK at 921600 | empty bus | `[-] FAILED` **expected** (Wire err 263) | `[-] FAILED` **expected** | live reading if a divider/loop is wired to the ADC pin | live distance if HC-SR04 wired (`inf` if not) |
+| Waveshare General Driver Board (ESP32) | OK at 921600 | onboard IMU + INA219 detected | `[+] initialized successfully` | `[+] initialized successfully` | INA219 reading (real supply) | `inf m` (no sonar on board) |
+
+> [!NOTE]
+> A bare MCU with no I2C IMU must be flashed with a `USE_FAKE_IMU` configuration to run the full firmware; `test_sensors` legitimately reports IMU/magnetometer failure until an IMU is present on the bus.
+
+### Recover a stuck USB CDC / UART MCU (no unplug needed)
+
+```bash
+lsusb                                   # identify VID:PID
+usbreset 2e8a:000f                      # Raspberry Pi Pico / Pico 2 (PICOBOOT)
+usbreset 10c4:ea60                      # Silicon Labs CP210x (ESP32 UART)
+usbreset 303a:0009                      # ESP32-S3 native USB-Serial/JTAG
+```
+
+### Wi-Fi bring-up (ESP32 targets)
+
+Create `config/custom/wifi_config.h` from `wifi_config.h.template` **with your own values** (never commit credentials):
+
+```c
+#define WIFI_AP_LIST {{"YOUR_WIFI_SSID", "YOUR_WIFI_PASSWORD"}, {NULL, NULL}}
+#define AGENT_IP { 192, 168, 1, 100 }      // ROS 2 host IP
+#define SYSLOG_SERVER { 192, 168, 1, 100 } // Syslog server IP
+```
 
 ---
 
