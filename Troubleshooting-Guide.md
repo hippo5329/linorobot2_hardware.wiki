@@ -19,6 +19,7 @@ Select your hardware symptom or diagnostic domain below to jump directly to veri
 | [🗺️ **7. ROS 2 TF & SLAM Bringup**](#7-slam--nav2-pausing-missing-robot-description--tf) | `[joint_state_publisher]: Waiting for robot_description`, missing `odom` TF |
 | [📦 **8. PlatformIO Build & Dependency Errors**](#8-platformio-build--dependency-errors) | `ROS_DISTRO` environment detection, `KeyError: ''` resolution, clean rebuilds |
 | [🧪 **9. Hardware Bench Test & Bring-up**](#9-hardware-bench-test--bringup) | `test_sensors` per-board procedure, expected bare-board results, USB recovery (`usbreset`) |
+| [⚡ **10. Firmware Latency & 50Hz Control Loop**](#10-firmware-latency--control-loop-timing-bottlenecks--50-hz-loop) | I2C clock degradation, contiguous burst read, INA219 50Hz starvation, UART ring buffer sizing |
 
 ---
 
@@ -277,3 +278,37 @@ Create `config/custom/wifi_config.h` from `wifi_config.h.template` **with your o
 * [[📋 Changelog|Change-Log]]
 * [[📌 Roadmap & TODO List|Roadmap-and-TODO]]
 * [[🤖 AI Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]
+
+---
+
+<a id="10-firmware-latency--control-loop-timing-bottlenecks--50-hz-loop"></a>
+## 10. Firmware Latency & Control Loop Timing Bottlenecks (< 50 Hz Loop)
+
+### Symptoms:
+- micro-ROS control loop output (`/odom/unfiltered`, `/imu/data_raw`) hovers around **~35–40 Hz** instead of the configured 50 Hz (`20ms` cycle).
+- Serial monitor outputs runtime errors on ESP32 startup:
+  ```text
+  [    25][E][HardwareSerial.cpp:526] setRxBufferSize(): RX Buffer can't be resized when Serial is already running. Set it before calling begin().
+  [    27][E][HardwareSerial.cpp:543] setTxBufferSize(): TX Buffer can't be resized when Serial is already running. Set it before calling begin().
+  ```
+- Control callback execution time exceeds 20ms due to multi-byte I2C register poll loops.
+
+### Root Causes & Solutions:
+
+1. **I2C Clock Frequency Degradation (100 kHz Reset)**:
+   - *Problem*: Calling `Wire.begin()` inside sensor driver initialization methods (e.g. `QMI8658IMU::startSensor()`) after board initialization resets the ESP32 hardware I2C peripheral from 400 kHz fast mode back to 100 kHz standard mode.
+   - *Fix*: Rely on `BOARD_INIT` to initialize `Wire.begin()` and `Wire.setClock(400000)`. Do not call parameterless `Wire.begin()` inside individual sensor classes.
+
+2. **Multi-Pass Register Reads vs Contiguous Burst Reads**:
+   - *Problem*: Reading Ax, Ay, Az, Gx, Gy, Gz using 6 separate 2-byte register queries generates 6 individual I2C start/stop sequences and bus turnarounds, taking ~2.5ms.
+   - *Fix*: Use a single 12-byte contiguous burst read (`Wire.requestFrom((uint8_t)QMI8658_ADDR, (uint8_t)12)`) starting from `Qmi8658Register_Ax_L`. Never call `Wire.endTransmission()` after `Wire.requestFrom()`.
+
+3. **High-Frequency Battery Telemetry Polling**:
+   - *Problem*: Calling `getBattery()` (INA219 5-register read) on every 20ms control loop tick introduces 3–5ms of bus blocking, starving the PID control callback.
+   - *Fix*: Throttle battery reading inside `publishData()` to `BATTERY_TIMER` interval (2000ms) using `EXECUTE_EVERY_N_MS(BATTERY_TIMER, { ... })`.
+
+4. **UART Ring Buffer Sizing Before `Serial.begin()`**:
+   - *Problem*: Calling `Serial.setRxBufferSize()` or `Serial.setTxBufferSize()` on ESP32 after `Serial.begin()` fails silently or throws runtime errors, causing serial write blocking during multi-message micro-ROS publishing bursts.
+   - *Fix*: Place `Serial.setRxBufferSize(1024)` and `Serial.setTxBufferSize(1024)` *before* `Serial.begin(BAUDRATE)`.
+
+[🔝 Back to Navigation Hub](#-troubleshooting-category-index)

@@ -4,9 +4,31 @@ All notable changes, architectural improvements, and new features in the `linoro
 
 ---
 
-## [Unreleased / Latest] — 2026-08-21
+## [Unreleased / Latest] — 2026-08-28
 
 ### 🚀 Major Highlights
+
+- **Firmware Latency Elimination & Deterministic 50Hz Control Loop (PR #156)**:
+  - **Single 12-Byte Contiguous I2C Burst Read**: Rewrote  to perform a single 12-byte burst read () from  through , replacing 6 separate 2-byte register reads and eliminating invalid trailing  calls.
+  - **400kHz Fast I2C Bus Clock Preservation**: Removed redundant  in  that previously reset the ESP32 hardware I2C peripheral back to 100kHz standard mode after .
+  - **Cached IMU Vector Acquisition**: Implemented single-pass  fetching both accelerometer and gyroscope vectors simultaneously.
+  - **INA219 Battery Telemetry Throttling**: Throttled battery monitor polling in  to  interval (2000ms), eliminating 5 redundant I2C register reads (3–5ms overhead) on every 20ms control tick.
+  - **ESP32 UART Ring Buffer Pre-Allocation**: Sized UART RX/TX ring buffers ( bytes) before  to eliminate driver resizing errors and prevent serial blocking on multi-message bursts.
+  - **Reduced Loop Callback Latency**: Dropped control callback execution duration from >22ms to <4ms, achieving a steady, deterministic **50.0 Hz** control loop.
+
+- **Consolidated Board Config Headers & Ultrasonic Sonar Universal Coverage (PR #155)**:
+  - Consolidated board config headers (, , ) with unified kinematics, motor drivers, and sensor pinouts.
+  - Enabled HC-SR04 ultrasonic sonar across EVERY hardware target (ESP32, ESP32-S2, ESP32-S3, GenDrv, Pico, Pico 2, Teensy).
+  - Standardized serial  to  across all standalone diagnostics tools.
+
+- **AI Robot Configuration Engine & Web UI Studio (PR #154)**:
+  - Visual 5-tab web studio with kinematics HUD, electrical safety validator, pin conflict auto-allocator, and zero-dependency Python backend runner ().
+
+---
+
+## [Recent Releases & PRs] — 2026-08-21
+
+### 🚀 Highlights
 
 - **Unified 921600 Baud Rate Standard Across Entire Repository**:
   - Replaced legacy 115200 baud with high-speed **`921600`** baud across all diagnostics utilities (`adc_calibrate`, `test_sensors`, `test_motors`, `bno085_cal`), configuration headers (`pico2_config.h`, `gendrv_config.h`), code generator (`generator.py`), and the Web UI studio.
