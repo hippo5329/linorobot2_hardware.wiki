@@ -17,12 +17,18 @@ All notable changes, architectural improvements, and new features in the `linoro
   - **Reduced Loop Callback Latency**: Dropped control callback execution duration from >22ms to <4ms, achieving a steady, deterministic **50.0 Hz** control loop.
 
 - **Consolidated Board Config Headers & Ultrasonic Sonar Universal Coverage (PR #155)**:
-  - Consolidated board config headers (, , ) with unified kinematics, motor drivers, and sensor pinouts.
+  - Consolidated board config headers (`pico_config.h`, `esp32_config.h`, `gendrv_config.h`) with unified kinematics, motor drivers, and sensor pinouts.
+  - Removed redundant `dev_config.h`, `pico2_config.h`, `esp32_wifi_config.h`, and `gendrv_wifi_config.h`.
+  - Preserved exact hardware profile for Waveshare General Driver Board (`USE_INA219`, `USE_BTS7960_MOTOR_DRIVER`, `USE_QMI8658_IMU`, `USE_AK09918_MAG`).
   - Enabled HC-SR04 ultrasonic sonar across EVERY hardware target (ESP32, ESP32-S2, ESP32-S3, GenDrv, Pico, Pico 2, Teensy).
-  - Standardized serial  to  across all standalone diagnostics tools.
+  - Configured `BATTERY_DIP 0.98` and battery capacity/voltage metrics across configs.
+  - Enriched CI test matrix across diverse kinematics (Differential, Skid, Mecanum), motor drivers (BTS7960, Generic 1-IN, Generic 2-IN, ESC), and IMU/magnetometer pairings.
+  - Standardized serial `BAUDRATE` to `921600` across all standalone diagnostics tools.
 
 - **AI Robot Configuration Engine & Web UI Studio (PR #154)**:
-  - Visual 5-tab web studio with kinematics HUD, electrical safety validator, pin conflict auto-allocator, and zero-dependency Python backend runner ().
+  - Visual 5-tab web studio with kinematics HUD, electrical safety validator, pin conflict auto-allocator, and zero-dependency Python backend runner (`server.py`).
+  - Added Hardware Task Watchdog (WDT) configuration (`#define WDT_TIMEOUT <sec>`) with dynamic UI controls and range validation (1–300s).
+  - Built-in Web Serial API streamer and real-time live sensor graph visualizer.
 
 ---
 

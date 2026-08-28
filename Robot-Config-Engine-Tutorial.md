@@ -78,6 +78,11 @@ python3 -m http.server 8000
 
 ### Key Web UI Features
 
+#### 0. Hardware Task Watchdog (WDT) & Safety Guards
+- Built-in watchdog timer configuration (`#define WDT_TIMEOUT <sec>`) for ESP32 and RP2040 microcontrollers.
+- Automatically resets the board in the event of an unhandled exception, micro-ROS network stall, or task lockup.
+- Fully validated against minimum/maximum safety thresholds (1–300s).
+
 #### 1. Reference Build Preset Quick-Loader
 Load pre-configured, battle-tested robot configurations with one click:
 - ⚡ **Raspberry Pi Pico 2**: 2WD Differential Drive + BTS7960 Motor Driver + BNO085 IMU + Sonar + ADC Divider.

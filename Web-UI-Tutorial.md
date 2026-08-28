@@ -57,6 +57,11 @@ Click any of the quick-start preset badges at the top:
 4. **micro-ROS Transport**:
    - `SERIAL`: High-speed USB CDC Serial connected directly to onboard SBC (Raspberry Pi / Jetson).
    - `WIFI_UDP`: Standalone wireless micro-ROS connection via UDP.
+5. **Background Wi-Fi (OTA & Syslog)**:
+   - When using `SERIAL` transport, enable Background Wi-Fi to keep high-speed USB micro-ROS telemetry while maintaining wireless ArduinoOTA flashing (`espota.py`) and remote UDP Syslog monitoring (:514).
+6. **Hardware Task Watchdog (WDT)**:
+   - Check **Enable Hardware Task Watchdog (WDT)** to safeguard unattended operations.
+   - Configurable timeout from 1 to 300 seconds (default: 60s). Automatically reboots the MCU if the main loop hangs or micro-ROS locks up.
 
 ---
 
