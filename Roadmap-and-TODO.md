@@ -17,11 +17,11 @@ flowchart TD
         P1_1 ==> P1_2 ==> P1_3 ==> P1_4
     end
 
-    subgraph P2["⚡ Phase 2: Firmware Latency & Dual-Core (Active Sprint)"]
+    subgraph P2["⚡ Phase 2: Firmware Latency & Dual-Core (Completed)"]
         direction LR
         P2_1["✅ Latency Elimination<br/>50Hz Loop • I2C Burst • Buffer Sizing"]
-        P2_2["⚙️ Dual-Core FreeRTOS<br/>Core 0 Motor PID • Core 1 IMU/WiFi"]
-        P2_3["📡 Non-blocking Sensors<br/>BNO085 & Sonar State Machines"]
+        P2_2["✅ Dual-Core FreeRTOS<br/>Core 1 Motor PID @ 50Hz • Core 0 Sensors/Comms"]
+        P2_3["✅ Non-blocking Sonar<br/>Interrupt HC-SR04 • 30ms Timeout"]
         P2_1 ==> P2_2 ==> P2_3
     end
 
@@ -70,7 +70,11 @@ flowchart TD
 - [x] **Raspberry Pi Pico W & Pico 2 W Support**: Background WiFi OTA and Syslog telemetry over WiFi while micro-ROS runs on USB Serial.
 - [x] **AI Robot Configuration Engine & Web UI Studio**: 5-tab visual configuration studio with kinematics HUD, electrical safety inspector, MCU pin auto-allocator, and zero-dependency Python backend runner (`server.py`).
 - [x] **Smart Auto-Assign Pinout Algorithm**: Conflict-free 4WD Mecanum and Skid Steer GPIO allocation on RP2040/RP2350 (4 PIO encoders, I2C, Sonar, Battery ADC, LED).
-- [x] **Upstream PR Merges**: PR #140 (`ci-workflow-fix`), PR #142 (`test_motors`), PR #143 (`test_sensors`) merged into `linorobot/linorobot2_hardware:jazzy`.
+- [x] **ESP32 Dual-Core FreeRTOS Task Architecture**: Dedicated Core 1 `controlTask` running at deterministic 50.0 Hz (20.0 ms via `vTaskDelayUntil`) for motor PID and odometry, with Core 0 handling I2C sensor reads, micro-ROS XRCE DDS communication, Wi-Fi, OTA, and syslog.
+- [x] **Web UI Dual-Core Configuration**: Web UI studio toggle and automated `#define USE_DUAL_CORE` C++ header generation with 100% test coverage.
+- [x] **Non-Blocking Interrupt HC-SR04 Sonar**: Interrupt-driven 3-state state machine with 30ms timeout handling in `range.cpp`.
+- [x] **Overnight Hardware Telemetry Monitor**: Autonomous daemon (`monitor_gendrv_overnight.py`) tracking GenDrv health every 10 min with 3-way notification alerts (`notify-agent`).
+- [x] **Upstream PR Merges**: PR #140 (`ci-workflow-fix`), PR #142 (`test_motors`), PR #143 (`test_sensors`), PR #147 (`picow-support`), PR #153 (`ci-build-targets`) merged into `linorobot/linorobot2_hardware:jazzy`.
 - [x] **Wiki Overhaul**: Published Development Guide, Changelog, Web UI Tutorial, and Pico 4WD Pin Matrix.
 
 ---
@@ -87,19 +91,29 @@ flowchart TD
   - [x] Pre-allocated ESP32 UART RX/TX ring buffers (1024 bytes) before `Serial.begin(BAUDRATE)` to prevent serial blocking during multi-message XRCE-DDS bursts.
   - [x] Reduced control loop callback duration from >22ms to <4ms, achieving deterministic **50.0 Hz** loop rate on `/dev/ttyUSB0` (`gendrv`).
 
-#### 2. Dual-Core & FreeRTOS Architecture Optimization
-- **Target Boards**: RP2040/RP2350 (Core 0/Core 1), ESP32/ESP32-S3 (FreeRTOS dual-core).
-- **Objective**: Decouple motor control loop from communication and sensor polling to ensure deterministic 50Hz control cycles.
-- **Action Items**:
-  - [ ] Dedicate Core 0 exclusively to high-frequency motor PID computation, encoder counting, and hardware PWM generation.
-  - [ ] Offload I2C IMU polling, sonar reading, micro-ROS agent transport, Syslog telemetry, and OTA server to Core 1.
-  - [ ] Use thread-safe double buffering or atomic spinlocks for shared motor command and odometry states.
+#### 2. Dual-Core & FreeRTOS Architecture Optimization (Completed - PR #156 & PR #154)
+- **Target Boards**: ESP32, ESP32-S3 (FreeRTOS dual-core task separation), Waveshare GenDrv.
+- **Accomplishments & Action Items**:
+  - [x] Dedicated Core 1 exclusively to high-frequency motor PID computation, encoder counting, and hardware PWM generation (`controlTask` via `vTaskDelayUntil(20ms)` @ 50.0 Hz).
+  - [x] Offloaded I2C IMU polling (`QMI8658` 12-byte burst read), magnetometer, INA219 battery polling, micro-ROS agent transport, Syslog telemetry, and OTA server to Core 0.
+  - [x] Protected shared odometry and `twist_msg` states with lightweight FreeRTOS `portMUX_TYPE` critical sections.
+  - [x] Added visual dual-core configuration toggle in Web UI Studio (`tools/robot_config_engine/web/`) and Python generator (`generator.py`).
+  - [x] Verified 10/10 passing unit tests in `test_config_engine.py` and validated on physical GenDrv hardware (`z13:/dev/ttyUSB0`).
 
-#### 3. Non-Blocking Sensor Drivers & Starvation Prevention
-- **Target Sensors**: BNO085/BNO080 IMU, HC-SR04 ultrasonic sonar, INA219 battery monitor.
-- **Objective**: Eliminate all blocking delays (`pulseIn()`, I2C wait loops) in sensor routines.
+#### 3. Pico / Pico 2 Dual-Core Architecture (Roadmap - Pending Physical I2C Sensors)
+- **Target Boards**: Raspberry Pi Pico (`RP2040`), Pico 2 (`RP2350`).
+- **Objective**: Decouple motor control loop from slow I2C sensor bus transactions on RP2040/RP2350 when physical I2C chips are attached.
 - **Action Items**:
-  - [ ] Replace blocking HC-SR04 `pulseIn()` with timer interrupt / input capture echo measurement.
+  - [ ] Implement `setup1()` / `loop1()` dual-core offloading in Earle Philhower core (`arduino-pico`) for Pico 2.
+  - [ ] Use `pico/multicore.h` hardware spinlocks / mutexes (`mutex_enter_blocking(&mux)`) for thread-safe state sharing.
+  - [ ] Validate on live Pico 2 hardware test bench with physical I2C IMU, Magnetometer, and INA219 sensor harness.
+
+#### 4. Non-Blocking Sensor Drivers & Starvation Prevention (Completed - PR #157)
+- **Target Sensors**: HC-SR04 ultrasonic sonar, INA219 battery monitor, BNO085/BNO080 IMU.
+- **Accomplishments & Action Items**:
+  - [x] Replaced blocking HC-SR04 `pulseIn()` with non-blocking timer interrupt driver and 3-state state machine in `range.cpp`.
+  - [x] Handled 30ms far-away / late-echo timeout cleanly without starving the main loop.
+  - [x] Throttled INA219 battery I2C reads with `BATTERY_DIP` transient load sag detection.
   - [ ] Optimize BNO085 I2C burst reads to avoid starving sensor fusion state machine.
 
 #### 4. 🧪 ROS 2 Lyrical (Ubuntu 26.04) Physical Hardware Verification
