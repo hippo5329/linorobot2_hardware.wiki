@@ -2,6 +2,7 @@
 * [[Home]]
 * [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
 * [[🔋 ADC Calibration & LUT Guide|ADC-Calibration-Tutorial]]
+* [[⚡ Dual-Core Real-Time Architecture|Dual-Core-Architecture]]
 * [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]
 * [[Motor Drivers (L298N / TB6612)|Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners]]
 * [[Supported Sensors|Home#supported-sensors]]
