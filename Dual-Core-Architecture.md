@@ -132,6 +132,44 @@ docker run -it --rm -v /dev:/dev --privileged --net=host microros/micro-ros-agen
 
 ---
 
+
+### 🔌 Native USB CDC vs. Physical USB-to-UART Bridge Architectures
+
+Understanding the distinction between **Native USB CDC** and **Hardware USB-to-UART Bridges** is essential when selecting baud rates and diagnosing transport throughput:
+
+```mermaid
+flowchart LR
+    subgraph Native ["⚡ Native USB CDC ACM (Pico / Pico 2 / ESP32-S3 / Teensy 4.x)"]
+        direction TB
+        N1["Host Linux OS (/dev/ttyACM0)"] <== "Full-Speed (12Mbps) / High-Speed (480Mbps) USB DMA" ==> N2["On-Chip Native USB Hardware Controller"]
+        N2 ==> N3["Direct RAM Ring Buffer<br/>(Baudrate-Agnostic / No Physical UART Bit Timing)"]
+    end
+
+    subgraph Bridge ["🌉 Physical USB-to-UART Bridge (ESP32 / NodeMCU / GenDrv)"]
+        direction TB
+        B1["Host Linux OS (/dev/ttyUSB0)"] <== "USB Packets" ==> B2["Hardware Bridge IC<br/>(CP2102N / CH340)"]
+        B2 <== "Physical UART TX/RX Lines<br/>(Subject to Clock Dividers: 921600 / 1500000)" ==> B3["ESP32 Hardware UART Peripheral"]
+    end
+
+    classDef nStyle fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff;
+    classDef bStyle fill:#78350f,stroke:#f59e0b,stroke-width:2px,color:#fffbeb;
+    class Native,N1,N2,N3 nStyle;
+    class Bridge,B1,B2,B3 bStyle;
+```
+
+#### 1. Native USB CDC ACM (Raspberry Pi Pico RP2040 / Pico 2 RP2350, ESP32-S3, ESP32-S2)
+- **Direct On-Chip USB Peripheral**: The microcontroller connects directly to the host USB bus as a native USB device (`/dev/ttyACM0`).
+- **No Physical Baud Rate Limits**: Data packets move over USB bulk endpoints via hardware DMA at USB Full-Speed (12 Mbps) or High-Speed (480 Mbps). The `BAUDRATE` set in software or the `micro_ros_agent -b` command is merely a dummy parameter passed in the USB CDC line-coding control frame.
+- **Zero Serialization Latency**: There are no physical UART start/stop bit delays ($10\text{ bits}/\text{byte}$) or UART clock divider offsets.
+
+#### 2. Physical USB-to-UART Bridges (ESP32 DevKit, Waveshare GenDrv)
+- **Separate Bridge IC**: An external bridge chip (e.g. Silicon Labs **CP2102N** or WCH **CH340**) converts USB packets to asynchronous serial UART lines (TX/RX) wired to the MCU (`/dev/ttyUSB0`).
+- **Constrained by Physical UART Baud Rate**: Transmission speed is strictly limited by the physical UART clock frequency and prescalers:
+  - At **`921,600 baud`**, 1,340 bytes take **`14.5 ms`** on the wire.
+  - At **`1,500,000 baud`** (CP2102N integer divider: $48\text{ MHz} / 16 = 1.500\text{ MHz}$), serialization drops to **`8.9 ms`** (38% faster).
+
+---
+
 ## 5. Firmware Implementation Details
 
 ### Conditional FreeRTOS Task Creation & Spinlock Initialization

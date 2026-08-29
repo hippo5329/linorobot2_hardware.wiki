@@ -51,6 +51,12 @@ Select your hardware symptom or diagnostic domain below to jump directly to veri
     ```bash
     ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
     ```
+
+> [!NOTE]
+> **Native USB CDC vs. USB-to-UART Bridges**:
+> - **Raspberry Pi Pico / Pico 2 (RP2040/RP2350)** and **ESP32-S3** use native on-chip **USB CDC ACM** (`/dev/ttyACM0`), which transfers data via USB DMA at Full-Speed (12 Mbps) with **no physical UART baud rate limits**. The `-b 921600` flag is merely dummy line-coding metadata.
+> - **Standard ESP32** (e.g. NodeMCU, Waveshare GenDrv) uses physical **USB-to-UART Bridge ICs** (`/dev/ttyUSB0`, CP2102N / CH340), which are strictly constrained by the physical baud rate clock divider (e.g. 921600 or 1500000 baud).
+
 4. **Close Conflicting Serial Monitors**: Only **one** process can access a serial port at a time. Close Arduino IDE Serial Monitor, `screen`, `miniterm`, or previous background agent processes:
    ```bash
    sudo fuser -k /dev/ttyACM0
