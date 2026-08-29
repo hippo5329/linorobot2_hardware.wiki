@@ -1,3 +1,18 @@
+## [2026-08-29] - Web UI Existing Configuration Import, Modify & Merge Engine
+
+### Added
+- **Configuration Parser & Merge Engine (`tools/robot_config_engine/parser.py`)**:
+  - `parse_header_to_spec()`: Parses C++ config headers and JSON specs into structured dictionaries.
+  - `merge_configurations()`: Deep-merges user-modified UI settings into base configurations preserving custom geometry and pin mappings.
+- **Web UI Studio Existing Config Workflow**:
+  - Auto-discovery dropdown listing existing headers in `config/custom/` via `/api/configs`.
+  - Import button supporting `.h`, `.hpp`, and `.json` file formats.
+  - Interactive setting modifications (e.g. converting bare board `USE_FAKE_IMU`/`USE_FAKE_MAG` into physical `QMI8658` + `AK09918` sensors, configuring Sonar pins, and toggling FreeRTOS Dual-Core).
+  - One-click **Merge & Diff** and **Save to Firmware** (`/api/save`) to immediately prepare for building and uploading.
+- **Unit Tests**: Full unit test suite (`test_config_engine.py`) verifying parsing, merging, and header generation.
+
+---
+
 # Linorobot2 Hardware Changelog
 
 All notable changes, architectural improvements, and new features in the `linorobot2_hardware` project are documented in this log.

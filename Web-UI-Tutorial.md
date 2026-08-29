@@ -33,12 +33,21 @@ The interface is structured into three main visual workspaces:
 
 ## 3. Step-by-Step Walkthrough
 
-### Step 1: Load a Hardware Preset
-Click any of the quick-start preset badges at the top:
-* **Scout Pico 2 (2WD)**: 2WD Differential Drive, Raspberry Pi Pico 2 (RP2350), Generic 2-IN (L298N / TB6612) Motor Driver, MPU6050 IMU, USB CDC Serial.
-* **Mecanum ESP32 (4WD)**: 4WD Mecanum Drive, WiFi UDP transport, BNO085 IMU, INA219 current/voltage monitor.
-* **Crawler ESP32-S3 (4WD)**: 4WD Skid Steer, Native USB CDC Serial, MPU6050 IMU, HC-SR04 ultrasonic range sensor.
-* **Waveshare General Driver**: ESP32 with onboard drivers, QMI8658 6-DOF IMU, AK09918 magnetometer.
+### Step 1: Load a Hardware Preset or Existing Configuration Header
+You can initialize your robot build using two methods:
+1. **Load a Hardware Preset**:
+   * **Scout Pico 2 (2WD)**: 2WD Differential Drive, Raspberry Pi Pico 2 (RP2350), Generic 2-IN (L298N / TB6612) Motor Driver, MPU6050 IMU, USB CDC Serial.
+   * **Mecanum ESP32 (4WD)**: 4WD Mecanum Drive, WiFi UDP transport, BNO085 IMU, INA219 current/voltage monitor.
+   * **Crawler ESP32-S3 (4WD)**: 4WD Skid Steer, Native USB CDC Serial, MPU6050 IMU, HC-SR04 ultrasonic range sensor.
+   * **Waveshare General Driver**: ESP32 with onboard drivers, QMI8658 6-DOF IMU, AK09918 magnetometer.
+
+2. **Load & Modify an Existing Custom Configuration (`Existing Config`)**:
+   * Open the **Existing Config** dropdown in the top header.
+   * Select any existing header file in `config/custom/` (e.g. `pico_config.h`, `esp32_config.h`, `gendrv_config.h`, `vattenkar_config.h`) and click **Load**.
+   * Or click **Import .h / JSON** to upload any custom C++ configuration header.
+   * The Web UI automatically parses all macros and populates all form controls (kinematics, motor drivers, sensor choices, pins, and telemetry settings).
+   * **Modify settings interactively**: e.g., if you started with `USE_FAKE_IMU` and `USE_FAKE_MAG`, switch in Tab 3 to physical sensors like `QMI8658` + `AK09918`, configure Sonar pins (`TRIG 19`/`ECHO 18`), or enable FreeRTOS Dual-Core.
+   * Click **Merge & Diff** to review changes, then click **Save to Firmware** to update `config/custom/<name>_config.h`.
 
 ---
 
