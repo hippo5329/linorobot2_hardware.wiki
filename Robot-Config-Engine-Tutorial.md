@@ -19,6 +19,59 @@ Configuring a custom mobile robot manually often leads to subtle hardware and so
 
 ---
 
+
+## 🧠 Why is it Named the "AI Robot Configuration Engine & Web UI Studio"?
+
+The term **AI Robot Configuration Engine** reflects the engine's embedded **heuristic constraint solver, automated hardware reasoning system, and intelligent code synthesis pipeline** that replaces error-prone manual robot bring-up:
+
+```mermaid
+flowchart TD
+    subgraph Reasoning ["🤖 AI Reasoning & Constraint Engine"]
+        R1["⚡ Smart Auto-Assign Heuristics<br/>(Constraint Satisfaction Solver for Multi-Pin Allocations)"]
+        R2["🛡️ Silicon Constraint Reasoning<br/>(Strapping Pins, ADC2 Wi-Fi Conflicts, Input-Only GPIOs)"]
+        R3["📐 Real-Time Physics Modeling<br/>(RPM Headroom, Motor Saturation, Acceleration Curves)"]
+        R4["🔄 Bidirectional AST Header Parsing<br/>(Semantic Extraction & Non-Destructive C++ Merging)"]
+    end
+
+    subgraph Output ["📦 Automated Code Synthesis"]
+        O1["C++ Firmware Headers"]
+        O2["PlatformIO Environments"]
+        O3["ROS 2 URDF / Xacro Models"]
+        O4["Live micro-ROS CLI Commands"]
+    end
+
+    Reasoning ==> Output
+
+    classDef rStyle fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:13px,font-weight:bold;
+    classDef oStyle fill:#1e3a8a,stroke:#3b82f6,stroke-width:2px,color:#eff6ff,font-size:13px,font-weight:bold;
+    class Reasoning,R1,R2,R3,R4 rStyle;
+    class Output,O1,O2,O3,O4 oStyle;
+```
+
+### 1. Intelligent Hardware Constraint Solving (`Smart Auto-Assign`)
+Unlike static configuration forms, the engine acts as an embedded **expert system** encoded with deep knowledge of microcontroller silicon topologies:
+- **Espressif ESP32 / S2 / S3**: Understands boot strapping states (GPIO 0, 2, 12, 15), ADC2 channels disabled when Wi-Fi is active, and input-only pins (GPIO 34–39).
+- **Raspberry Pi RP2040 / RP2350**: Maps PIO encoder state machines and PWM counter slices.
+- When you click **`⚡ Smart Auto-Assign`**, a heuristic constraint solver automatically searches the feasible combinatorial state space to assign collision-free, electrically safe pin mappings across 4WD motors, encoders, ultrasonic sonars, and I2C/SPI buses.
+
+### 2. Real-Time Dynamic Physics & Kinematics AI Modeling
+The studio models the physical dynamics of mobile robot kinematics in real time:
+- Calculates **85% PID PWM saturation headroom**, wheel RPM limits, ticks-per-meter scaling factors, and angular velocity limits.
+- Validates electrical safety rules (such as the **3.0V ADC input ceiling** and **5V $	o$ 3.3V sonar level shifting**) before firmware is even compiled.
+
+### 3. Bidirectional AST Parsing & Non-Destructive Merging
+The engine features a bidirectional semantic parser (`parser.py`) that:
+- Ingests raw legacy C++ `#define` files and reconstructs their underlying robot specification.
+- Safely merges user UI modifications back into the base configuration while preserving custom tuning constants, preprocessor formatting, and column-0 alignment.
+
+### 4. Multi-Artifact Code Synthesis
+With a single click, the engine simultaneously generates three distinct engineering artifacts:
+1. **C++ Firmware Header** (`config/custom/<robot>_config.h`)
+2. **PlatformIO Environment** (`platformio.ini`)
+3. **ROS 2 URDF / Xacro Geometry Description** (`<robot>_properties.urdf.xacro`)
+
+---
+
 ## 2. Configuration Engine Architecture
 
 ```mermaid
