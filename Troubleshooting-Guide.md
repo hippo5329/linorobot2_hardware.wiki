@@ -218,6 +218,29 @@ This error occurs when `board_microros_distro` cannot be detected from the envir
 
 <a id="bench"></a>
 <a id="9-hardware-bench-test--bringup"></a>
+
+### 8.3 Multi-Distro micro-ROS Timer Initialization (`rclc_timer_init_default` vs `default2`)
+
+**Symptom**: Compilation error on ROS 2 Humble when compiling firmware timer callbacks:
+```text
+error: 'rclc_timer_init_default2' was not declared in this scope
+```
+
+**Root Cause**: `rclc_timer_init_default2` was introduced in newer micro-ROS distributions (Jazzy/Rolling) and does not exist in ROS 2 Humble.
+
+**Solution**: The firmware uses `rclc_timer_init_default` with an explicit cast `(rcl_timer_callback_t)`:
+```c
+rclc_timer_init_default(
+    &control_timer,
+    &support,
+    RCL_MS_TO_NS(CONTROL_TIMER),
+    (rcl_timer_callback_t) controlCallback
+);
+```
+This guarantees 100% build compatibility across all active ROS 2 distributions: **Humble, Jazzy, Lyrical, and Rolling**.
+
+---
+
 ## 9. Hardware Bench Test & Bring-up
 
 ### Procedure (one MCU, one bench port)

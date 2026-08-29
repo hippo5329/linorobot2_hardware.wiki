@@ -272,11 +272,11 @@ Build and upload with USB cable connected to the pico board. Replace env pico wi
 
     cd linorobot2_hardware/firmware
     pio run -e pico -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
 
 Screen output.
 
-    $ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
+    $ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
     [1716860362.641698] info     | TermiosAgentLinux.cpp | init                     | running...             | fd: 3
     [1716860362.641922] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
     [1716860362.959510] info     | Root.cpp           | create_client            | create                 | client_key: 0x6A54364B, session_id: 0x81
@@ -396,7 +396,7 @@ As we didn't connect an IMU to the esp32 yet, the IMU reading x,y,z,w will be al
 
     cd linorobot2_hardware/firmware
     pio run -e esp32 -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 -b 1500000
 
 ### esp32 with micro-ROS wifi transport
 
@@ -500,7 +500,7 @@ After the IMU tests success in test_sensors, connect micro-ROS agent again and c
 
     cd linorobot2_hardware/firmware
     pio run -e pico -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
 
 In another terminal, check /imu/data topic. In normal stand, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
 
