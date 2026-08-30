@@ -1,66 +1,38 @@
 # 🚀 Web UI User Guide & Tutorial
 
-The **Linorobot2 Robot Configuration Engine** includes an interactive, browser-based graphical configuration tool that automates the entire hardware setup and firmware deployment workflow.
-
-It eliminates manual code editing, automatically resolves microcontroller pin assignments, validates electrical safety rules in real time, and provides **1-click command execution directly in the browser** to build and flash your firmware.
+The **Linorobot2 Robot Configuration Engine** includes an interactive, browser-based graphical configuration studio that automates hardware rule validation, pin resolution, and 1-click firmware deployment.
 
 ---
 
-## ⚡ Quick Start: From Bare Microcontroller to Live ROS 2 Topics in 1-Click
+## ⚡ Zero to Live ROS 2 Topics in 1-Click (Bare Module Quick Start)
 
-Got a brand-new, bare microcontroller out of the box (e.g. Raspberry Pi Pico, Pico 2, ESP32, or ESP32-S3) with **no sensors or motors attached**?
+Plug in any bare development board (Raspberry Pi Pico, Pico 2, ESP32, ESP32-S3) with **no external sensors or motors**, launch the studio, and click **"Run Full Deploy"** to see live ROS 2 topics:
 
-![Bare Module Auto-Discovery and 1-Click Full Deploy](images/webui_bare_module_mode.png)
+```mermaid
+flowchart LR
+    Plug["1️⃣ Plug Bare Microcontroller<br/><code>USB CDC / BOOTSEL / UART</code>"]
+    Launch["2️⃣ Open Web UI<br/><code>http://localhost:8000</code>"]
+    Deploy["3️⃣ Click 'Run Full Deploy'<br/><code>Top of Tab 5 (Automation)</code>"]
+    Topics["4️⃣ Live ROS 2 Graph<br/><code>/odom /imu /battery /cmd_vel</code>"]
 
-### 1. Plug in your Bare Microcontroller
-- Connect your development board to your computer or robot SBC via USB.
-- **Brand-New / Fresh Pico Boards**: Even fresh RP2040 / RP2350 boards booted into **BOOTSEL** mode (holding the BOOTSEL button or out of the anti-static bag without serial CDC `/dev/ttyACM*`) are automatically discovered as `⚡📦 BOOTSEL`!
+    Plug ==> Launch ==> Deploy ==> Topics
 
-### 2. Open the Web UI Studio
-- Navigate to **`http://localhost:8000`** (or port `8088`).
-- **Zero-Hang Bare Module Mode**: The Web UI automatically initializes in **Bare Module Mode** (`USE_FAKE_IMU`, `USE_FAKE_MAG`, `battery: NONE`, `sonar: false`).
-- **Hardware USB Auto-Guessing**: The engine identifies your microcontroller chip from USB `VID:PID` (e.g. `Raspberry Pi Pico (RP2040)`, `Pico 2 (RP2350)`, `ESP32-S3`, `ESP32`) and auto-selects the matching Target MCU, port, and high-speed `921600` / `1500000` baud rate.
+    classDef stepClass fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:14px,font-weight:bold;
+    class Plug,Launch,Deploy,Topics stepClass;
+```
 
-### 3. Click "🚀 Run Full Deploy" (Top of Tab 5)
-- Switch to **Tab 5 ("Automation & Flash")** — the **Full Deploy Hero Card** is positioned right at the top!
-- Click **`🚀 Run Full Deploy`**.
+![Tab 5 Hero Deploy Card & Live Telemetry](images/webui_hero_deploy_tab5.png)
+
+1. **Plug in your Bare Board**: Connect your microcontroller via USB. (Fresh Pico boards in **BOOTSEL** mode without serial CDC `/dev/ttyACM*` are auto-discovered!).
+2. **Launch Web UI**: Run `python3 server.py 8000` in `tools/robot_config_engine/web` and open `http://localhost:8000`. The engine auto-identifies your chip and loads **Bare Module Mode** (`USE_FAKE_IMU`, `USE_FAKE_MAG`, zero I2C hang @ 50.0 Hz).
+3. **Click "🚀 Run Full Deploy"**: Located at the top of **Tab 5 ("Automation & Flash")**.
+4. **View Live ROS 2 Topics**: Compiles firmware, releases serial ports, flashes the MCU, starts `micro_ros_agent`, and streams active topics (`/odom/unfiltered`, `/imu/data`, `/battery`, `/cmd_vel`) directly in the terminal!
 
 ![Live Browser Full Deploy & Active Topics](images/webui_pico_bootsel_topics.png)
 
-### 4. Automated 9-Phase Execution & Live ROS 2 Graph
-The deployment engine executes the entire lifecycle automatically:
-1. **Toolchain Check**: Validates PlatformIO Core and build tools.
-2. **ROS 2 Underlay Check**: Sourced from `/opt/ros/<distro>/setup.bash`.
-3. **Branch Preparation**: Prepares Git configuration branch.
-4. **C++ Header Ingestion**: Merges `config/custom/<robot>_config.h` and registers in `config/config.h`.
-5. **PlatformIO Configuration**: Appends target environment block to `firmware/platformio.ini`.
-6. **URDF Generation**: Generates `urdf/<robot>_properties.urdf.xacro`.
-7. **Git Auto-Commit**: Creates isolated Git commit on your config branch.
-8. **Build & Flash**: Releases busy serial ports (`fuser -k`), compiles firmware, and flashes the MCU (or invokes direct `picotool` USB upload for BOOTSEL).
-9. **micro-ROS Agent Handshake & Topic Discovery**: Spawns `micro_ros_agent`, waits for session handshake, and queries active topics:
-   - `/odom/unfiltered` [`nav_msgs/msg/Odometry`] @ **50.0 Hz**
-   - `/imu/data` [`sensor_msgs/msg/Imu`] @ **50.0 Hz**
-   - `/battery` [`sensor_msgs/msg/BatteryState`]
-   - `/cmd_vel` [`geometry_msgs/msg/Twist`]
-
 ---
 
-### 📦 Out-of-the-Box Raspberry Pi Pico & Pico 2 BOOTSEL Auto-Discovery
-
-When you plug in a brand-new **Raspberry Pi Pico (RP2040)** or **Pico 2 (RP2350)** directly out of the anti-static bag, or when powering on while holding the white `BOOTSEL` button:
-* **The hardware state**: The microcontroller runs its built-in ROM bootloader (`2e8a:0003` for RP2040 or `2e8a:000f` for RP2350) and does **not** expose a CDC serial port (`/dev/ttyACM*`).
-* **Web UI Auto-Discovery**: The Web UI backend inspects the Linux USB device tree (`/sys/bus/usb/devices/*`), identifies the unassigned RP2 ROM bootloader, and automatically:
-  1. Auto-selects **Target MCU**: `PICO` (for RP2040) or `PICO2` (for RP2350).
-  2. Sets **Upload Port**: `BOOTSEL`.
-  3. Displays the animated badge: `⚡📦 BOOTSEL [2e8a:0003] Raspberry Pi Pico (RP2040) [BOOTSEL Mode]`.
-* **Direct ROM Flashing (`picotool`)**: Clicking **`🚀 Run Full Deploy`** automatically instructs PlatformIO to invoke `picotool` directly over USB via `libusb`, uploads the binary to Flash, and reboots the board.
-* **Automatic Post-Reboot Handshake**: The deployment engine waits 2.5s for the board to reboot into application firmware, automatically discovers the newly enumerated `/dev/ttyACM0` serial port, launches `micro_ros_agent`, and streams the active ROS 2 topics (`/odom/unfiltered`, `/imu/data`, `/battery`, `/cmd_vel`).
-
-> **Zero Manual Steps**: You never need to manually mount the Pico mass storage drive, drag-and-drop `.uf2` files, or look up missing serial port paths.
-
----
-
-## 1. Quick Start: Launching the Web UI
+## 1. Launching the Web UI
 
 You can launch the configuration engine locally using the built-in zero-dependency Python runner:
 

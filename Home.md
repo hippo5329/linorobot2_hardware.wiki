@@ -1,30 +1,66 @@
 # linorobot2_hardware with ESP32 and Pico Support
 
-Welcome to the **Linorobot2 Hardware** documentation. This project provides micro-ROS motor controller and sensor firmware for mobile robots, supporting **Raspberry Pi Pico 2 / Pico (RP2350 / RP2040)**, **ESP32**, **ESP32-S2**, and **ESP32-S3**.
-
-> [!TIP]
-> **🚀 Fast Track for Beginners: 3 Steps to Full Deploy**
-> 1. **Clone Repo**: `git clone https://github.com/linorobot/linorobot2_hardware.git && cd linorobot2_hardware`
-> 2. **Start Web Server**: `cd tools/robot_config_engine/web && python3 server.py 8000` (Open `http://localhost:8000`)
-> 3. **Select Config & 1-Click Full Deploy**: Choose a preset or customize pins, then click **`🚀 Run Full Deploy`** in **Tab 5 (Automation Hub)** to install tools, merge configs, compile, and flash!
->
-> 👉 **[Explore the Interactive Web UI User Guide & Tutorial](Web-UI-Tutorial)**
+Welcome to the **Linorobot2 Hardware** documentation. This project provides micro-ROS motor controller and sensor firmware for mobile robots, supporting **Raspberry Pi Pico 2 / Pico (RP2350 / RP2040)**, **ESP32**, **ESP32-S2**, **ESP32-S3**, and **Waveshare General Driver Board**.
 
 ---
 
-## ⚡ 3-Step Quick Start (Zero to Running Robot)
+## ⚡ Zero to Live ROS 2 Topics in 1-Click (Bare Module Quick Start)
+
+Got a brand-new, bare microcontroller out of the box (e.g. Raspberry Pi Pico, Pico 2, ESP32, or ESP32-S3) with **no sensors or motors attached**?
+
+You can go from plugging in your USB cable to seeing live ROS 2 topics published at 50.0 Hz in under 60 seconds with **zero manual configuration**:
 
 ```mermaid
 flowchart LR
-    Step1["1️⃣ Clone Repository<br/><code>git clone & cd</code>"]
-    Step2["2️⃣ Start Web Server<br/><code>python3 server.py 8000</code>"]
-    Step3["3️⃣ Configure & Full Deploy<br/><code>🚀 1-Click Browser Flashing</code>"]
+    Plug["1️⃣ Plug Bare Microcontroller<br/><code>USB CDC / BOOTSEL / UART</code>"]
+    Launch["2️⃣ Open Web UI<br/><code>http://localhost:8000</code>"]
+    Deploy["3️⃣ Click 'Run Full Deploy'<br/><code>Top of Tab 5 (Automation)</code>"]
+    Topics["4️⃣ Live ROS 2 Graph<br/><code>/odom /imu /battery /cmd_vel</code>"]
 
-    Step1 ==> Step2 ==> Step3
+    Plug ==> Launch ==> Deploy ==> Topics
 
-    classDef stepClass fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:15px,font-weight:bold;
-    class Step1,Step2,Step3 stepClass;
+    classDef stepClass fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:14px,font-weight:bold;
+    class Plug,Launch,Deploy,Topics stepClass;
 ```
+
+![Tab 5 Hero Deploy Card & Live Terminal](images/webui_hero_deploy_tab5.png)
+
+### 1️⃣ Step 1: Plug in your Bare Microcontroller
+- Connect your board via USB.
+- **Fresh Raspberry Pi Pico / Pico 2**: Even brand-new boards in **BOOTSEL** mode (holding the BOOTSEL button or fresh out of the bag without a `/dev/ttyACM*` serial port) are automatically discovered!
+- **ESP32 / ESP32-S3 / GenDrv**: Automatically detected via CP2102N / CH340 / Native USB CDC.
+
+### 2️⃣ Step 2: Start Web Configurator & Open Browser
+```bash
+git clone https://github.com/linorobot/linorobot2_hardware.git
+cd linorobot2_hardware/tools/robot_config_engine/web
+python3 server.py 8000
+```
+Open **`http://localhost:8000`** in your browser.
+* **Auto-Hardware Classifier**: Automatically identifies your USB microcontroller chip (`Pico 2 RP2350`, `Pico RP2040`, `ESP32-S3`, `ESP32`) from USB VID:PID.
+* **Bare Module Default Mode**: Automatically configures `USE_FAKE_IMU` + `USE_FAKE_MAG` with battery monitor set to `NONE` and sonar `false` — ensuring zero I2C bus hangs and a deterministic **50.0 Hz** control loop.
+
+### 3️⃣ Step 3: Click "🚀 Run Full Deploy" (Top of Tab 5)
+Switch to **Tab 5 ("Automation & Flash")** — the **1-Click Full Deploy Hero Card** is positioned right at the very top:
+* Click **`🚀 Run Full Deploy (Build, Flash & Discover Topics)`**.
+
+![Live Browser Full Deploy & Active Topics](images/webui_pico_bootsel_topics.png)
+
+### 4️⃣ Step 4: Watch Live Execution & Active ROS 2 Topics
+The deployment engine executes the full 9-phase lifecycle in real time:
+1. Validates build toolchains & ROS 2 environment.
+2. Ingests C++ configuration headers and updates `firmware/platformio.ini`.
+3. Releases busy serial ports (`fuser -k`).
+4. Compiles and flashes firmware (or directly invokes `picotool` USB upload for BOOTSEL).
+5. Spawns background `micro_ros_agent`, verifies connection handshake, and streams active topics:
+   - **`/odom/unfiltered`** `[nav_msgs/msg/Odometry]` @ **50.0 Hz**
+   - **`/imu/data`** `[sensor_msgs/msg/Imu]` @ **50.0 Hz**
+   - **`/battery`** `[sensor_msgs/msg/BatteryState]`
+   - **`/cmd_vel`** `[geometry_msgs/msg/Twist]`
+
+---
+
+## 🛠️ Complete Setup Guide & Custom Robot Configuration
 
 ### 1️⃣ Step 1: Clone the Repository
 ```bash
