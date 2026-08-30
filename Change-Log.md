@@ -1,3 +1,26 @@
+## [v2.4.0] - 2026-08-30
+
+### 🚀 High-Level Web UI Studio & 1-Click Deployment Engine
+- **Top-Positioned Full Deploy Hero Card (Tab 5)**:
+  - Repositioned the 1-click **Full Deploy Hero Card** to the very top of Tab 5 ("Automation & Flash") for instant zero-scroll access.
+  - Features prominent `🚀 Run Full Deploy` action button, target binary switcher (`firmware`, `test_sensors`, `test_motors`, `test_acc`, `adc_calibrate`), and interactive USB hardware chips.
+- **Bare Module Default Mode (Zero-Hang Control Loop)**:
+  - Defaulted configuration engine to Bare Module mode (`USE_FAKE_IMU`, `USE_FAKE_MAG`, `battery_monitor: NONE`, `sonar: false`).
+  - Guarantees immediate zero-hang 50.0 Hz micro-ROS booting on bare development boards without physical I2C dependencies.
+- **Hardware USB Auto-Guessing & Classifier**:
+  - Implemented Linux sysfs USB `VID:PID` classifier detecting Raspberry Pi Pico 2 (`2e8a:000f`), Pico (`2e8a:0003`), ESP32-S3 (`303a:1001`), and ESP32 (`10c4:ea60`).
+  - Auto-selects matching MCU, port, and high-throughput baud rate (`921600` / `1500000`).
+- **Raspberry Pi RP2 BOOTSEL ROM Bootloader Auto-Discovery**:
+  - Automatically identifies microcontrollers in `BOOTSEL` / ROM bootloader mode without bound serial CDC drivers.
+  - Automatically directs `picotool` flashing directly over USB and transitions to post-reboot serial discovery.
+- **Phase 9 Automated micro-ROS Agent & Topic Discovery**:
+  - Spawns background `micro_ros_agent`, verifies session establishment, and queries `ros2 node list` and `ros2 topic list -t` in real time.
+- **Real-Time Terminal Streaming with Pre-Flash Port Release**:
+  - Unbuffered SSE event streaming with process exit code synchronization.
+  - Automated serial port release (`fuser -k` and `pkill`) to prevent flashing bus collisions.
+
+---
+
 # Linorobot2 Hardware Changelog
 
 All notable changes, architectural improvements, and new features in the `linorobot2_hardware` project are documented in this log.

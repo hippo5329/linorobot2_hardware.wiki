@@ -134,11 +134,43 @@ Click the **⚡ Smart Auto-Assign** button to instantly generate a verified, con
 
 ---
 
-### Step 6: Automation Hub, CAD Schematic & 1-Click Browser Execution (Tab 5)
+### Step 6: Automation Hub & 1-Click Hero Deployment (Tab 5)
 
-![Automation Hub, 1-Click Execution & Live Interactive Terminal](images/webui_automation_tab.png)
+![Tab 5 Hero Deploy Card & Live Telemetry](images/webui_hero_deploy_tab5.png)
 
-The **Automation Hub** streamlines deployment and diagnostics into a single, unified interface:
+The **Automation Hub** provides instant, zero-friction 1-click deployment positioned prominently at the top of Tab 5:
+
+1. **🚀 1-Click Full Deploy Hero Action (Top of Tab 5)**:
+   - Immediately accessible without scrolling.
+   - **Target Binary Selector**: Switch between `firmware` (main micro-ROS motor controller), `test_sensors`, `test_motors`, `test_acc`, `adc_calibrate`, or `bno085_cal`.
+   - **Interactive USB Port & BOOTSEL Badges**: Click any detected USB device badge (e.g. `⚡ /dev/ttyACM0 [2e8a:000a] Pico`, `⚡📦 BOOTSEL`) to auto-select the port and target microcontroller.
+   - Click **`🚀 Run Full Deploy`** to execute the complete automated 9-phase lifecycle: merge headers, build firmware, release serial ports, flash the MCU, launch `micro_ros_agent`, and discover active ROS 2 topics.
+
+![Live Browser Full Deploy & ROS 2 Topic Discovery](images/webui_pico_bootsel_topics.png)
+
+2. **⚡ Bare Module Default Mode (Zero-Hang / 50.0 Hz Control Loop)**:
+   - On page load, the Web UI automatically configures **Bare Module Mode** (`USE_FAKE_IMU`, `USE_FAKE_MAG`, `battery_monitor: NONE`, `sonar: false`).
+   - Bare development boards without external I2C sensors boot immediately and maintain deterministic **50.0 Hz** control loop timing without I2C bus hangs or NACK timeouts.
+
+3. **🔌 Hardware USB Auto-Guessing Engine**:
+   - Inspects Linux sysfs USB Vendor/Product IDs (`VID:PID`) in real time:
+     - `2e8a:000f` / `2e8a:0005`: **Pico 2 (RP2350)**
+     - `2e8a:0003` / `2e8a:000a`: **Pico (RP2040)**
+     - `303a:1001` / `303a:1002`: **ESP32-S3 (Native USB CDC)**
+     - `10c4:ea60` / `1a86:7523`: **ESP32 / GenDrv**
+   - Automatically pre-selects the matching target MCU, port, and high-speed baud rate (`921600` / `1500000`).
+
+4. **📦 Raspberry Pi RP2 BOOTSEL ROM Bootloader Auto-Discovery**:
+   - Automatically detects brand-new or reset Pico / Pico 2 boards in **BOOTSEL** mode (`2e8a:0003` / `2e8a:000f`) even before a CDC serial port (`/dev/ttyACM*`) exists!
+   - Renders the animated badge: `⚡📦 BOOTSEL [2e8a:0003] Raspberry Pi Pico (RP2040) [BOOTSEL Mode]`.
+   - Flashes directly using `picotool` over raw USB, waits for reboot, and connects `micro_ros_agent` to the newly enumerated `/dev/ttyACM0` port.
+
+5. **📡 Phase 9 micro-ROS Agent Auto-Launch & Live Topic Discovery**:
+   - Automatically launches `micro_ros_agent serial --dev <port> -b <baud>` in the background.
+   - Performs XRCE-DDS connection handshake with the microcontroller.
+   - Executes `ros2 node list` and `ros2 topic list -t`, streaming active topics (`/odom/unfiltered`, `/imu/data`, `/battery`, `/cmd_vel`) directly to the Web UI terminal.
+
+6. **Client OS Auto-Detection & Advanced Settings**:
 
 1. **Client OS Auto-Detection**:
    - Automatically detects your client OS (Ubuntu 24.04/26.04/22.04, Debian, Fedora, Arch, macOS, WSL2) and CPU architecture (`x86_64` / `arm64`).
