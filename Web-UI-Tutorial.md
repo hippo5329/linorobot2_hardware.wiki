@@ -310,3 +310,15 @@ The Web UI Studio features an AI-maintained hardware scanner (`i2c_detect/`) tha
 2. Click the **`⚡ Auto-Detect Sensors`** button.
 3. The Web UI compiles and flashes `i2c_detect` to the connected board in **~2 seconds**, queries hardware `WHO_AM_I` registers, and receives the structured `[I2C_JSON]` stream.
 4. Matching drivers for IMU (e.g. `QMI8658`), Magnetometer (e.g. `AK09918`), and Power (e.g. `INA219`) are automatically selected in the UI form, and configuration headers are instantly regenerated.
+
+
+### 📡 1-Click UDP Syslog Server & Wireless Telemetry Streamer
+
+![UDP Syslog Server & Live Streamer](images/43_syslog_server_live_stream.png)
+
+When using wireless-enabled microcontrollers (such as ESP32 or Waveshare General Driver Board `GENDRV`), the Web UI Studio includes an integrated UDP Syslog server:
+1. Navigate to **Tab 1 ("Base & Network Settings")** and verify **"Enable Background WiFi for OTA & Syslog"** or **"WiFi UDP"** transport is active.
+2. In the **"UDP Syslog Server & Telemetry Logger"** card, click **`▶️ Launch Syslog Server`** (default port `514`).
+3. The server starts in the background and listens on `0.0.0.0:514`.
+4. As the robot microcontroller boots and operates, incoming wireless logs (WiFi connection status, battery voltages, INA219 current draw, and IMU health) stream live directly into the Web UI terminal screen with `[SYSLOG]` badges.
+5. All telemetry is concurrently written to disk under `logs/syslog_YYYYMMDD.log` for durable records.

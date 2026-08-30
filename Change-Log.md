@@ -1,4 +1,16 @@
 
+### [v2.5.0] — 2026-08-30
+#### 📡 Built-in UDP Syslog Server & Live Telemetry Streamer
+* **Multi-Threaded UDP Syslog Daemon (`server.py`)**:
+  * Standard library Python UDP receiver listening on port `514` / `5140`.
+  * Real-time Server-Sent Events (`/api/syslog/stream`) broadcasting incoming datagrams to browser clients.
+  * Automatic disk persistence and rotation in `logs/syslog_YYYYMMDD.log`.
+* **Web UI Studio Studio Integration**:
+  * Added `📡 UDP Syslog Server & Telemetry Logger` controls in Tab 1 and Tab 5.
+  * Added live terminal streaming with dedicated `[SYSLOG]` badges, timestamps, client IPs, and packet counters.
+  * Verified live across `GENDRV` (Waveshare ESP32 on `z13`) and remote ESP32 Sonar node on `j15`.
+
+
 ### [v2.4.0] — 2026-08-30
 #### ⚡ AI I2C Sensor Auto-Detection & Automated Driver Selection
 * **Zero-Dependency Universal I2C Scanner (`i2c_detect/`)**:
