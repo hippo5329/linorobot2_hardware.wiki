@@ -50,13 +50,23 @@ Switch to **Tab 5 ("Automation & Flash")** — the **1-Click Full Deploy Hero Ca
 The deployment engine executes the full 9-phase lifecycle in real time:
 1. Validates build toolchains & ROS 2 environment.
 2. Ingests C++ configuration headers and updates `firmware/platformio.ini`.
-3. Releases busy serial ports (`fuser -k`).
+3. Stops active serial micro-ROS agents and releases port locks (`pkill`, `fuser -k`).
 4. Compiles and flashes firmware (or directly invokes `picotool` USB upload for BOOTSEL).
 5. Spawns background `micro_ros_agent`, verifies connection handshake, and streams active topics:
    - **`/odom/unfiltered`** `[nav_msgs/msg/Odometry]` @ **50.0 Hz**
    - **`/imu/data`** `[sensor_msgs/msg/Imu]` @ **50.0 Hz**
    - **`/battery`** `[sensor_msgs/msg/BatteryState]`
    - **`/cmd_vel`** `[geometry_msgs/msg/Twist]`
+
+### 5️⃣ Step 5: Interactive Topic Frequency (Hz) Table & Live Stream Inspector
+Tab 5 Section 6 includes an interactive ROS 2 graph inspector built right into the Web UI:
+* **Real-Time Topic Frequency Table**: Displays all active topics, ROS 2 message types, and real-time frequency badges (e.g. `50.0 Hz` on odometry and IMU, `1.0 Hz` on battery).
+* **Single-Click Topic Selection & Live Stream**: Click any topic row or the **`▶️ Stream`** button to inspect incoming telemetry messages (`ros2 topic echo`) directly in the integrated terminal console without opening external terminal sessions.
+* **Batch Rate Audit (`⚡ Measure All Hz`)**: Probe and refresh frequency badges across all active graph topics simultaneously.
+* **Shared USB Port Arbitration**: Proactively halts serial-transport micro-ROS agents before microcontroller flashing, while keeping network WiFi/UDP transport agents active.
+
+![Interactive ROS 2 Topic Frequency Table & Live Telemetry Inspector](images/webui_topic_hz_table.png)
+![Live Topic Stream Viewer](images/webui_topic_live_stream.png)
 
 ---
 

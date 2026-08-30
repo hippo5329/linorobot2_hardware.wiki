@@ -260,7 +260,7 @@ pio run -e <your_board> -t upload --upload-port /dev/ttyACM0
 
 ---
 
-## 5. Exporting & Deploying Generated Code
+## 6. Exporting & Deploying Generated Code
 
 ### Artifact Preview Tabs
 1. **`C++ Header`**: Complete C++ configuration (`<robot_name>_config.h`) ready for `config/custom/`.
@@ -278,7 +278,7 @@ pio run -e <your_board> -t upload --upload-port /dev/ttyACM0
 
 ---
 
-## 6. Advanced: Automated CLI & Headless Pipeline
+## 7. Advanced: Automated CLI & Headless Pipeline
 
 For headless servers and CI/CD pipelines:
 * **Command-Line Validator & Generator**:
@@ -290,7 +290,7 @@ For complete CLI documentation, schema specifications, and hardware templates, s
 
 ---
 
-## 7. Navigation
+## 8. Navigation
 
 * [[← Back to Linorobot2 Wiki Home|Home]]
 * [[Recommended MCU (Pico 2)|Home#recommended-mcu-for-beginners--pico2-pico]]
