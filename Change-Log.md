@@ -1,3 +1,15 @@
+
+### [v2.4.0] — 2026-08-30
+#### ⚡ AI I2C Sensor Auto-Detection & Automated Driver Selection
+* **Zero-Dependency Universal I2C Scanner (`i2c_detect/`)**:
+  * Lightweight, lightning-fast compiler target (< 2s build/flash) probing WHO_AM_I and identification registers across all major robotics sensors (`QMI8658`, `MPU6050`, `MPU9250`, `MPU6500`, `BNO085`, `BNO055`, `ADXL345`, `ITG3200`, `AK09918`, `AK8963`, `QMC5883L`, `HMC5883L`, `INA219`, `INA226`, `BMP280`, `BME280`).
+  * Emits structured JSON stream `[I2C_JSON]` over serial for automated client parsing.
+  * Explicitly marked with AI-maintained metadata header for zero manual maintenance.
+* **1-Click Auto-Configuration in Web UI Studio**:
+  * Added **`⚡ Auto-Detect Sensors`** hero card in Tab 3 (Sensors).
+  * Auto-selects matching IMU, Magnetometer, and Current sensor drivers upon bus probe completion.
+  * Preserves deterministic Bare Module mode (`Fake IMU/MAG`) if no physical I2C chips are present.
+
 ## [v2.4.0] - 2026-08-30
 
 ### 🚀 High-Level Web UI Studio & 1-Click Deployment Engine

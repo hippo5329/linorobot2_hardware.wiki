@@ -299,3 +299,14 @@ For complete CLI documentation, schema specifications, and hardware templates, s
 * [[Hardware Diagnostic Tools|Home#hardware-diagnostic-utilities-test_motors--test_sensors]]
 * [[Troubleshooting Guide|Home#troubleshooting-guide]]
 * [[CLI Engine Reference|Robot-Config-Engine-Tutorial]]
+
+
+### ⚡ 1-Click AI I2C Sensor Auto-Detection (Tab 3)
+
+![AI I2C Sensor Auto-Detection](images/41_gendrv_i2c_auto_detected.png)
+
+The Web UI Studio features an AI-maintained hardware scanner (`i2c_detect/`) that automatically identifies plugged I2C sensors and selects corresponding drivers:
+1. Navigate to **Tab 3 ("Sensors")**.
+2. Click the **`⚡ Auto-Detect Sensors`** button.
+3. The Web UI compiles and flashes `i2c_detect` to the connected board in **~2 seconds**, queries hardware `WHO_AM_I` registers, and receives the structured `[I2C_JSON]` stream.
+4. Matching drivers for IMU (e.g. `QMI8658`), Magnetometer (e.g. `AK09918`), and Power (e.g. `INA219`) are automatically selected in the UI form, and configuration headers are instantly regenerated.
