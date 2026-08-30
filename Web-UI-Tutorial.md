@@ -45,6 +45,21 @@ The deployment engine executes the entire lifecycle automatically:
 
 ---
 
+### 📦 Out-of-the-Box Raspberry Pi Pico & Pico 2 BOOTSEL Auto-Discovery
+
+When you plug in a brand-new **Raspberry Pi Pico (RP2040)** or **Pico 2 (RP2350)** directly out of the anti-static bag, or when powering on while holding the white `BOOTSEL` button:
+* **The hardware state**: The microcontroller runs its built-in ROM bootloader (`2e8a:0003` for RP2040 or `2e8a:000f` for RP2350) and does **not** expose a CDC serial port (`/dev/ttyACM*`).
+* **Web UI Auto-Discovery**: The Web UI backend inspects the Linux USB device tree (`/sys/bus/usb/devices/*`), identifies the unassigned RP2 ROM bootloader, and automatically:
+  1. Auto-selects **Target MCU**: `PICO` (for RP2040) or `PICO2` (for RP2350).
+  2. Sets **Upload Port**: `BOOTSEL`.
+  3. Displays the animated badge: `⚡📦 BOOTSEL [2e8a:0003] Raspberry Pi Pico (RP2040) [BOOTSEL Mode]`.
+* **Direct ROM Flashing (`picotool`)**: Clicking **`🚀 Run Full Deploy`** automatically instructs PlatformIO to invoke `picotool` directly over USB via `libusb`, uploads the binary to Flash, and reboots the board.
+* **Automatic Post-Reboot Handshake**: The deployment engine waits 2.5s for the board to reboot into application firmware, automatically discovers the newly enumerated `/dev/ttyACM0` serial port, launches `micro_ros_agent`, and streams the active ROS 2 topics (`/odom/unfiltered`, `/imu/data`, `/battery`, `/cmd_vel`).
+
+> **Zero Manual Steps**: You never need to manually mount the Pico mass storage drive, drag-and-drop `.uf2` files, or look up missing serial port paths.
+
+---
+
 ## 1. Quick Start: Launching the Web UI
 
 You can launch the configuration engine locally using the built-in zero-dependency Python runner:
