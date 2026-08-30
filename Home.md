@@ -8,7 +8,7 @@ Welcome to the **Linorobot2 Hardware** documentation. This project provides micr
 
 Got a brand-new, bare microcontroller out of the box (e.g. Raspberry Pi Pico, Pico 2, ESP32, or ESP32-S3) with **no sensors or motors attached**?
 
-You can go from plugging in your USB cable to seeing live ROS 2 topics published at 50.0 Hz in under 60 seconds with **zero manual configuration**:
+You can go from plugging in your USB cable to seeing live ROS 2 topics published at 50.0 Hz in minutes with **zero manual configuration**:
 
 ```mermaid
 flowchart LR
