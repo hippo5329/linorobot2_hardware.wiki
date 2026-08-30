@@ -6,6 +6,45 @@ It eliminates manual code editing, automatically resolves microcontroller pin as
 
 ---
 
+## ⚡ Quick Start: From Bare Microcontroller to Live ROS 2 Topics in 1-Click
+
+Got a brand-new, bare microcontroller out of the box (e.g. Raspberry Pi Pico, Pico 2, ESP32, or ESP32-S3) with **no sensors or motors attached**?
+
+![Bare Module Auto-Discovery and 1-Click Full Deploy](images/webui_bare_module_mode.png)
+
+### 1. Plug in your Bare Microcontroller
+- Connect your development board to your computer or robot SBC via USB.
+- **Brand-New / Fresh Pico Boards**: Even fresh RP2040 / RP2350 boards booted into **BOOTSEL** mode (holding the BOOTSEL button or out of the anti-static bag without serial CDC `/dev/ttyACM*`) are automatically discovered as `⚡📦 BOOTSEL`!
+
+### 2. Open the Web UI Studio
+- Navigate to **`http://localhost:8000`** (or port `8088`).
+- **Zero-Hang Bare Module Mode**: The Web UI automatically initializes in **Bare Module Mode** (`USE_FAKE_IMU`, `USE_FAKE_MAG`, `battery: NONE`, `sonar: false`).
+- **Hardware USB Auto-Guessing**: The engine identifies your microcontroller chip from USB `VID:PID` (e.g. `Raspberry Pi Pico (RP2040)`, `Pico 2 (RP2350)`, `ESP32-S3`, `ESP32`) and auto-selects the matching Target MCU, port, and high-speed `921600` / `1500000` baud rate.
+
+### 3. Click "🚀 Run Full Deploy" (Top of Tab 5)
+- Switch to **Tab 5 ("Automation & Flash")** — the **Full Deploy Hero Card** is positioned right at the top!
+- Click **`🚀 Run Full Deploy`**.
+
+![Live Browser Full Deploy & Active Topics](images/webui_pico_bootsel_topics.png)
+
+### 4. Automated 9-Phase Execution & Live ROS 2 Graph
+The deployment engine executes the entire lifecycle automatically:
+1. **Toolchain Check**: Validates PlatformIO Core and build tools.
+2. **ROS 2 Underlay Check**: Sourced from `/opt/ros/<distro>/setup.bash`.
+3. **Branch Preparation**: Prepares Git configuration branch.
+4. **C++ Header Ingestion**: Merges `config/custom/<robot>_config.h` and registers in `config/config.h`.
+5. **PlatformIO Configuration**: Appends target environment block to `firmware/platformio.ini`.
+6. **URDF Generation**: Generates `urdf/<robot>_properties.urdf.xacro`.
+7. **Git Auto-Commit**: Creates isolated Git commit on your config branch.
+8. **Build & Flash**: Releases busy serial ports (`fuser -k`), compiles firmware, and flashes the MCU (or invokes direct `picotool` USB upload for BOOTSEL).
+9. **micro-ROS Agent Handshake & Topic Discovery**: Spawns `micro_ros_agent`, waits for session handshake, and queries active topics:
+   - `/odom/unfiltered` [`nav_msgs/msg/Odometry`] @ **50.0 Hz**
+   - `/imu/data` [`sensor_msgs/msg/Imu`] @ **50.0 Hz**
+   - `/battery` [`sensor_msgs/msg/BatteryState`]
+   - `/cmd_vel` [`geometry_msgs/msg/Twist`]
+
+---
+
 ## 1. Quick Start: Launching the Web UI
 
 You can launch the configuration engine locally using the built-in zero-dependency Python runner:
