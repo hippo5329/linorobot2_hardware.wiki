@@ -1,4 +1,24 @@
 
+
+### [v2.6.0] — 2026-08-31
+#### 🧩 Config-engine correctness & round-trip
+* **`BOARD_INIT` is now emitted** whenever I2C pins are set, so an imported board (e.g. Waveshare GenDrv on GPIO 32/33) actually initialises its bus — `SDA_PIN` / `SCL_PIN` are only consulted through `BOARD_INIT`. Without it the onboard IMU never answered and `imu.init()` failed fatally, so micro-ROS never came up (only `/rosout` + `/parameter_events`). MCU-aware: RP2040 uses `Wire.setSDA/setSCL`, ESP32 uses `Wire.begin(sda,scl)`; an imported `BOARD_INIT` is kept verbatim.
+* **Lossless parse → generate round-trip** for every `config/custom/*.h`: anchored `#define` regexes (commented lines no longer match), verbatim passthrough of unmodelled macros (covariances, `RCCHECK`, board hooks), MCU family from the header-guard name, and a required MCU-aware `BATTERY_ADJUST(v)` formula for ADC-divider battery configs.
+* **Correct motor-pin macros**: the C++ generator emitted `MOTORx_PWM_R/PWM_L/EN` (BTS7960) and `MOTORx_DIR` (1-IN) which the firmware does not read — it always uses `MOTORx_PWM` / `MOTORx_IN_A` / `MOTORx_IN_B`. Fixed to match the firmware and the Python generator.
+* **`generate_config.py` CLI fixed** — `generate_platformio_env` and `generate_urdf_xacro` were imported but never defined; implemented both.
+* **`board_microros_transport = wifi`** + `-D USE_STAY_CONNECTED` now emitted when importing/selecting a WiFi env (the transport check only matched `"WIFI"`/`"UDP"`, never the actual `"WIFI_UDP"` value).
+
+#### 🎛️ Web UI
+* **BTS7960 is the recommended default driver**, relabelled by wiring: "2 output pins — dual PWM, no enable" vs "3 output pins — 2 direction + enable" (L298N / TB6612).
+* Quick-start presets are now `pico2_diff` / `pico2_mecanum` / `pico2_skid` (Pico 2 + BTS7960); `waveshare_gendrv` reflects the real board (BTS7960 + onboard QMI8658 / AK09918 / INA219, I2C 32/33, 1.5 Mbaud, dual-core, `LED_PIN -1`).
+* Board-import list is keyed by `[env:…]` name; MCU family comes from `platformio.ini` `platform =` / `board =`.
+* Per-motor **Invert** checkboxes moved to the Pinout tab; the **LiDAR Serial RX pin** field lives there too.
+* **Syslog / LiDAR-UDP / OTA** are fully configurable: syslog server IP+port (auto-set to the host, incl. the bound-port fallback 514→5140), LiDAR UDP server IP+port+RX+UART, and an OTA panel (device IP auto-filled from the last syslog client, mDNS hostname, password). A **"Flash over WiFi (OTA)"** toggle next to the Tab 5 upload buttons switches Full Deploy and the direct uploads to `espota`.
+* Agent / Syslog / LiDAR IP fields default to the Web-UI host's LAN address.
+* **i2c-detect** builds with the Pinout-tab I2C pins passed as `-D I2C_SDA_OVERRIDE / I2C_SCL_OVERRIDE`, so the scan uses your configured pins.
+* **Generic progress indicator** for every long action (build / flash / deploy / i2c-detect / ADC calibrate / ROS install / agent start) with task name, elapsed timer and live phase.
+* Tab 5 sections renumbered 1–9 (were `…5, 6, 6, 7, 8`); "Live ROS 2 Topic Monitor" sits just above the terminal, and "ADC Calibration" precedes "micro-ROS Agent".
+
 ### [v2.5.0] — 2026-08-30
 #### 📡 Built-in UDP Syslog Server & Live Telemetry Streamer
 * **Multi-Threaded UDP Syslog Daemon (`server.py`)**:

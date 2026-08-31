@@ -138,10 +138,10 @@ python3 -m http.server 8000
 
 #### 1. Reference Build Preset Quick-Loader
 Load pre-configured, battle-tested robot configurations with one click:
-- ⚡ **Raspberry Pi Pico 2**: 2WD Differential Drive + BTS7960 Motor Driver + BNO085 IMU + Sonar + ADC Divider.
-- ⚡ **ESP32 Mecanum**: 4WD Mecanum Drive + WiFi UDP micro-ROS Transport + BNO085 + INA219.
+- ⚡ **Pico 2 · 2WD Differential · BTS7960** (`pico2_diff`, studio default), plus `pico2_mecanum` / `pico2_skid`: Pico 2, BTS7960 (2-PWM, no enable), Fake IMU/MAG.
+- ⚡ **ESP32 Mecanum**: 4WD Mecanum + WiFi UDP transport + BNO085 + INA219.
 - ⚡ **ESP32-S3 Crawler**: 4WD Skid Steer + USB CDC Serial + MPU6050 + HC-SR04 Sonar.
-- ⚡ **Waveshare General Driver Board**: ESP32 + Generic 2-IN Driver + QMI8658 + AK09918 Compass.
+- ⚡ **Waveshare General Driver Board** (`waveshare_gendrv`): GENDRV (ESP32) + **BTS7960** + onboard QMI8658 + AK09918 + INA219, I2C on 32/33.
 
 #### 2. Live Kinematics & Performance HUD
 As you adjust wheel size, track width, or motor RPM, the HUD calculates and displays real-time metrics:
@@ -318,10 +318,10 @@ Robot Description:
 - Kinematics: 2WD Differential Drive
 - Wheel Diameter: 80 mm, Track Width: 220 mm
 - Motors: 12V 400 RPM DC motors with 1440 CPR quadrature encoders
-- Driver: BTS7960 (Dual PWM + Enable lines)
+- Driver: BTS7960 (2 output pins — dual PWM, no enable; the firmware reads `MOTORx_PWM` as an unused placeholder and `MOTORx_IN_A` / `MOTORx_IN_B` as the two half-bridge PWM inputs)
 - Pins:
-  * Motor 1 (Left): PWM_R GP14, PWM_L GP15, EN GP13
-  * Motor 2 (Right): PWM_R GP16, PWM_L GP17, EN GP12
+  * Motor 1 (Left): PWM(n/c), IN_A GP15, IN_B GP13
+  * Motor 2 (Right): PWM(n/c), IN_A GP17, IN_B GP12
   * Encoders: Left GP2/GP3, Right GP4/GP5
   * I2C: SDA GP8, SCL GP9
   * IMU: BNO085

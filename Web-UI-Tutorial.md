@@ -61,15 +61,16 @@ The interface is structured into three main visual workspaces:
 
 ### Step 1: Load a Hardware Preset or Existing Configuration Header
 You can initialize your robot build using two methods:
-1. **Load a Hardware Preset**:
-   * **Scout Pico 2 (2WD)**: 2WD Differential Drive, Raspberry Pi Pico 2 (RP2350), Generic 2-IN (L298N / TB6612) Motor Driver, MPU6050 IMU, USB CDC Serial.
-   * **Mecanum ESP32 (4WD)**: 4WD Mecanum Drive, WiFi UDP transport, BNO085 IMU, INA219 current/voltage monitor.
-   * **Crawler ESP32-S3 (4WD)**: 4WD Skid Steer, Native USB CDC Serial, MPU6050 IMU, HC-SR04 ultrasonic range sensor.
-   * **Waveshare General Driver**: ESP32 with onboard drivers, QMI8658 6-DOF IMU, AK09918 magnetometer.
+1. **Load a Hardware Preset** (dropdown at the top of the studio):
+   * **Pico 2 · 2WD Differential · BTS7960** (`pico2_diff`) — the default the studio opens on: Raspberry Pi Pico 2 (RP2350), BTS7960 dual-PWM driver, Fake IMU/MAG (bare-module safe).
+   * **Pico 2 · 4WD Mecanum · BTS7960** (`pico2_mecanum`) and **Pico 2 · 4WD Skid Steer · BTS7960** (`pico2_skid`) — same base, different kinematics.
+   * **Waveshare General Driver** (`waveshare_gendrv`) — the real board: GENDRV (ESP32), **BTS7960**, onboard **QMI8658** IMU + **AK09918** magnetometer + **INA219** current/voltage monitor, I2C on GPIO 32/33, 1.5 Mbaud, dual-core, `LED_PIN -1`.
+   * **Mecanum ESP32**, **Crawler ESP32-S3**, and the `scout_*` Pico presets remain for reference builds.
 
-2. **Load & Modify an Existing Custom Configuration (`Existing Config`)**:
-   * Open the **Existing Config** dropdown in the top header.
-   * Select any existing header file in `config/custom/` (e.g. `pico_config.h`, `esp32_config.h`, `gendrv_config.h`, `vattenkar_config.h`) and click **Load**.
+2. **Import an Existing Board Configuration (`Load board config`)**:
+   * Click **Load board config** in the top header. The list is populated from `firmware/platformio.ini` and each entry is named by its **`[env:…]`** (e.g. `gendrv`, `gendrv_wifi`, `esp32s3`, `pico2`, `vattenkar`), with the MCU family taken from that env's `platform =` / `board =` lines.
+   * Pick an env and click **Load Config**. The matching `config/custom/<…>_config.h` is parsed and every form control is populated. Round-trip is lossless — regenerating the header reproduces `BOARD_INIT`, the covariance/telemetry macros, `SYSLOG_*` / `LIDAR_*` / `AGENT_IP`, etc.
+   * Or click **Import .h / JSON** to upload any custom C++ configuration header.
    * Or click **Import .h / JSON** to upload any custom C++ configuration header.
    * The Web UI automatically parses all macros and populates all form controls (kinematics, motor drivers, sensor choices, pins, and telemetry settings).
    * **Modify settings interactively**: e.g., if you started with `USE_FAKE_IMU` and `USE_FAKE_MAG`, switch in Tab 3 to physical sensors like `QMI8658` + `AK09918`, configure Sonar pins (`TRIG 19`/`ECHO 18`), or enable FreeRTOS Dual-Core.
@@ -92,8 +93,11 @@ You can initialize your robot build using two methods:
 4. **micro-ROS Transport**:
    - `SERIAL`: High-speed USB CDC Serial connected directly to onboard SBC (Raspberry Pi / Jetson).
    - `WIFI_UDP`: Standalone wireless micro-ROS connection via UDP.
-5. **Background Wi-Fi (OTA & Syslog)**:
-   - When using `SERIAL` transport, enable Background Wi-Fi to keep high-speed USB micro-ROS telemetry while maintaining wireless ArduinoOTA flashing (`espota.py`) and remote UDP Syslog monitoring (:514).
+5. **Background Wi-Fi (OTA & Syslog)** — Tab 1 (Base & MCU), in the network settings:
+   - With `SERIAL` transport, tick **Enable Background WiFi** to keep USB micro-ROS running while adding wireless ArduinoOTA flashing and UDP Syslog.
+   - **Syslog Server IP / Port** — the IP defaults to this host's LAN address; clicking **Launch Syslog Server** sets it (and the bound port, which falls back 514 → 5140 without root) so the generated `SYSLOG_SERVER` / `SYSLOG_PORT` match the running receiver.
+   - **LiDAR over WiFi UDP** — enable + server IP (defaults to host) + port + UART number; the LiDAR serial **RX pin** is set on the Pinout tab (Tab 4).
+   - **Arduino OTA** — device IP (auto-filled from the last syslog client), mDNS hostname (mirrors the robot name), optional password. The **"Flash over WiFi (OTA)"** toggle that actually switches uploads to `espota` lives on **Tab 5 → "5. Standalone Diagnostics & Direct Microcontroller Uploads"**, next to the flash buttons.
 6. **Hardware Task Watchdog (WDT)**:
    - Check **Enable Hardware Task Watchdog (WDT)** to safeguard unattended operations.
    - Configurable timeout from 1 to 300 seconds (default: 60s). Automatically reboots the MCU if the main loop hangs or micro-ROS locks up.
@@ -108,14 +112,14 @@ You can initialize your robot build using two methods:
 2. **Track Width**: Center-to-center lateral distance between left and right wheels in meters.
 3. **Wheelbase** *(4WD/Mecanum only)*: Center-to-center longitudinal distance between front and rear axles.
 4. **Robot Total Weight *(Optional)***: Total vehicle mass in kilograms (e.g. $3.5\text{ kg}$). Used to compute vehicle inertia, maximum acceleration ($a_{max}$), and total forward thrust in the live HUD.
-5. **Motor Driver Type**:
-   - **Generic 2-IN (TB6612 / L298N) — Recommended for Beginners**: Uses `PWM` (speed), `IN_A`, and `IN_B` (direction) per motor. Standard, widely supported, and highly reliable.
-   - **BTS7960**: High-power 43A dual H-bridge (uses `PWM_R`, `PWM_L`, optional `EN`) for heavy-duty DC motors (>5 kg).
-   - **Generic 1-IN** (Cytron MD10C / MDD10A): Uses `PWM` (speed) and `DIR` (direction) to conserve GPIO pins.
-   - **ESC**: RC Electronic Speed Controller / continuous servo PWM for brushless motors.
+5. **Motor Driver Type** — framed by *wiring*, not by chip. The firmware always reads three macros per motor (`MOTORx_PWM`, `MOTORx_IN_A`, `MOTORx_IN_B`); each driver just uses them differently:
+   - **2 output pins — dual PWM, no enable — Recommended (saves I/O)**: `MOTORx_PWM` is an unused placeholder, `IN_A` / `IN_B` are the two half-bridge PWM inputs. Covers BTS7960, DRV8833, and TB6612 / L298N driven PWM-only. This is the studio default.
+   - **3 output pins — 2 direction + 1 enable/PWM**: `PWM` = speed, `IN_A` / `IN_B` = direction. L298N or TB6612 with its STBY/enable pin wired, VNH5019.
+   - **2 output pins — PWM + single direction** (Cytron MD10C): `PWM` + `IN_A` (as `DIR`).
+   - **1 output pin — RC / ESC servo PWM** for brushless ESCs.
 6. **Motor Max RPM & CPR**: Rated motor RPM and encoder Counts Per Revolution ($11\text{ PPR} \times 4 \times 30 = 1320\text{ CPR}$).
 7. **Motor Rated Torque & Voltage *(Optional)***: Rated or stall torque per motor (e.g. $1.5\text{ kg}\cdot\text{cm} = 0.147\text{ N}\cdot\text{m}$) and nominal motor operating voltage ($12.0\text{V}$).
-8. **Inversion Toggles**: Check boxes to invert motor or encoder direction polarity.
+8. **Direction Inversion**: the per-motor **Invert** checkboxes now live on the **Pinout tab (Tab 4)** as a column of the motor-pin table, next to the encoder-invert column.
 
 ---
 
@@ -148,6 +152,8 @@ When configuring an ESP32 with ADC voltage divider monitoring, the Web UI Studio
 ### Step 5: Allocate MCU Pins with Smart Auto-Assign (Tab 4)
 
 ![Microcontroller Pin Allocation & Smart Auto-Assign Matrix](images/webui_pinout_matrix.png)
+
+The Pinout tab holds the **motor-pin table** (with per-motor **Invert** checkboxes), the **encoder-pin table** (with encoder-invert), and the **I2C Bus & Sensor Pins** group — I2C SDA/SCL, battery ADC pin, sonar trigger/echo, and the **LiDAR Serial RX pin**. A **negative pin value means "not connected"** and is skipped by the conflict checker, so several unused slots can all be `-1`.
 
 Click the **⚡ Smart Auto-Assign** button to instantly generate a verified, conflict-free pin layout customized to your selected MCU:
 - Allocates hardware timer channels for motor PWM.
@@ -220,9 +226,9 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - Displays real-time streaming `stdout` and `stderr` from all command executions with color highlights, timestamps, and process abort control (**`⏹️ Stop Process`**).
 7. **Browser Web Serial Console**:
    - Direct in-browser serial monitor at **`921600`** baud to view live odometry, IMU, sonar, and battery packets over USB CDC / UART.
-8. **🔋 Section 7: ESP32 ADC Calibration Studio & Interactive CAD Schematic**:
-   - **Interactive CAD Circuit Schematic**: Visual vector schematic diagram showing Battery $(+V_{BAT}) \to R_1 \to \text{ADC Node} \to R_2 \to \text{GND}$, $1000\text{pF}$ filter capacitor, MCU ADC pin, and DAC1 calibration jumper (`GPIO 25`).
-   - **Hardware DAC Sweep & LUT Linearizer**: Sweeps DAC 0–255, measures raw ADC values, generates a 4096-entry linearized lookup table (`ADC_LUT`), and merges directly into the robot configuration.
+8. **Tab 5 section order** (headings run 1–9): **1** Robot Host OS & Workspace · **2** Toolchain & Permissions Installer · **3** ROS 2 Distribution Setup · **4** Merge Headers & Git Commit · **5** Standalone Diagnostics & Direct Microcontroller Uploads (with the *Flash over WiFi (OTA)* checkbox) · **6** ESP32 ADC Calibration Studio & LUT Linearizer · **7** micro-ROS Agent Host Bridge · **8** Live ROS 2 Topic Monitor & Frequency (Hz) Table · **9** Live Interactive Terminal & Robot SBC Console.
+
+9. **Progress indicator**: every long action (build, flash, Full Deploy, i2c-detect, ADC calibrate, ROS install, agent start) shows a pill in the console toolbar with the task name, an elapsed timer, and a coarse live phase scraped from the output (*installing packages*, *compiling firmware*, *linking*, *flashing MCU*, *starting micro-ROS agent*, *step N/9*, …).
 
 ---
 
@@ -301,14 +307,14 @@ For complete CLI documentation, schema specifications, and hardware templates, s
 * [[CLI Engine Reference|Robot-Config-Engine-Tutorial]]
 
 
-### ⚡ 1-Click AI I2C Sensor Auto-Detection (Tab 3)
+### ⚡ 1-Click AI I2C Sensor Auto-Detection (Sensors tab)
 
 ![AI I2C Sensor Auto-Detection](images/41_gendrv_i2c_auto_detected.png)
 
 The Web UI Studio features an AI-maintained hardware scanner (`i2c_detect/`) that automatically identifies plugged I2C sensors and selects corresponding drivers:
-1. Navigate to **Tab 3 ("Sensors")**.
+1. Navigate to the **Sensors tab**.
 2. Click the **`⚡ Auto-Detect Sensors`** button.
-3. The Web UI compiles and flashes `i2c_detect` to the connected board in **~2 seconds**, queries hardware `WHO_AM_I` registers, and receives the structured `[I2C_JSON]` stream.
+3. The Web UI compiles and flashes `i2c_detect` to the connected board, queries hardware `WHO_AM_I` registers, and receives the structured `[I2C_JSON]` stream. It builds with `PLATFORMIO_BUILD_FLAGS="-D I2C_SDA_OVERRIDE=<sda> -D I2C_SCL_OVERRIDE=<scl>"` taken straight from the **Pinout tab**, so the scan uses the pins you configured (not whatever the tracked board header defines); the firmware also prints the pins it actually scanned. A progress pill shows *"scanning I2C bus"* while it runs.
 4. Matching drivers for IMU (e.g. `QMI8658`), Magnetometer (e.g. `AK09918`), and Power (e.g. `INA219`) are automatically selected in the UI form, and configuration headers are instantly regenerated.
 
 
@@ -317,8 +323,8 @@ The Web UI Studio features an AI-maintained hardware scanner (`i2c_detect/`) tha
 ![UDP Syslog Server & Live Streamer](images/43_syslog_server_live_stream.png)
 
 When using wireless-enabled microcontrollers (such as ESP32 or Waveshare General Driver Board `GENDRV`), the Web UI Studio includes an integrated UDP Syslog server:
-1. Navigate to **Tab 1 ("Base & Network Settings")** and verify **"Enable Background WiFi for OTA & Syslog"** or **"WiFi UDP"** transport is active.
-2. In the **"UDP Syslog Server & Telemetry Logger"** card, click **`▶️ Launch Syslog Server`** (default port `514`).
-3. The server starts in the background and listens on `0.0.0.0:514`.
+1. On **Tab 1 (Base & MCU)**, verify **"Enable Background WiFi"** is ticked or transport is **WiFi UDP** — this reveals the network settings block.
+2. In the **"UDP Syslog Server & Telemetry Logger"** card, set the port (or leave `514`) and click **`▶️ Launch Syslog Server`**.
+3. The server binds `0.0.0.0` (514 needs root, so it falls back to `5140`); the studio writes the bound IP:port back into the **Syslog Server IP / Port** fields so the generated config matches.
 4. As the robot microcontroller boots and operates, incoming wireless logs (WiFi connection status, battery voltages, INA219 current draw, and IMU health) stream live directly into the Web UI terminal screen with `[SYSLOG]` badges.
 5. All telemetry is concurrently written to disk under `logs/syslog_YYYYMMDD.log` for durable records.
