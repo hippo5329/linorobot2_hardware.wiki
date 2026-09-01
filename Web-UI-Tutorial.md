@@ -55,33 +55,51 @@ sensor) generates no code for it.
 
 1. **Bare module — one click.** Flash the `bare` default. Confirm the agent connects
    and `/cmd_vel`, `/odom/unfiltered`, `/imu/data` appear (`/odom` at ~50 Hz).
+   → [Home: Test micro-ROS agent connection](Home#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended)
 2. **Wire the IMU (and any other I2C sensor).** Connect it to your chosen SDA/SCL pins
    (set them on **Tab 4**). On **Tab 3** press **⚡ Auto-Detect Sensors** — the one-click
    I2C scan identifies the chip and selects the driver. Re-deploy.
+   → [Home: Connect the IMU](Home#connect-the-imu-and-test_sensors)
 3. **`test_sensors`.** Flash the sensor-diagnostics binary (Tab 5 §5) and check the I2C
    scan + live IMU readings on the serial console. Back on `firmware`, confirm
    `/imu/data_raw` publishes.
+   → [Home: Build and run test_sensors](Home#build-and-run-test_sensors)
 4. **Wire the battery voltage detector + battery connector.** Choose `ADC divider` or
    `INA219` on Tab 3, set the ADC pin on Tab 4. Re-deploy.
+   → [Home: Battery capacity percentage estimation](Home#battery-capacity-percentage-estimation---optional)
 5. **ADC Calibrate** *(ADC divider only)*. Run **ESP32 ADC Calibration** (Tab 5 §6) to
    build the linearisation LUT, then **Merge ADC_LUT into Config** and re-deploy.
+   → [Home: Improve esp32 ADC accuracy with calibration](Home#improve-esp32-adc-accuracy-with-calibration---optional)
 6. **`test_sensors` again.** Confirm `/battery` reports a sane voltage under load.
+   → [Home: Build and run test_sensors](Home#build-and-run-test_sensors)
 7. **Wire the motor driver + the motor / encoder cable connectors** (leave the motors
    *unpowered* for now). Pick the driver type on Tab 2, set the motor + encoder pins and
    the **CPR** (Tab 2) and **Invert** flags (Tab 4). Re-deploy.
+   → [Home: Motor driver configuration](Home#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)
 8. **Connect the motors** (power on).
-9. **`test_motors`.** Verify each wheel spins the commanded direction and its encoder
-   count rises the right way; flip an **Invert** flag and re-deploy if not. Then on
+   → [Home: Test the motors and encoders](Home#test-the-motors-and-encoders)
+9. **`test_motors`.** **Raise the robot so the wheels do not touch the ground.** Verify
+   each wheel spins the commanded direction and its encoder count rises the right way;
+   flip an **Invert** flag and re-deploy if not. A **laser tachometer** pointed at a wheel
+   is a good way to verify the actual rotation speed against the commanded RPM. Then on
    `firmware`, drive `/cmd_vel` and watch `/odom/unfiltered`.
-10. **`test_acc`.** Run the acceleration profiler to sanity-check the dynamics / PID.
+   → [Home: Test the motors and encoders](Home#test-the-motors-and-encoders)
+10. **`test_acc`.** **Put the robot on the ground with its full load** (batteries, sensors,
+    payload). Run the acceleration profiler to sanity-check the dynamics / PID under the
+    weight it will actually carry.
+    → [Home: Test the robot at maximum velocity and acceleration with full load](Home#test-the-robot-at-maximum-velocity-and-acceleration-with-full-load)
 11. **Drive it with a gamepad** — `ros2 run joy joy_node` + `teleop_twist_joy` on the
     robot PC publishing `/cmd_vel`.
+    → [Home: Drive the robot with a gamepad](Home#drive-the-robot-with-a-gamepad)
 12. **Calibrate the magnetometer** — spin the robot through all orientations, capture the
     hard-iron offsets, and enter them as **MAG_BIAS X/Y/Z** on Tab 3; re-deploy.
+    → [Home: Magnetometer calibration](Home#magnetometer-calibration)
 13. **Test the LiDAR** — connect it to the robot PC's USB (`ldlidar` node) and confirm
     `/scan`. *(The studio's "LiDAR over WiFi UDP" option is only for PC-less robots.)*
+    → [Home: LD19](Home#ld19---recommended)
 14. **Proceed to Nav2 / linorobot2** — bring up `linorobot2_bringup`, the EKF, SLAM, and
     autonomous Nav2 navigation.
+    → [Home: Linorobot SLAM and navigation](Home#linorobot-slam-and-navigation)
 
 > [!NOTE]
 > The generated `config/custom/<robot>_config.h` is the single source of truth.
@@ -152,7 +170,7 @@ You can initialize your robot build using two methods:
 2. **Import an Existing Board Configuration (`Load board config`)**:
    * Click **Load board config** in the top header. The list is populated from `firmware/platformio.ini` and each entry is named by its **`[env:…]`** (e.g. `gendrv`, `gendrv_wifi`, `esp32s3`, `pico2`, `vattenkar`), with the MCU family taken from that env's `platform =` / `board =` lines.
    * Pick an env and click **Load Config**. The matching `config/custom/<…>_config.h` is parsed and every form control is populated (kinematics, driver, sensors, pins, telemetry). Round-trip is lossless for the tracked macros — `BOARD_INIT`, covariance, `SYSLOG_PORT` / `LIDAR_*`, PID, etc.
-   * **Import JSON** (top header) re-loads a spec you previously saved with **Export Spec**. *(Importing a raw `.h` file has been removed — use `Load board config` for existing headers.)*
+   * **Import JSON** (top header) re-loads a spec you previously saved with **Export Spec**.
    * **Modify settings interactively**, e.g. switch Tab 3 from `USE_FAKE_IMU` to a real `QMI8658` + `AK09918`, add sonar, enable dual-core.
    * Click **Merge & Diff** to review, then **Save to Firmware** to write `config/custom/<name>_config.h`. WiFi credentials are written separately to the **git-ignored** `config/custom/wifi_config.h` (never into the tracked header — see Step 2 §5).
 
@@ -219,7 +237,7 @@ You can initialize your robot build using two methods:
    - **Battery Rated Capacity ($Ah$)**: Configures nominal capacity (e.g. $2.2\text{ Ah}$) to populate remaining battery capacity in `sensor_msgs/msg/BatteryState` on the `/battery` ROS topic.
    - **Nominal & Cutoff Voltages ($V$)**: Configures Nominal ($11.1\text{V}$ for 3S LiPo), Min ($9.0\text{V}$ for 0% charge), and Max ($12.6\text{V}$ for 100% charge) thresholds.
    - **Voltage Drop Alert (DIP Ratio)**: Threshold ratio ($0.98$) to detect transient voltage sags under sudden motor acceleration loads.
-5. **Ultrasonic Range Sensor**: publishes `sensor_msgs/msg/Range` on `/sonar`. Use an **HC-SR04+** (or any module whose Echo line is 3.3 V-safe — the classic HC-SR04's Echo is 5 V and needs a divider on an ESP32/Pico). Trigger and Echo pins are assigned on Tab 4; the numbers depend on your board, so there is no fixed pinout here.
+5. **Ultrasonic Range Sensor**: publishes `sensor_msgs/msg/Range` on `/sonar`. Use an **HC-SR04+** (or any module whose Echo line is 3.3 V-safe — the classic HC-SR04's Echo is 5 V and needs a divider on an ESP32/Pico). Trigger and Echo pins are assigned on Tab 4.
 
 #### 🔋 Interactive ADC Calibration Studio & LUT Visualizer
 When configuring an ESP32 with ADC voltage divider monitoring, the Web UI Studio features an integrated ADC calibration and compensation visualizer:
@@ -295,10 +313,10 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - Click **`▶️ Run Command`** to source underlays and compile the host `micro_ros_agent` workspace.
 4. **Automated Header Merging & Git Commit**:
    - Click **`▶️ Run Merge & Commit`** to automatically write `config/custom/<robot>_config.h`, register in `config/config.h`, append `[env:<robot>]` to `firmware/platformio.ini`, generate the URDF xacro, and commit to an isolated Git branch (e.g. `config/<robot>`).
-   - *Note*: `test_motors` and `test_sensors` inherit `[env:<robot>]` from `firmware/platformio.ini` via `extra_configs`, so they build with your exact config. `test_acc` (the `calibration/` project) and `adc_calibrate` have their own fixed env list — for those the studio builds with the **MCU base env** (`esp32` / `esp32s3` / `pico2` / …), which is all the ADC/accel tools need.
+   - *Note*: `test_motors`, `test_acc`, `test_sensors` and `adc_calibrate` inherit `[env:<robot>]` from `firmware/platformio.ini` via `extra_configs`, so they build with your exact config.
 5. **🚀 Standalone Diagnostics & Direct Microcontroller Uploads** (Tab 5 §5):
    - One button per target — **`Upload firmware`**, **`test_sensors`**, **`test_motors`**, **`test_acc`**, **`adc_calibrate`** — each compiles *and* flashes in one click. **`🔨 Run Build`** compiles only.
-   - **Flash over WiFi (OTA)** — tick this checkbox and give it the board's **device IP** (auto-filled from the last syslog packet, or type it) to switch every upload here from serial to `espota`. The board must **already be running OTA-capable firmware** (any config built with Background WiFi enabled), and be on the same network. Use it to reflash a robot without unplugging it. An OTA password, if you set one on Tab 1, is passed automatically.
+   - **Flash over WiFi (OTA)** — tick this checkbox and give it the board's **device IP** (auto-filled from the last syslog packet, or type it) to switch every upload here from serial to WiFi. The board must **already be running OTA-capable firmware** (any config built with Background WiFi enabled), and be on the same network. Use it to reflash a robot without unplugging it. An OTA password, if you set one on Tab 1, is passed automatically.
 6. **Live console** — one panel streams `stdout`/`stderr` from every command (colour, timestamps, **`⏹️ Stop`**) **and** doubles as a direct in-browser serial monitor at `921600` baud (Web Serial) for live odometry / IMU / battery packets. Drag its bottom-right corner to resize it for long topic dumps.
 
 7. **Progress indicator**: every long action (build, flash, Full Deploy, i2c-detect, ADC calibrate, ROS install, agent start) shows a pill in the console toolbar with the task name, an elapsed timer, and a coarse live phase scraped from the output (*installing packages*, *compiling firmware*, *linking*, *flashing MCU*, *starting micro-ROS agent*, *step N/9*, …).

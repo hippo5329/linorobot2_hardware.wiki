@@ -9,7 +9,8 @@ Welcome to the **Linorobot2 Hardware** documentation. This project provides micr
 > [!TIP]
 > **The recommended workflow is one click, then fine-tune step by step.**
 > Plug the board in, open the Web UI, press **Run Full Deploy** — you have live ROS 2
-> topics. Then wire one subsystem at a time (motors → encoders → IMU → battery → …),
+> topics. Then wire one subsystem at a time, in the order you build the robot
+> (IMU → battery → motor driver → encoders → motors → gamepad → magnetometer → LiDAR),
 > set only that part's fields, and re-deploy. A half-built robot still flashes and runs.
 >
 > 👉 **Full walkthrough: [Web UI User Guide → Quick Start](Web-UI-Tutorial#-quick-start-recommended-workflow)**
