@@ -4,45 +4,99 @@ The **Linorobot2 Robot Configuration Engine** includes an interactive, browser-b
 
 ---
 
-## ⚡ Zero to Live ROS 2 Topics in 1-Click (Bare Module Quick Start)
+## ⚡ Quick Start (Recommended Workflow)
 
-Plug in any bare development board (Raspberry Pi Pico, Pico 2, ESP32, ESP32-S3) with **no external sensors or motors**, launch the studio, and click **"Run Full Deploy"** to see live ROS 2 topics:
+> [!TIP]
+> **Building a robot? Start here.** The fastest, most reliable way to bring a board up
+> is **one click**, then refine **one subsystem at a time** as you wire it. You never
+> have to fill in a whole config before flashing.
+
+### A. First run — nothing wired yet (1 click)
+
+1. **Launch the studio on the Ubuntu robot PC** — `python3 server.py 8000` in
+   `tools/robot_config_engine/web` — then open **`http://<robot-ip>:8000`** from your
+   laptop's browser (Windows/Mac/Linux). The robot does the compiling and flashing; the
+   laptop just drives the UI. (Working on the robot directly? Use `http://localhost:8000`.)
+   See [§1 Launching the Web UI](#1-launching-the-web-ui) for details.
+2. **Plug the board in.** The studio identifies the chip from its USB VID:PID and loads the
+   **Bare Module** default: every pin `-1` (nothing driven), `USE_FAKE_IMU` / `USE_FAKE_MAG`,
+   no battery, no sonar — a deterministic 50 Hz loop with zero I2C hang.
+   *Waveshare General Driver board?* Pick **Load board config → `gendrv`** instead — that
+   board has a fixed, known pinout.
+3. **Tab 5 → 🚀 Run Full Deploy.** The hero card at the top of the tab compiles the
+   firmware, flashes the MCU, starts `micro_ros_agent`, and lists the live graph:
+
+   ```
+   /cmd_vel   /odom/unfiltered   /imu/data   /battery
+   ```
+   *(the IMU topic is `/imu/data` on a bare board; it becomes `/imu/data_raw` + `/imu/mag` once you add a magnetometer.)*
+
+![Start here — pick a preset or import a board config](images/webui_start_here.png)
+
+![Tab 5 → Run Full Deploy](images/webui_run_full_deploy.png)
 
 ```mermaid
 flowchart LR
-    Plug["1️⃣ Plug Bare Microcontroller<br/><code>USB CDC / BOOTSEL / UART</code>"]
-    Launch["2️⃣ Open Web UI<br/><code>http://localhost:8000</code>"]
-    Deploy["3️⃣ Click 'Run Full Deploy'<br/><code>Top of Tab 5 (Automation)</code>"]
-    Topics["4️⃣ Live ROS 2 Graph<br/><code>/odom /imu /battery /cmd_vel</code>"]
-
-    Plug ==> Launch ==> Deploy ==> Topics
-
-    classDef stepClass fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:14px,font-weight:bold;
-    class Plug,Launch,Deploy,Topics stepClass;
+    Plug["Plug board<br/>(USB / BOOTSEL)"]
+    Open["Open Web UI<br/>localhost:8000"]
+    Deploy["Tab 5<br/>Run Full Deploy"]
+    Topics["Live ROS 2 topics<br/>/cmd_vel /odom /imu"]
+    Plug ==> Open ==> Deploy ==> Topics
+    classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:3px,color:#ffffff,font-size:15px,font-weight:bold;
+    class Plug,Open,Deploy,Topics s;
 ```
 
-![Tab 5 Hero Deploy Card & Live Telemetry](images/webui_hero_deploy_tab5.png)
+### B. Fine-tune step by step — as you build the hardware
 
-1. **Plug in your Bare Board**: Connect your microcontroller via USB. (Fresh Pico boards in **BOOTSEL** mode without serial CDC `/dev/ttyACM*` are auto-discovered!).
-2. **Launch Web UI**: Run `python3 server.py 8000` in `tools/robot_config_engine/web` and open `http://localhost:8000`. The engine auto-identifies your chip and loads **Bare Module Mode** (`USE_FAKE_IMU`, `USE_FAKE_MAG`, zero I2C hang @ 50.0 Hz).
-3. **Click "🚀 Run Full Deploy"**: Located at the top of **Tab 5 ("Automation & Flash")**.
-4. **View Live ROS 2 Topics**: Compiles firmware, releases serial ports, flashes the MCU, starts `micro_ros_agent`, and streams active topics (`/odom/unfiltered`, `/imu/data`, `/battery`, `/cmd_vel`) directly in the terminal!
+Wire **one** part, set **only that part's fields**, click **Run Full Deploy** again,
+and verify before moving on. Each step is independent and re-runnable.
 
-![Live Browser Full Deploy & Active Topics](images/webui_pico_bootsel_topics.png)
+| You just wired… | Set (tab) | Re-deploy, then verify |
+|---|---|---|
+| **Motor driver + motors** | Driver type (Tab 2) · motor pins (Tab 4) | `test_motors` — motors spin the commanded direction |
+| **Wheel encoders** | CPR (Tab 2) · encoder pins (Tab 4) · invert flags (Tab 4) | `test_motors` — counts rise the right way; `/odom/unfiltered` moves |
+| **IMU / magnetometer** | Sensor model (Tab 3) · **I2C SDA/SCL pins** (Tab 4) | `test_sensors` (I2C scan) · `/imu/data` (or `/imu/data_raw` + `/imu/mag` with a mag) publishes |
+| **Battery monitor** | ADC divider *or* INA219 (Tab 3) · battery pin (Tab 4) | `/battery` shows a sane voltage; `test_acc` for the ADC sweep |
+| **Sonar** | Enable (Tab 3) · TRIG/ECHO pins (Tab 4) | `/sonar` range updates |
+| **LiDAR over WiFi** | Enable + host IP/port/UART (Tab 1) · RX pin (Tab 4) | frames arrive on the host UDP port |
+| **Going wireless (OTA + Syslog)** | Tab 1 → *Enable Background WiFi*, SSID/password, Syslog IP/port | deploy **once over USB**; afterwards tick *Flash over WiFi (OTA)* on Tab 5 §5 and flash wirelessly |
+
+> [!NOTE]
+> **Only set what you have wired.** A field left at `-1` / disabled generates no code for
+> that pin, so a half-built robot still flashes and runs. The generated
+> `config/custom/<robot>_config.h` is the single source of truth — re-importing it
+> reproduces every setting exactly.
+
+The rest of this page is the full reference for every tab and control.
 
 ---
 
 ## 1. Launching the Web UI
 
-You can launch the configuration engine locally using the built-in zero-dependency Python runner:
+The built-in zero-dependency Python runner goes **on the machine the microcontroller is
+connected to** — that machine compiles the firmware, flashes it, and runs
+`micro_ros_agent`, so it must be **Linux**.
 
-```bash
-cd tools/robot_config_engine/web
-python3 server.py 8000
-```
+**Typical setup:** an **Ubuntu robot PC** (Raspberry Pi 4/5, Jetson, mini-PC) plus a
+**Windows / macOS / Linux laptop** that only runs a browser.
 
-Open your browser to:
-👉 **`http://localhost:8000/?tab=tab-automation&artifact=tab-code-deploy`**
+1. On the **Ubuntu robot PC**, with the microcontroller plugged in:
+   ```bash
+   cd tools/robot_config_engine/web && python3 server.py 8000
+   ```
+2. On your **laptop**, open
+   **`http://<robot-ip>:8000/?tab=tab-automation&artifact=tab-code-deploy`**
+   (find `<robot-ip>` with `hostname -I` on the robot; or use `http://localhost:8000`
+   if you are working directly on the robot PC).
+
+| Where `server.py` runs | Open in browser | When |
+|---|---|---|
+| **Ubuntu robot PC** (Raspberry Pi 4/5, Jetson, mini-PC) | `http://<robot-ip>:8000` from a Windows/Mac/Linux laptop | **most builds** — the robot compiles, flashes and runs the agent; the laptop just drives the UI |
+| Your laptop | `http://localhost:8000` | MCU plugged into the laptop, or you only want to generate config files |
+
+Robot PCs are slower than a laptop, so the first build takes 2–4 min (then it is cached);
+driving the UI from a laptop browser keeps it responsive meanwhile. You can also draft the
+config on a laptop, **Export spec JSON**, and **Import** it on the robot for the deploy.
 
 ---
 
@@ -62,10 +116,9 @@ The interface is structured into three main visual workspaces:
 ### Step 1: Load a Hardware Preset or Existing Configuration Header
 You can initialize your robot build using two methods:
 1. **Load a Hardware Preset** (dropdown at the top of the studio):
-   * **Pico 2 · 2WD Differential · BTS7960** (`pico2_diff`) — the default the studio opens on: Raspberry Pi Pico 2 (RP2350), BTS7960 dual-PWM driver, Fake IMU/MAG (bare-module safe).
-   * **Pico 2 · 4WD Mecanum · BTS7960** (`pico2_mecanum`) and **Pico 2 · 4WD Skid Steer · BTS7960** (`pico2_skid`) — same base, different kinematics.
-   * **Waveshare General Driver** (`waveshare_gendrv`) — the real board: GENDRV (ESP32), **BTS7960**, onboard **QMI8658** IMU + **AK09918** magnetometer + **INA219** current/voltage monitor, I2C on GPIO 32/33, 1.5 Mbaud, dual-core, `LED_PIN -1`.
-   * **Mecanum ESP32**, **Crawler ESP32-S3**, and the `scout_*` Pico presets remain for reference builds.
+   * **🧩 Bare Module** (`bare`) — **the default the studio opens on, and what board auto-detect loads.** Every pin is `-1` (no connection), `USE_FAKE_IMU` / `USE_FAKE_MAG`, no battery/sonar. Flash it as-is to confirm the board + agent, then add peripherals one at a time (see *Quick Start → B* above).
+   * **Waveshare General Driver** (`waveshare_gendrv`) — **the only preset with a real, fixed pinout:** GENDRV (ESP32), **BTS7960**, onboard **QMI8658** IMU + **AK09918** magnetometer + **INA219** monitor, I2C on GPIO 32/33, 1.5 Mbaud, dual-core, `LED_PIN -1`.
+   * **Pico 2 · Differential / Mecanum / Skid** (`pico2_diff` / `pico2_mecanum` / `pico2_skid`) and the `scout_*` / `mech_*` / `crawler_*` entries are **kinematics + chassis templates** — driver, geometry and sensor picks are filled in, but their pins start at `-1` (a DIY build has no committed pinout). Set your pins on Tab 4.
 
 2. **Import an Existing Board Configuration (`Load board config`)**:
    * Click **Load board config** in the top header. The list is populated from `firmware/platformio.ini` and each entry is named by its **`[env:…]`** (e.g. `gendrv`, `gendrv_wifi`, `esp32s3`, `pico2`, `vattenkar`), with the MCU family taken from that env's `platform =` / `board =` lines.
@@ -178,11 +231,11 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - **Interactive USB Port & BOOTSEL Badges**: Click any detected USB device badge (e.g. `⚡ /dev/ttyACM0 [2e8a:000a] Pico`, `⚡📦 BOOTSEL`) to auto-select the port and target microcontroller.
    - Click **`🚀 Run Full Deploy`** to execute the complete automated 9-phase lifecycle: merge headers, build firmware, release serial ports, flash the MCU, launch `micro_ros_agent`, and discover active ROS 2 topics.
 
-![Live Browser Full Deploy & ROS 2 Topic Discovery](images/webui_pico_bootsel_topics.png)
+![The Run Full Deploy button and live terminal on Tab 5](images/webui_run_full_deploy.png)
 
-2. **⚡ Bare Module Default Mode (Zero-Hang / 50.0 Hz Control Loop)**:
-   - On page load, the Web UI automatically configures **Bare Module Mode** (`USE_FAKE_IMU`, `USE_FAKE_MAG`, `battery_monitor: NONE`, `sonar: false`).
-   - Bare development boards without external I2C sensors boot immediately and maintain deterministic **50.0 Hz** control loop timing without I2C bus hangs or NACK timeouts.
+2. **⚡ Bare Module default (Zero-Hang / 50 Hz)**:
+   - The studio opens on the **`bare`** preset — every pin `-1`, `USE_FAKE_IMU` / `USE_FAKE_MAG`, no battery/sonar — and board auto-detect re-loads it for a freshly plugged module.
+   - Nothing is driven, no I2C bus is touched, so any bare board boots straight to a deterministic **50 Hz** loop. Add real pins/sensors on Tabs 2–4 as you wire them.
 
 3. **🔌 Hardware USB Auto-Guessing Engine**:
    - Inspects Linux sysfs USB Vendor/Product IDs (`VID:PID`) in real time:
@@ -200,7 +253,7 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
 5. **📡 Phase 9 micro-ROS Agent Auto-Launch & Live Topic Discovery**:
    - Automatically launches `micro_ros_agent serial --dev <port> -b <baud>` in the background.
    - Performs XRCE-DDS connection handshake with the microcontroller.
-   - Executes `ros2 node list` and `ros2 topic list -t`, streaming active topics (`/odom/unfiltered`, `/imu/data`, `/battery`, `/cmd_vel`) directly to the Web UI terminal.
+   - Executes `ros2 node list` and `ros2 topic list -t`, streaming active topics (`/cmd_vel`, `/odom/unfiltered`, `/imu/data` — `/imu/data_raw` + `/imu/mag` with a magnetometer —, `/battery`) directly to the Web UI terminal.
 
 6. **Client OS Auto-Detection & Advanced Settings**:
 
