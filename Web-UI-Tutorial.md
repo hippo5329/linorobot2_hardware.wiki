@@ -98,6 +98,15 @@ Robot PCs are slower than a laptop, so the first build takes 2–4 min (then it 
 driving the UI from a laptop browser keeps it responsive meanwhile. You can also draft the
 config on a laptop, **Export spec JSON**, and **Import** it on the robot for the deploy.
 
+> [!NOTE]
+> **Raspberry Pi 4 / 5 (4 GB)** runs the studio fine — `server.py` is stdlib Python (~30 MB),
+> and you view it from a laptop browser. The cost is the **first** firmware build: the
+> engine compiles `libmicroros` (and, once, the micro-ROS agent workspace) from source —
+> a few minutes on a Pi. On hosts with **< 6 GB RAM the deploy script auto-caps builds at
+> 2 parallel jobs** to avoid running out of memory; later builds are incremental and quick.
+> 8 GB and NVMe are more comfortable but not required. Leave ~4 GB free disk for ROS +
+> toolchains + build caches.
+
 ---
 
 ## 2. Interface Overview

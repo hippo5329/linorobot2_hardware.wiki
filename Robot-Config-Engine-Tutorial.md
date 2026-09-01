@@ -122,10 +122,13 @@ linorobot2_hardware/tools/robot_config_engine/web/
 ### Quick Start (Launch Locally)
 ```bash
 cd linorobot2_hardware/tools/robot_config_engine/web
-python3 -m http.server 8000
-# Open http://localhost:8000 in your browser
+python3 server.py 8000        # run on the Ubuntu robot PC (the MCU is plugged in there)
+# then browse from your laptop:  http://<robot-ip>:8000   (or http://localhost:8000)
 ```
-*(You can also double-click `index.html` to open it directly in any web browser).*
+The **recommended workflow** — 1-click first run on the Bare Module default, then
+fine-tune one subsystem at a time as you wire the robot — is in the
+[[Web UI User Guide → Quick Start|Web-UI-Tutorial#-quick-start-recommended-workflow]].
+Use `server.py` (not `http.server`): the exec/deploy backend needs it.
 
 ---
 
@@ -137,11 +140,9 @@ python3 -m http.server 8000
 - Fully validated against minimum/maximum safety thresholds (1–300s).
 
 #### 1. Reference Build Preset Quick-Loader
-Load pre-configured, battle-tested robot configurations with one click:
-- ⚡ **Pico 2 · 2WD Differential · BTS7960** (`pico2_diff`, studio default), plus `pico2_mecanum` / `pico2_skid`: Pico 2, BTS7960 (2-PWM, no enable), Fake IMU/MAG.
-- ⚡ **ESP32 Mecanum**: 4WD Mecanum + WiFi UDP transport + BNO085 + INA219.
-- ⚡ **ESP32-S3 Crawler**: 4WD Skid Steer + USB CDC Serial + MPU6050 + HC-SR04 Sonar.
-- ⚡ **Waveshare General Driver Board** (`waveshare_gendrv`): GENDRV (ESP32) + **BTS7960** + onboard QMI8658 + AK09918 + INA219, I2C on 32/33.
+- 🧩 **Bare Module** (`bare`) — **the studio default**, and what board auto-detect loads: every pin `-1`, Fake IMU/MAG, no battery/sonar. Flash as-is to confirm the board + agent, then add peripherals one at a time.
+- ⚡ **Waveshare General Driver Board** (`waveshare_gendrv`) — **the only preset with a real, fixed pinout**: GENDRV (ESP32) + BTS7960 + onboard QMI8658 + AK09918 + INA219, I2C on GPIO 32/33.
+- **Chassis templates** — `pico2_diff` / `pico2_mecanum` / `pico2_skid`, `scout_*`, `mech_esp32`, `crawler_esp32s3`: kinematics, geometry, driver and sensor picks are filled in, but pins start at `-1` (a DIY build has no committed pinout). Set your pins on Tab 4.
 
 #### 2. Live Kinematics & Performance HUD
 As you adjust wheel size, track width, or motor RPM, the HUD calculates and displays real-time metrics:
