@@ -1,5 +1,20 @@
 
 
+### [v2.8.0] — 2026-09-03
+#### 🎛️ Web UI
+* **🚀 Run Full Deploy in the header** — the one-click deploy is now the last item of the header stack, so the first run is *Robot Name → `= name` → Run Full Deploy* without opening a tab. Same action as the Tab 5 hero card (shared `runFullDeploy()`).
+* Git version badge trimmed to **7 chars**.
+* **Zoom fix** — `body { overflow-x: hidden }` used to clip the header off-screen with no scrollbar when the browser was zoomed. Header / actions / nav-tabs now wrap and the content grid columns can shrink; 0 px horizontal overflow 700–2400 px.
+
+#### 🛠️ Full Deploy hardening
+* A failing **micro-ROS agent workspace build** (e.g. `micro_ros_msgs` vs ROS 2 jazzy on newer distros) is **non-fatal** — the config merge, git commit, firmware build and flash still run; Phase 9 is skipped with a ready `docker run microros/micro-ros-agent …` line and the deploy exits 0.
+* **Self-healing PlatformIO** — Phase 1 verifies `pio --version` actually runs (not just that `pio` is on `PATH`); a broken/half-installed `~/.platformio/penv` is removed and reinstalled, and dead `penv/bin/{cmake,colcon}` shims are dropped.
+
+#### 🐛 Fixes
+* **Stream SBC Serial** ran a shell `|| true` inside `python -c` → `SyntaxError`; rewritten as `stty` + `cat` (no `pyserial`).
+* **Merge & Diff** / **Save to Firmware** called undefined `readFormIntoSpec()` / `generateCppConfigHeader()` → `ReferenceError`; now `readSpecFromForm()` / `generateCppHeader()`.
+* Every button re-verified (Playwright) across ESP32, Pico 2, Pico and an imported GenDrv config.
+
 ### [v2.7.0] — 2026-09-02
 #### 🎛️ Web UI — header & tab layout
 * **Header stack** consolidates what names a build: **🤖 Robot Name** (moved out of Tab 1), **⎇ Branch** (moved out of Tab 5 §4), the **version badge**, and the **⚡ Reference Build** chooser.

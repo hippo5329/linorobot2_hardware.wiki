@@ -13,6 +13,10 @@ The **Linorobot2 Robot Configuration Engine** includes an interactive, browser-b
 
 ### A. First run — nothing wired yet (1 click)
 
+Everything for the first run lives in the **header** — no tabs needed:
+
+![Header quick-start: Robot Name → Branch (= name) → Run Full Deploy](images/webui_quickstart_header.png)
+
 1. **Launch the studio on the Ubuntu robot PC** — `python3 server.py 8000` in
    `tools/robot_config_engine/web` — then open **`http://<robot-ip>:8000`** from your
    laptop's browser (Windows/Mac/Linux). The robot does the compiling and flashing; the
@@ -21,29 +25,36 @@ The **Linorobot2 Robot Configuration Engine** includes an interactive, browser-b
 2. **Plug the board in.** The studio identifies the chip from its USB VID:PID and loads the
    **Bare Module** default: every pin `-1` (nothing driven), `USE_FAKE_IMU` / `USE_FAKE_MAG`,
    no battery, no sonar — a deterministic 50 Hz loop with zero I2C hang.
-   *Waveshare General Driver board?* Pick **Load board config → `gendrv`** instead — that
+   *Waveshare General Driver board?* Click **Load Board Config → `gendrv`** instead — that
    board has a fixed, known pinout.
-3. **Tab 5 → 🚀 Run Full Deploy.** The hero card at the top of the tab compiles the
-   firmware, flashes the MCU, starts `micro_ros_agent`, and lists the live graph:
+3. **Set the 🤖 Robot Name** (header). Everything the deploy writes is named after it —
+   `config/custom/<name>_config.h`, the `[env:<name>]` PlatformIO target, the URDF.
+4. **Click `= name`** next to the **⎇ Branch** field. This points the branch at the robot
+   name, so *Run Full Deploy*'s git commit lands on its own `<name>` branch instead of
+   whatever you have checked out. (Leave it alone to commit in place.)
+5. **Click 🚀 Run Full Deploy** (bottom of the header). It compiles the firmware, flashes
+   the MCU, checks out the branch, commits the generated config, starts `micro_ros_agent`,
+   and lists the live graph:
 
    ```
    /cmd_vel   /odom/unfiltered   /imu/data   /battery
    ```
-   *(the IMU topic is `/imu/data` on a bare board; it becomes `/imu/data_raw` + `/imu/mag` once you add a magnetometer.)*
+   *(the IMU topic is `/imu/data` on a bare board; it becomes `/imu/data_raw` + `/imu/mag` once you add a magnetometer. The same button also sits at the top of Tab 5, next to the target/port/OTA controls.)*
 
-![Start here — pick a preset or import a board config](images/webui_start_here.png)
+![Studio on first run — header, HUD and live code viewer](images/webui_start_here.png)
 
-![Tab 5 → Run Full Deploy](images/webui_run_full_deploy.png)
+![Run Full Deploy — the deploy runs in the console on Tab 5](images/webui_run_full_deploy.png)
 
 ```mermaid
 flowchart LR
     Plug["Plug board<br/>(USB / BOOTSEL)"]
     Open["Open Web UI<br/>localhost:8000"]
-    Deploy["Tab 5<br/>Run Full Deploy"]
-    Topics["Live ROS 2 topics<br/>/cmd_vel /odom /imu"]
-    Plug ==> Open ==> Deploy ==> Topics
+    Name["Set Robot Name<br/>+ Branch = name"]
+    Deploy["🚀 Run Full Deploy<br/>(header)"]
+    Topics["Live ROS 2 topics<br/>/cmd_vel /odom /imu /battery"]
+    Plug ==> Open ==> Name ==> Deploy ==> Topics
     classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:3px,color:#ffffff,font-size:15px,font-weight:bold;
-    class Plug,Open,Deploy,Topics s;
+    class Plug,Open,Name,Deploy,Topics s;
 ```
 
 ### B. Build the robot one subsystem at a time
@@ -162,8 +173,9 @@ A compact stack near the top-left holds what identifies a build:
 
 * **🤖 Robot Name** — the lowercase identifier (e.g. `scout_pico2`, `rover_esp32`) that prefixes every generated artifact. Edit it here; board auto-detect proposes a `rover_<mcu>` name for a freshly plugged module.
 * **⎇ Branch** — mirrors the Robot SBC's current git branch. Edit it to target another; **Run Merge & Commit** (Tab 5 §4) checks that branch out first, creating it if it doesn't exist. **`= name`** sets the branch to the robot name and switches to it.
-* **The version badge** (8-char commit) — the repo commit the `server.py` web server started on. Click it for the current branch, the configured remotes, and the last 10 commits; it turns amber and says so when the working tree is dirty or `HEAD` has moved past the running build.
+* **The version badge** (7-char commit) — the repo commit the `server.py` web server started on. Click it for the current branch, the configured remotes, and the last 10 commits; it turns amber and says so when the working tree is dirty or `HEAD` has moved past the running build.
 * **⚡ Reference Build** — the preset chooser (see Step 1).
+* **🚀 Run Full Deploy** — the one-click deploy (same action as the Tab 5 hero card); jumps to the Automation tab and streams the build/flash/agent lifecycle in the console.
 
 ![Header: robot name, branch, version badge & the last-10-commits popover](images/webui_git_version_badge.png)
 
