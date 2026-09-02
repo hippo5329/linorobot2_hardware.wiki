@@ -1,5 +1,19 @@
 
 
+### [v2.7.0] — 2026-09-02
+#### 🎛️ Web UI — header & tab layout
+* **Header stack** consolidates what names a build: **🤖 Robot Name** (moved out of Tab 1), **⎇ Branch** (moved out of Tab 5 §4), the **version badge**, and the **⚡ Reference Build** chooser.
+* **Git version badge** — an 8-char commit chip showing the repo commit `server.py` started on. Click it for the current branch, the configured remotes and the last 10 commits (`GET /api/gitinfo`); turns amber when the tree is dirty or `HEAD` has moved past the running build.
+* **Branch field** mirrors the Robot SBC's current git branch and is editable. **Run Merge & Commit** now checks it out first (`git checkout -b … || git checkout …`, creating it if new); an empty field means "stay on the current branch". **`= name`** sets it to the robot name and switches to it. **Full Deploy no longer switches branches** — it runs on whatever is checked out.
+* **Kinematics Base Type** moved from Tab 1 to the **top of Tab 2**, which is now ordered *Kinematics → Motor Driver & Encoder Specs → Chassis Geometry*.
+
+#### 🏎️ Motor-pin matrix
+* The Pinout-tab motor table shows **only the columns the selected driver uses** — BTS7960 → `RPWM → MOTORx_IN_A`, `LPWM → MOTORx_IN_B` (2 cols); GENERIC_2_IN → PWM / IN_A / IN_B (3); single-direction → PWM / DIR (2); ESC → PWM (1). Hidden columns are parked at `-1` so a blank never lands on GPIO 0.
+* **BTS7960**: `MOTORx_PWM` is now a fixed `-1` placeholder and the generator no longer drives it HIGH from `BOARD_INIT` (the class ignores that arg). An imported board's own `BOARD_INIT` enable line is still kept verbatim.
+
+#### 🔌 Server
+* New **`GET /api/gitinfo`** endpoint — 8-char start commit plus a live branch / remotes / last-10-commits snapshot.
+
 ### [v2.6.0] — 2026-08-31
 #### 🧩 Config-engine correctness & round-trip
 * **`BOARD_INIT` is now emitted** whenever I2C pins are set, so an imported board (e.g. Waveshare GenDrv on GPIO 32/33) actually initialises its bus — `SDA_PIN` / `SCL_PIN` are only consulted through `BOARD_INIT`. Without it the onboard IMU never answered and `imu.init()` failed fatally, so micro-ROS never came up (only `/rosout` + `/parameter_events`). MCU-aware: RP2040 uses `Wire.setSDA/setSCL`, ESP32 uses `Wire.begin(sda,scl)`; an imported `BOARD_INIT` is kept verbatim.

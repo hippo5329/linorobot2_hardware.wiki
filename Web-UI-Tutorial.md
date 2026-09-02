@@ -156,6 +156,17 @@ The interface is structured into three main visual workspaces:
 2. **Live Physics & Safety Inspector HUD (Top-Right Panel)**: Real-time telemetry displaying calculated linear/angular velocities, odometry resolution (ticks/meter), and instant electrical safety checks.
 3. **Artifact Code Previews (Bottom-Right Panel)**: Live-updating code generators for C++ config headers, PlatformIO environments, URDF xacros, physical wiring charts, deploy scripts, and spec JSON.
 
+#### The header
+
+A compact stack near the top-left holds what identifies a build:
+
+* **🤖 Robot Name** — the lowercase identifier (e.g. `scout_pico2`, `rover_esp32`) that prefixes every generated artifact. Edit it here; board auto-detect proposes a `rover_<mcu>` name for a freshly plugged module.
+* **⎇ Branch** — mirrors the Robot SBC's current git branch. Edit it to target another; **Run Merge & Commit** (Tab 5 §4) checks that branch out first, creating it if it doesn't exist. **`= name`** sets the branch to the robot name and switches to it.
+* **The version badge** (8-char commit) — the repo commit the `server.py` web server started on. Click it for the current branch, the configured remotes, and the last 10 commits; it turns amber and says so when the working tree is dirty or `HEAD` has moved past the running build.
+* **⚡ Reference Build** — the preset chooser (see Step 1).
+
+![Header: robot name, branch, version badge & the last-10-commits popover](images/webui_git_version_badge.png)
+
 ---
 
 ## 3. Step-by-Step Walkthrough
@@ -177,47 +188,54 @@ You can initialize your robot build using two methods:
 ---
 
 ### Step 2: Configure Base & Microcontroller (Tab 1)
-1. **Robot Name**: Lowercase identifier (e.g. `scout_pico2`, `rover_bot`). Prefixes all generated artifacts.
-2. **Kinematics Base Type**:
-   - **2WD Differential Drive**: 2 driving wheels + passive casters.
-   - **4WD Skid Steer**: 4 fixed wheels turning via differential wheel slip.
-   - **4WD Mecanum Drive**: 4 omnidirectional Mecanum roller wheels.
-3. **Microcontroller Unit (MCU)**:
+
+*(**Robot Name** is set in the header; **Kinematics Base Type** moved to the top of Tab 2 — see Step 3.)*
+
+1. **ROS 2 Topic Prefix *(Optional)***: Prepended to every published/subscribed topic (`#define TOPIC_PREFIX`). Leave blank for bare `/cmd_vel`, `/odom/unfiltered`, …
+2. **Microcontroller Unit (MCU)**:
    - `PICO2` (RP2350) / `PICO2W` (RP2350 + CYW43439 Wi-Fi) — High performance with native USB CDC (`/dev/ttyACM0`).
    - `PICO` (RP2040) / `PICOW` (RP2040 + CYW43439 Wi-Fi) — Dual-core ARM Cortex-M0+ with PIO quadrature encoders.
    - `ESP32` — standard dual-core, WiFi / Bluetooth (DevKit-C or the Waveshare board).
    - `ESP32S3` — use a **full-size ESP32-S3 DevKit** (native USB CDC, all GPIO broken out). Avoid the *S3 SuperMini* — too few usable pins and a fragile USB connector for a robot.
    - `GENDRV` — Waveshare ESP32 General Driver Board (pick this, not bare `ESP32`, for that board).
-4. **micro-ROS Transport**:
+3. **micro-ROS Transport**:
    - `SERIAL` *(default — use this if you have a robot PC)*: USB link to the robot PC. Native-USB boards (Pico 2, full-size ESP32-S3) appear as **`/dev/ttyACM*`**; boards behind a USB-UART bridge (classic ESP32 / GenDrv with CP2102/CH340) appear as **`/dev/ttyUSB*`**. The **Serial Interface** selector (S2/S3) switches the studio's expectation between the two.
-   - `WIFI_UDP`: micro-ROS runs entirely over WiFi — **only for robots with no onboard PC.** Needs WiFi credentials (Step 2 §5). Most builds should stay on `SERIAL`.
-5. **Background Wi-Fi** — Tab 1, network settings. Tick **Enable Background WiFi** (WiFi-capable MCUs) to keep micro-ROS on USB while the board also joins WiFi for the features below.
+   - `WIFI_UDP`: micro-ROS runs entirely over WiFi — **only for robots with no onboard PC.** Needs WiFi credentials (§4). Most builds should stay on `SERIAL`.
+4. **Background Wi-Fi** — Tab 1, network settings. Tick **Enable Background WiFi** (WiFi-capable MCUs) to keep micro-ROS on USB while the board also joins WiFi for the features below.
    - **WiFi credentials** — SSID + password (with a *show password* toggle). These, plus the agent / syslog / LiDAR host IPs, are written **only** to the git-ignored `config/custom/wifi_config.h`; the tracked `<robot>_config.h` just `#include`s it via `#if __has_include`. `git add config/` will never commit your keys.
    - **1. Arduino OTA** — wireless firmware flashing. Set the device IP (auto-filled from the last syslog packet), an mDNS hostname (defaults to the robot name), and an optional OTA password. The **"Flash over WiFi (OTA)"** toggle that switches uploads to `espota` is on **Tab 5 → §5**.
    - **2. UDP Syslog** — the firmware streams debug telemetry to a UDP receiver. Click **Launch Syslog Server** (one click, Tab 1 *or* Tab 5) to start the built-in receiver on this host; it writes the bound IP + port back into the form (port falls back 514 → 5140 without root) so `SYSLOG_PORT` matches.
    - **3. LiDAR over WiFi UDP** — forwards raw LiDAR serial frames to a host over UDP. **Only useful when the robot has no onboard PC** (the PC-less `WIFI_UDP` case). It works well, but very few builds need it — leave it off if you have a robot PC. Enable + host IP + port + UART; the LiDAR **RX pin** is on Tab 4.
-6. **Hardware Task Watchdog (WDT)**:
+5. **Hardware Task Watchdog (WDT)**:
    - Check **Enable Hardware Task Watchdog (WDT)** to safeguard unattended operations.
    - Configurable timeout from 1 to 300 seconds (default: 60s). Automatically reboots the MCU if the main loop hangs or micro-ROS locks up.
 
 ---
 
-### Step 3: Set Chassis Geometry, Motors & Dynamics (Tab 2)
+### Step 3: Kinematics, Motor Driver & Chassis Geometry (Tab 2)
 
-![Chassis Geometry, Kinematics & Motor Driver Configuration](images/webui_drive_tab.png)
+![Kinematics base, motor driver & chassis geometry](images/webui_drive_tab.png)
 
-1. **Wheel Diameter**: Diameter in meters (e.g. $0.080\text{ m} = 80\text{ mm}$).
-2. **Track Width**: Center-to-center lateral distance between left and right wheels in meters.
-3. **Wheelbase** *(4WD/Mecanum only)*: Center-to-center longitudinal distance between front and rear axles.
-4. **Robot Total Weight *(Optional)***: Total vehicle mass in kilograms (e.g. $3.5\text{ kg}$). Used to compute vehicle inertia, maximum acceleration ($a_{max}$), and total forward thrust in the live HUD.
-5. **Motor Driver Type** — framed by *wiring*, not by chip. The firmware always reads three macros per motor (`MOTORx_PWM`, `MOTORx_IN_A`, `MOTORx_IN_B`); each driver just uses them differently:
-   - **2 output pins — dual PWM, no enable — Recommended (saves I/O)**: `MOTORx_PWM` is an unused placeholder, `IN_A` / `IN_B` are the two half-bridge PWM inputs. Covers BTS7960, DRV8833, and TB6612 / L298N driven PWM-only. This is the studio default.
-   - **3 output pins — 2 direction + 1 enable/PWM**: `PWM` = speed, `IN_A` / `IN_B` = direction. L298N or TB6612 with its STBY/enable pin wired, VNH5019.
-   - **2 output pins — PWM + single direction** (Cytron MD10C): `PWM` + `IN_A` (as `DIR`).
-   - **1 output pin — RC / ESC servo PWM** for brushless ESCs.
-6. **Motor Max RPM & CPR**: Rated motor RPM and encoder Counts Per Revolution ($11\text{ PPR} \times 4 \times 30 = 1320\text{ CPR}$).
-7. **Motor Rated Torque & Voltage *(Optional)***: Rated or stall torque per motor (e.g. $1.5\text{ kg}\cdot\text{cm} = 0.147\text{ N}\cdot\text{m}$) and nominal motor operating voltage ($12.0\text{V}$).
-8. **Direction Inversion**: the per-motor **Invert** checkboxes now live on the **Pinout tab (Tab 4)** as a column of the motor-pin table, next to the encoder-invert column.
+Tab 2 is ordered drivetrain-first, then dimensions:
+
+1. **Kinematics Base Type** *(top of the tab)*:
+   - **2WD Differential Drive**: 2 driving wheels + passive casters.
+   - **4WD Skid Steer**: 4 fixed wheels turning via differential wheel slip.
+   - **4WD Mecanum Drive**: 4 omnidirectional Mecanum roller wheels.
+2. **Motor Driver Type** — framed by *wiring*, not by chip. The firmware reads up to three macros per motor (`MOTORx_PWM`, `MOTORx_IN_A`, `MOTORx_IN_B`); each driver uses only the ones it needs, and **the Pinout-tab motor matrix shows exactly those columns** (unused columns are hidden and their macro is emitted as `-1`):
+   - **2 output pins — dual PWM, no enable — Recommended (saves I/O)**: two columns, **RPWM → `MOTORx_IN_A`** and **LPWM → `MOTORx_IN_B`**; `MOTORx_PWM` is a fixed `-1` placeholder. Covers BTS7960, DRV8833, and TB6612 / L298N driven PWM-only. This is the studio default.
+   - **3 output pins — 2 direction + 1 enable/PWM**: three columns — `PWM` (speed), `IN_A` / `IN_B` (direction). L298N or TB6612 with its STBY/enable pin wired, VNH5019.
+   - **2 output pins — PWM + single direction** (Cytron MD10C): two columns — `PWM` + `DIR`.
+   - **1 output pin — RC / ESC servo PWM** for brushless ESCs: one column — `PWM`.
+3. **Motor Max RPM & CPR**: Rated motor RPM and encoder Counts Per Revolution ($11\text{ PPR} \times 4 \times 30 = 1320\text{ CPR}$).
+4. **Velocity PID Constants**: per-wheel closed-loop `K_P` / `K_I` / `K_D` (defaults 0.6 / 0.8 / 0.5).
+5. **Motor Rated Torque & Voltage *(Optional)***: Rated or stall torque per motor (e.g. $1.5\text{ kg}\cdot\text{cm} = 0.147\text{ N}\cdot\text{m}$) and nominal motor operating voltage ($12.0\text{V}$).
+6. **Direction Inversion**: the per-motor **Invert** checkboxes live on the **Pinout tab (Tab 4)** as a column of the motor-pin table, next to the encoder-invert column.
+7. **Chassis Geometry & Physics** *(bottom of the tab)*:
+   - **Wheel Diameter**: meters (e.g. $0.080\text{ m} = 80\text{ mm}$).
+   - **Track Width**: center-to-center lateral distance between left and right wheels.
+   - **Wheelbase** *(4WD/Mecanum only)*: center-to-center front-to-rear axle distance.
+   - **Robot Total Weight *(Optional)***: total mass in kg — drives the live HUD's inertia, $a_{max}$ and forward-thrust figures.
 
 ---
 
@@ -253,6 +271,8 @@ When configuring an ESP32 with ADC voltage divider monitoring, the Web UI Studio
 ![Microcontroller Pin Allocation & Smart Auto-Assign Matrix](images/webui_pinout_matrix.png)
 
 The Pinout tab holds the **motor-pin table** (with per-motor **Invert** checkboxes), the **encoder-pin table** (with encoder-invert), and the **I2C Bus & Sensor Pins** group — I2C SDA/SCL, battery ADC pin, sonar trigger/echo, and the **LiDAR Serial RX pin**. A **negative pin value means "not connected"** and is skipped by the conflict checker, so several unused slots can all be `-1`.
+
+The **motor-pin table adapts to the driver picked on Tab 2** — it shows only the columns that driver actually drives (2 for BTS7960: `RPWM → IN_A`, `LPWM → IN_B`; 3 for GENERIC_2_IN; 2 for the single-direction driver; 1 for ESC). Columns a driver doesn't use are hidden, and any blank value in them is parked at `-1` so it never lands on GPIO 0.
 
 Click the **⚡ Smart Auto-Assign** button to instantly generate a verified, conflict-free pin layout customized to your selected MCU:
 - Allocates hardware timer channels for motor PWM.
@@ -312,7 +332,9 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - Select your ROS 2 distro (**Jazzy**, **Lyrical**, **Rolling**, **Humble**, or **Standalone**).
    - Click **`▶️ Run Command`** to source underlays and compile the host `micro_ros_agent` workspace.
 4. **Automated Header Merging & Git Commit**:
-   - Click **`▶️ Run Merge & Commit`** to automatically write `config/custom/<robot>_config.h`, register in `config/config.h`, append `[env:<robot>]` to `firmware/platformio.ini`, generate the URDF xacro, and commit to an isolated Git branch (e.g. `config/<robot>`).
+   - Click **`▶️ Run Merge & Commit`** to write `config/custom/<robot>_config.h`, register it in `config/config.h`, append `[env:<robot>]` to `firmware/platformio.ini`, generate the URDF xacro, and create a git commit.
+   - **Branch**: it first checks out the branch named in the **header ⎇ Branch** field — `git checkout -b "<branch>" 2>/dev/null || git checkout "<branch>"` — creating it if it's new. That field starts as the SBC's current branch; leave it to commit in place, edit it (or press **`= name`** in the header) to land the config on its own branch. Full Deploy (§ Hero card) never switches branches — it runs on whatever is checked out.
+   - Only the **Git Commit Message** stays on this panel; the commit identity falls back to a repo-local `Linorobot2 Deploy Engine` placeholder if the SBC has no `user.name` / `user.email` configured.
    - *Note*: `test_motors`, `test_acc`, `test_sensors` and `adc_calibrate` inherit `[env:<robot>]` from `firmware/platformio.ini` via `extra_configs`, so they build with your exact config.
 5. **🚀 Standalone Diagnostics & Direct Microcontroller Uploads** (Tab 5 §5):
    - One button per target — **`Upload firmware`**, **`test_sensors`**, **`test_motors`**, **`test_acc`**, **`adc_calibrate`** — each compiles *and* flashes in one click. **`🔨 Run Build`** compiles only.
