@@ -25,10 +25,14 @@ Everything for the first run lives in the **header** — no tabs needed:
 2. **Plug the board in.** The studio identifies the chip from its USB VID:PID and loads the
    **Bare Module** default: every pin `-1` (nothing driven), `USE_FAKE_IMU` / `USE_FAKE_MAG`,
    no battery, no sonar — a deterministic 50 Hz loop with zero I2C hang.
-   *Waveshare General Driver board?* Click **Load Board Config → `gendrv`** instead — that
-   board has a fixed, known pinout.
-3. **Set the 🤖 Robot Name** (header). Everything the deploy writes is named after it —
-   `config/custom/<name>_config.h`, the `[env:<name>]` PlatformIO target, the URDF.
+
+   **Using a Waveshare General Driver board?** Skip the bare default — click **Load Board
+   Config** (header) and pick **`gendrv`**. That imports the board's fixed pinout: `GENDRV`
+   MCU, BTS7960 motor driver, onboard INA219, I2C on GPIO 32/33, `LED_PIN -1`. The rest of
+   the quick start is the same.
+3. **Set the 🤖 Robot Name** (header) — e.g. `scout_gendrv`. Everything the deploy writes is
+   named after it: `config/custom/<name>_config.h`, the `[env:<name>]` PlatformIO target,
+   the URDF.
 4. **Click `= name`** next to the **⎇ Branch** field. This points the branch at the robot
    name, so *Run Full Deploy*'s git commit lands on its own `<name>` branch instead of
    whatever you have checked out. (Leave it alone to commit in place.)
@@ -41,9 +45,9 @@ Everything for the first run lives in the **header** — no tabs needed:
    ```
    *(the IMU topic is `/imu/data` on a bare board; it becomes `/imu/data_raw` + `/imu/mag` once you add a magnetometer. The same button also sits at the top of Tab 5, next to the target/port/OTA controls.)*
 
-![Studio on first run — header, HUD and live code viewer](images/webui_start_here.png)
+![Studio after Load Board Config → gendrv, renamed to scout_gendrv, Branch = name](images/webui_start_here.png)
 
-![Run Full Deploy — the deploy runs in the console on Tab 5](images/webui_run_full_deploy.png)
+![Once the agent connects, the Live ROS 2 Topic Monitor fills with the real graph — GenDrv @ 1.5 M baud: `/odom/unfiltered` and `/imu/data` at 50.0 Hz](images/webui_run_full_deploy.png)
 
 ```mermaid
 flowchart LR
