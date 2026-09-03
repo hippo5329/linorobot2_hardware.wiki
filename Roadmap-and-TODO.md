@@ -187,6 +187,7 @@ flowchart TD
 - **Scope**: Expand the `IMUInterface` driver set beyond MPU6050 / MPU9250 / BNO085 / QMI8658 / GY-85.
 - **Action Items**:
   - [ ] **ICM-20948** (TDK InvenSense 9-axis: 3-axis accel + gyro + on-die AK09916 magnetometer). Successor to the MPU-9250; common on modern breakouts (SparkFun, Adafruit, Waveshare). Add `ICM20948IMU : IMUInterface` in `firmware/lib/imu/`, map `USE_ICM20948_IMU` in `imu.h`, wire the on-die AK09916 magnetometer path, add `ICM20948` to the Web UI IMU dropdown + the i2c-detect WHO_AM_I table (`0xEA` @ `0x68`/`0x69`), and round-trip `USE_ICM20948_IMU` through `generator.py` / `parser.py`.
+  - [ ] **LSM6DSOX** (STMicroelectronics 6-axis: 3-axis accel + gyro, no on-die magnetometer). On Arduino Nano 33 IoT / RP2040 Connect and Adafruit breakouts; pairs with an external LIS3MDL for 9-DOF. Add `LSM6DSOXIMU : IMUInterface` in `firmware/lib/imu/`, map `USE_LSM6DSOX_IMU` in `imu.h`, add `LSM6DSOX` to the Web UI IMU dropdown + i2c-detect WHO_AM_I table (`0x6C` @ `0x6A`/`0x6B`), and round-trip `USE_LSM6DSOX_IMU` through `generator.py` / `parser.py`.
 
 ---
 
