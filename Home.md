@@ -2332,7 +2332,7 @@ Wheel velocity can be computed as:
 
 - **LIDAR_RXD** - RXD pin for serial data from Lidar
 
-- **LIDAR_BAUDRATE**
+- **LIDAR_BAUDRATE** - Lidar serial baud rate (8N1). LDROBOT defaults: LD14 `115200`; LD06 / LD19 / LD14P / STL-06N / D300 / D500 `230400`; LD19 Plus / STL-27L `921600`
 
 - **LIDAR_SERVER** - Lidar server IP address, eg. { 192, 168, 1, 100 }
 
