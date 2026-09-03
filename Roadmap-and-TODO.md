@@ -189,6 +189,14 @@ flowchart TD
   - [ ] **ICM-20948** (TDK InvenSense 9-axis: 3-axis accel + gyro + on-die AK09916 magnetometer). Successor to the MPU-9250; common on modern breakouts (SparkFun, Adafruit, Waveshare). Add `ICM20948IMU : IMUInterface` in `firmware/lib/imu/`, map `USE_ICM20948_IMU` in `imu.h`, wire the on-die AK09916 magnetometer path, add `ICM20948` to the Web UI IMU dropdown + the i2c-detect WHO_AM_I table (`0xEA` @ `0x68`/`0x69`), and round-trip `USE_ICM20948_IMU` through `generator.py` / `parser.py`.
   - [ ] **LSM6DSOX** (STMicroelectronics 6-axis: 3-axis accel + gyro, no on-die magnetometer). On Arduino Nano 33 IoT / RP2040 Connect and Adafruit breakouts; pairs with an external LIS3MDL for 9-DOF. Add `LSM6DSOXIMU : IMUInterface` in `firmware/lib/imu/`, map `USE_LSM6DSOX_IMU` in `imu.h`, add `LSM6DSOX` to the Web UI IMU dropdown + i2c-detect WHO_AM_I table (`0x6C` @ `0x6A`/`0x6B`), and round-trip `USE_LSM6DSOX_IMU` through `generator.py` / `parser.py`.
 
+#### 8. High-Rate IMU Telemetry (100 Hz+)
+- **Scope**: Decouple the IMU sample/publish rate from the 50 Hz motor-control loop so `/imu/data*` can be published at 100 Hz (or higher) for tighter host-side EKF / Madgwick fusion.
+- **Action Items**:
+  - [ ] Add an `IMU_PUBLISH_RATE` config macro (default 50; Web UI field in Tab 3, round-tripped via `generator.py` / `parser.py`).
+  - [ ] Drive IMU read + publish from its own timer / Core-0 task at `IMU_PUBLISH_RATE`, independent of the 20 ms `controlTask` tick; keep odometry/`/odom` at 50 Hz.
+  - [ ] Verify per-driver ODR supports it (QMI8658 / ICM-20948 / LSM6DSOX ≥ 100 Hz; BNO085 report interval) and that XRCE-DDS serial bandwidth at 921600 / 1.5 M holds the extra rate without loop jitter.
+  - [ ] Validate on GenDrv hardware: `/imu/data` at 100.0 Hz, `/odom/unfiltered` still 50.0 Hz, control-loop std-dev unchanged.
+
 ---
 
 ## 🧭 Navigation
