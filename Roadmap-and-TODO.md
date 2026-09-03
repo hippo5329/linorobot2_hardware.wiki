@@ -183,6 +183,11 @@ flowchart TD
 - **Features**:
   - Automated physical flashing and verification across RP2040, RP2350, ESP32, and ESP32-S3 targets on each pull request.
 
+#### 7. Additional IMU Driver Support
+- **Scope**: Expand the `IMUInterface` driver set beyond MPU6050 / MPU9250 / BNO085 / QMI8658 / GY-85.
+- **Action Items**:
+  - [ ] **ICM-20948** (TDK InvenSense 9-axis: 3-axis accel + gyro + on-die AK09916 magnetometer). Successor to the MPU-9250; common on modern breakouts (SparkFun, Adafruit, Waveshare). Add `ICM20948IMU : IMUInterface` in `firmware/lib/imu/`, map `USE_ICM20948_IMU` in `imu.h`, wire the on-die AK09916 magnetometer path, add `ICM20948` to the Web UI IMU dropdown + the i2c-detect WHO_AM_I table (`0xEA` @ `0x68`/`0x69`), and round-trip `USE_ICM20948_IMU` through `generator.py` / `parser.py`.
+
 ---
 
 ## 🧭 Navigation
