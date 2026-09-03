@@ -39,17 +39,17 @@ Everything for the first run lives in the **header** — no tabs needed:
    named after it: `config/custom/<name>_config.h`, the `[env:<name>]` PlatformIO target,
    the URDF.
 4. **(Optional) Put the config on its own branch.** Click **`= name`** next to the
-   **⎇ Branch** field to set the branch name to the robot name, then run **Merge & Commit**
-   (Tab 5 §4) once — it creates/checks out that branch before committing. *Run Full Deploy*
-   on its own always commits on whatever branch is already checked out; for a first
-   bring-up that is usually fine, so you can skip this step.
+   **⎇ Branch** field — it fills the field with the robot name *and* checks that branch
+   out on the robot PC right away (creating it if new). Every later **Run Full Deploy**
+   then commits there. Skip this to keep committing on the current branch.
 5. **Click 🚀 Run Full Deploy** (bottom of the header). It runs the 9-step pipeline in
    order: verify the build toolchain (1) and the ROS 2 / `micro_ros_agent` workspace (2),
-   report the current git branch (3 — Full Deploy commits *in place*; it never switches
-   branches), write `config/custom/<name>_config.h` and register it in `config/config.h`
-   (4), append `[env:<name>]` to `firmware/platformio.ini` (5), write the URDF xacro (6),
-   **git commit** the generated config (7), **build and flash** the firmware (8), then
-   start `micro_ros_agent` and list the live graph (9):
+   confirm the current git branch (3 — Full Deploy commits *there* and never switches;
+   use **`= name`** or **Merge & Commit** beforehand to target another branch), write
+   `config/custom/<name>_config.h` and register it in `config/config.h` (4), append
+   `[env:<name>]` to `firmware/platformio.ini` (5), write the URDF xacro (6), **git
+   commit** the generated config (7), **build and flash** the firmware (8), then start
+   `micro_ros_agent` and list the live graph (9):
 
    ```
    /cmd_vel   /odom/unfiltered   /imu/data   /battery
@@ -188,7 +188,7 @@ The interface is structured into three main visual workspaces:
 A compact stack near the top-left holds what identifies a build:
 
 * **🤖 Robot Name** — the lowercase identifier (e.g. `scout_pico2`, `rover_esp32`) that prefixes every generated artifact. Edit it here; board auto-detect proposes a `rover_<mcu>` name for a freshly plugged module.
-* **⎇ Branch** — mirrors the Robot SBC's current git branch. Edit it to target another; **Run Merge & Commit** (Tab 5 §4) checks that branch out first, creating it if it doesn't exist. **`= name`** fills the field with the robot name (the checkout still happens on **Run Merge & Commit**, not immediately). **Run Full Deploy** ignores this field and commits on the current branch.
+* **⎇ Branch** — mirrors the Robot SBC's current git branch. Edit it to target another; **Run Merge & Commit** (Tab 5 §4) checks that branch out first, creating it if it doesn't exist. **`= name`** fills the field with the robot name **and immediately checks that branch out** (creating it if new). **Run Full Deploy** itself never switches — it commits on whatever branch is checked out.
 * **The version badge** (7-char commit) — the repo commit the `server.py` web server started on. Click it for the current branch, the configured remotes, and the last 10 commits; it turns amber and says so when the working tree is dirty or `HEAD` has moved past the running build.
 * **⚡ Reference Build** — the preset chooser (see Step 1).
 * **🚀 Run Full Deploy** — the one-click deploy (same action as the Tab 5 hero card); jumps to the Automation tab and streams the build/flash/agent lifecycle in the console.
@@ -323,7 +323,7 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - Immediately accessible without scrolling.
    - **Target Binary Selector**: Switch between `firmware` (main micro-ROS motor controller), `test_sensors`, `test_motors`, `test_acc`, `adc_calibrate`, or `bno085_cal`.
    - **Interactive USB Port & BOOTSEL Badges**: Click any detected USB device badge (e.g. `⚡ /dev/ttyACM0 [2e8a:000a] Pico`, `⚡📦 BOOTSEL`) to auto-select the port and target microcontroller.
-   - Click **`🚀 Run Full Deploy`** to execute the complete automated 9-phase lifecycle: verify the toolchain (1) and ROS 2 / agent workspace (2), report the current git branch (3 — it commits in place, never switching branches), write the config header (4), `[env:<name>]` (5) and URDF (6), git-commit the config (7), build and flash the firmware — releasing the serial port first (8), then launch `micro_ros_agent` and discover active ROS 2 topics (9).
+   - Click **`🚀 Run Full Deploy`** to execute the complete automated 9-phase lifecycle: verify the toolchain (1) and ROS 2 / agent workspace (2), confirm the current git branch (3 — it commits there and never switches; use `= name` or Merge & Commit first to target another branch), write the config header (4), `[env:<name>]` (5) and URDF (6), git-commit the config (7), build and flash the firmware — releasing the serial port first (8), then launch `micro_ros_agent` and discover active ROS 2 topics (9).
 
 ![The Run Full Deploy button and live terminal on Tab 5](images/webui_run_full_deploy.png)
 
