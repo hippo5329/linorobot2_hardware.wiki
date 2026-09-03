@@ -30,6 +30,11 @@ Everything for the first run lives in the **header** — no tabs needed:
    Config** (header) and pick **`gendrv`**. That imports the board's fixed pinout: `GENDRV`
    MCU, BTS7960 motor driver, onboard INA219, I2C on GPIO 32/33, `LED_PIN -1`. The rest of
    the quick start is the same.
+
+   **Already have a design?** **Load Board Config** (header) also imports any existing
+   configuration listed in `firmware/platformio.ini` — the matching
+   `config/custom/<env>_config.h` is parsed back into every form control, ready to adjust
+   and re-deploy.
 3. **Set the 🤖 Robot Name** (header) — e.g. `scout_gendrv`. Everything the deploy writes is
    named after it: `config/custom/<name>_config.h`, the `[env:<name>]` PlatformIO target,
    the URDF.
@@ -205,7 +210,7 @@ You can initialize your robot build using two methods:
 
 ### Step 2: Configure Base & Microcontroller (Tab 1)
 
-*(**Robot Name** is set in the header; **Kinematics Base Type** moved to the top of Tab 2 — see Step 3.)*
+*(**Robot Name** is set in the header; **Kinematics Base Type** is at the top of Tab 2 — see Step 3.)*
 
 1. **ROS 2 Topic Prefix *(Optional)***: Prepended to every published/subscribed topic (`#define TOPIC_PREFIX`). Leave blank for bare `/cmd_vel`, `/odom/unfiltered`, …
 2. **Microcontroller Unit (MCU)**:
@@ -232,7 +237,7 @@ You can initialize your robot build using two methods:
 
 ![Kinematics base, motor driver & chassis geometry](images/webui_drive_tab.png)
 
-Tab 2 is ordered drivetrain-first, then dimensions:
+Tab 2 covers the drivetrain first, then the chassis dimensions:
 
 1. **Kinematics Base Type** *(top of the tab)*:
    - **2WD Differential Drive**: 2 driving wheels + passive casters.
@@ -350,7 +355,7 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
 4. **Automated Header Merging & Git Commit**:
    - Click **`▶️ Run Merge & Commit`** to write `config/custom/<robot>_config.h`, register it in `config/config.h`, append `[env:<robot>]` to `firmware/platformio.ini`, generate the URDF xacro, and create a git commit.
    - **Branch**: it first checks out the branch named in the **header ⎇ Branch** field — `git checkout -b "<branch>" 2>/dev/null || git checkout "<branch>"` — creating it if it's new. That field starts as the SBC's current branch; leave it to commit in place, edit it (or press **`= name`** in the header) to land the config on its own branch. Full Deploy (§ Hero card) never switches branches — it runs on whatever is checked out.
-   - Only the **Git Commit Message** stays on this panel; the commit identity falls back to a repo-local `Linorobot2 Deploy Engine` placeholder if the SBC has no `user.name` / `user.email` configured.
+   - The **Git Commit Message** field is on this panel; the commit identity falls back to a repo-local `Linorobot2 Deploy Engine` placeholder if the SBC has no `user.name` / `user.email` configured.
    - *Note*: `test_motors`, `test_acc`, `test_sensors` and `adc_calibrate` inherit `[env:<robot>]` from `firmware/platformio.ini` via `extra_configs`, so they build with your exact config.
 5. **🚀 Standalone Diagnostics & Direct Microcontroller Uploads** (Tab 5 §5):
    - One button per target — **`Upload firmware`**, **`test_sensors`**, **`test_motors`**, **`test_acc`**, **`adc_calibrate`** — each compiles *and* flashes in one click. **`🔨 Run Build`** compiles only.
