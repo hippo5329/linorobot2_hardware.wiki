@@ -41,9 +41,12 @@ Everything for the first run lives in the **header** — no tabs needed:
 4. **Click `= name`** next to the **⎇ Branch** field. This points the branch at the robot
    name, so *Run Full Deploy*'s git commit lands on its own `<name>` branch instead of
    whatever you have checked out. (Leave it alone to commit in place.)
-5. **Click 🚀 Run Full Deploy** (bottom of the header). It compiles the firmware, flashes
-   the MCU, checks out the branch, commits the generated config, starts `micro_ros_agent`,
-   and lists the live graph:
+5. **Click 🚀 Run Full Deploy** (bottom of the header). It runs the 9-step pipeline in
+   order: verify the build toolchain (1) and the ROS 2 / `micro_ros_agent` workspace (2),
+   check out the **⎇ Branch** (3), write `config/custom/<name>_config.h` (4), append
+   `[env:<name>]` to `firmware/platformio.ini` (5) and the URDF xacro (6), **git commit**
+   the generated config (7), **build and flash** the firmware (8), then start
+   `micro_ros_agent` and list the live graph (9):
 
    ```
    /cmd_vel   /odom/unfiltered   /imu/data   /battery
@@ -316,7 +319,7 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - Immediately accessible without scrolling.
    - **Target Binary Selector**: Switch between `firmware` (main micro-ROS motor controller), `test_sensors`, `test_motors`, `test_acc`, `adc_calibrate`, or `bno085_cal`.
    - **Interactive USB Port & BOOTSEL Badges**: Click any detected USB device badge (e.g. `⚡ /dev/ttyACM0 [2e8a:000a] Pico`, `⚡📦 BOOTSEL`) to auto-select the port and target microcontroller.
-   - Click **`🚀 Run Full Deploy`** to execute the complete automated 9-phase lifecycle: merge headers, build firmware, release serial ports, flash the MCU, launch `micro_ros_agent`, and discover active ROS 2 topics.
+   - Click **`🚀 Run Full Deploy`** to execute the complete automated 9-phase lifecycle: verify the toolchain (1) and ROS 2 / agent workspace (2), check out the branch (3), write the config header (4), `[env:<name>]` (5) and URDF (6), git-commit the config (7), build and flash the firmware — releasing the serial port first (8), then launch `micro_ros_agent` and discover active ROS 2 topics (9).
 
 ![The Run Full Deploy button and live terminal on Tab 5](images/webui_run_full_deploy.png)
 
