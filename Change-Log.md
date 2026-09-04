@@ -1,5 +1,11 @@
 
 
+### [Unreleased] — 2026-09-04
+#### 🧭 Sensors (own PRs, HW verification in progress)
+* **BMP280 / BME280 barometer** — new in-tree driver `firmware/lib/env/`; publishes `/pressure` (`sensor_msgs/FluidPressure`) + `/temperature` (`sensor_msgs/Temperature`), and `/humidity` (`sensor_msgs/RelativeHumidity`) when the chip is a BME280, at **1 Hz**. Runtime chip-id detection (0x58 BMP280 / 0x60 BME280). Enabled with `USE_BMP280` (+ optional `BMP280_ADDR`, `ENV_COV { pressure, temperature, humidity }`). Config-engine: **Environmental Sensor** dropdown + `ENV_COV` field; the I2C auto-detect maps the `env` chip. **HW-verified on the Waveshare General Driver** (on-board BMP280 @ 0x77): `/pressure` 99873 Pa, `/temperature` 30.0 °C, both ~1 Hz.
+* **ICM-20948 and LSM6DSOX IMUs** — self-contained I2C drivers (no external library), low drift / low noise. `USE_ICM20948_IMU` (9-axis; on-chip AK09916 via `USE_ICM20948_MAG`), `USE_LSM6DSOX_IMU` (6-axis).
+* **IMU recommendation** — the config-engine IMU dropdown is now grouped *Recommended (BNO085, LSM6DSOX, ICM-20948, QMI8658)* vs *Legacy (MPU9250, MPU6050, GY-85)*. The MPU-6050 / MPU-9250 gyro drift/noise is high enough to corrupt SLAM maps; MPU parts stay supported but are no longer recommended for new robots.
+
 ### [v2.8.0] — 2026-09-03
 #### 🎛️ Web UI
 * **🚀 Run Full Deploy in the header** — the one-click deploy is now the last item of the header stack, so the first run is *Robot Name → `= name` → Run Full Deploy* without opening a tab. Same action as the Tab 5 hero card (shared `runFullDeploy()`).

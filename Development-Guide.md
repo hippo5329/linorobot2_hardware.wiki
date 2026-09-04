@@ -200,7 +200,7 @@ flowchart LR
     subgraph HardwareDrivers ["⚙️ 100% Driver & Sensor Matrix Coverage"]
         K["Kinematics Bases<br/>• 2WD Differential Drive<br/>• 4WD Skid Steer<br/>• 4WD Mecanum Drive"]
         M["Motor Drivers<br/>• BTS7960 (H-Bridge)<br/>• Generic 2-IN (L298/L293)<br/>• Generic 1-IN (Dir + PWM)<br/>• ESC (Brushless PWM)"]
-        I["IMU & Magnetometers<br/>• MPU6050 / MPU9250<br/>• QMI8658 / BNO085<br/>• GY-85 (ADXL345+ITG3200)<br/>• HMC5883L / AK8963 / AK09918"]
+        I["IMU & Magnetometers<br/>• BNO085 / LSM6DSOX / ICM-20948 (recommended)<br/>• QMI8658<br/>• MPU6050 / MPU9250 / GY-85 (legacy)<br/>• AK09918 / QMC5883L / HMC5883L"]
         P["Peripherals & Telemetry<br/>• HC-SR04 Ultrasonic Sonar<br/>• INA219 Current/Power<br/>• ESP32 ADC Linearization LUT<br/>• Remote Syslog & ArduinoOTA"]
     end
 

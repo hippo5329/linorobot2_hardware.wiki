@@ -272,8 +272,8 @@ Tab 2 covers the drivetrain first, then the chassis dimensions:
 ![IMU, Magnetometer, Battery & Sonar Sensor Settings](images/webui_sensors_tab.png)
 
 1. **⚡ Auto-Detect Sensors (one click)** — with the board flashed and connected, press **Auto-Detect Sensors** at the top of Tab 3. It builds & flashes the `i2c_detect` scanner (using the I2C pins you set on Tab 4), probes every attached chip's `WHO_AM_I`, and auto-selects the matching IMU / magnetometer / current-sensor drivers in the form. Skip the manual dropdowns below if this finds your parts.
-2. **IMU**: 6-DOF or 9-DOF motion sensor (`BNO085`, `MPU6050`, `QMI8658`, `MPU9250`), or `Fake IMU` for a bare board.
-3. **Magnetometer**: digital compass (`QMC5883L`, `AK09918`, `HMC5883L`) or `Fake Magnetometer`. A real mag switches the IMU topic to `/imu/data_raw` + adds `/imu/mag` (for the host-side Madgwick filter).
+2. **IMU**: 6-DOF or 9-DOF motion sensor, or `Fake IMU` for a bare board. The dropdown is grouped — **Recommended (low drift / low noise): `BNO085`, `LSM6DSOX`, `ICM-20948`, `QMI8658`**; **Legacy (higher drift/noise, may cause SLAM drift): `MPU9250`, `MPU6050`, `GY-85`**. `BNO085` does its own fusion (quaternion); the others are raw accel+gyro filtered host-side.
+3. **Magnetometer**: digital compass (`AK09918`, `ICM-20948` on-chip AK09916, `QMC5883L`, `HMC5883L`) or `Fake Magnetometer`. A real mag switches the IMU topic to `/imu/data_raw` + adds `/imu/mag` (for the host-side Madgwick filter).
 4. **Battery Monitoring & Configurable Voltage Divider**:
    - `ADC Resistor Voltage Divider`: Automatically generates configurable $R_1$ (Upper) and $R_2$ (Lower) resistors, $1000\text{pF}$ filter capacitor, and dynamic voltage calculations.
    - **Configurable $R_1$ & $R_2$ Values**: Set custom upper resistor (e.g. $30\text{k}\Omega$, $33\text{k}\Omega$) and lower resistor (e.g. $7.5\text{k}\Omega$, $10\text{k}\Omega$) with live ratio computation ($K = \frac{R_2}{R_1 + R_2}$).

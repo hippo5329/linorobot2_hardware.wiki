@@ -119,7 +119,7 @@ flowchart TD
         DriverBoard["Motor Driver Board<br/>Generic 2-IN (TB6612 / L298N) or BTS7960"]
         Motors["Brushed DC Gear Motors<br/>Left & Right Drive Wheels (2WD / 4WD / Mecanum)"]
         Encoders["Quadrature Encoders<br/>Motor Hall Sensors (A / B Phase Channels)"]
-        Sensors["Sensors & Peripherals<br/>IMU (MPU6050 / BNO085) / Sonar / Battery ADC"]
+        Sensors["Sensors & Peripherals<br/>IMU (BNO085 / LSM6DSOX / ICM-20948) / Barometer / Sonar / Battery"]
 
         DriverBoard -->|"Motor Driving Power (V+)"| Motors
         Motors -.->|"Wheel Rotation"| Encoders
@@ -423,7 +423,7 @@ After upload and reset, it will try to connect to the wifi and micro-ROS agent. 
 
 ## Connect the IMU and test_sensors
 
-Uncomment the IMU driver in your robot configuration header (e.g. `#define USE_MPU6050_IMU` or `#define USE_BNO085_IMU` in `config/custom/pico_config.h`).
+Uncomment the IMU driver in your robot configuration header (e.g. `#define USE_BNO085_IMU`, `#define USE_LSM6DSOX_IMU` or `#define USE_ICM20948_IMU` in `config/custom/pico_config.h`). Prefer a modern low-noise IMU — see [Choosing an IMU](#inertial-measurement-unit-imu); the legacy MPU-6050 / MPU-9250 drift enough to corrupt SLAM maps.
 
 ### 📐 I2C Wiring & Pull-up Circuit Schematic
 
@@ -612,8 +612,8 @@ For brush-less motors, ESC motor driver is often used. However, some BLDC motor 
 
 ## Supported sensors
 
-- IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, QMI8658, BNO085.
-- magnetometer - HMC5883L, AK8963, AK8975, AK09918, QMC5883L.
+- IMU - **BNO085**, **LSM6DSOX**, **ICM-20948**, QMI8658 *(recommended — low drift/noise)*; GY85, MPU6050 (GY521), MPU9150, MPU9250 *(legacy — higher drift/noise, can cause SLAM errors)*.
+- magnetometer - AK09918, ICM-20948 (on-chip AK09916), QMC5883L, HMC5883L, AK8963, AK8975.
 - encoder - PCNT (hardware pulse counter on esp32), PIO on pico/pico2, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04P / RCWL-1601 (3.3V native recommended)
@@ -2239,13 +2239,32 @@ Constants' Meaning:
 
 #### INERTIAL MEASUREMENT UNIT (IMU)
 
-- **USE_GY85_IMU** - GY-85 IMUs.
+> **Choosing an IMU — pick a modern low-noise part.** The older MPU-6050 /
+> MPU-9250 / GY-85 have high gyro drift and noise; on a robot this shows up as
+> odometry/orientation drift and **SLAM map errors**. Prefer, in order:
+> 1. **BNO085 / BNO080** — best: on-chip sensor fusion (quaternion output).
+> 2. **LSM6DSOX** (ST 6-axis) or **ICM-20948** (TDK 9-axis) — low drift / low
+>    noise, raw accel+gyro (host-side Madgwick filter).
+> 3. **QMI8658** — the Waveshare General Driver on-board IMU.
+> The MPU parts remain supported for existing builds but are not recommended
+> for new robots.
 
-- **USE_MPU6050_IMU** - MPU6060 IMUs.
+- **USE_BNO085_IMU** - BNO085 / BNO080 AHRS (recommended — onboard fusion).
 
-- **USE_MPU9150_IMU** - MPU9150 IMUs.
+- **USE_LSM6DSOX_IMU** - LSM6DSOX 6-axis, low noise (recommended).
 
-- **USE_MPU9250_IMU** - MPU9250 IMUs.
+- **USE_ICM20948_IMU** - ICM-20948 9-axis, low noise (recommended); its on-chip
+  AK09916 magnetometer is enabled with **USE_ICM20948_MAG**.
+
+- **USE_QMI8658_IMU** - QMI8658 6-axis (Waveshare General Driver on-board).
+
+- **USE_GY85_IMU** - GY-85 IMUs (legacy — higher noise).
+
+- **USE_MPU6050_IMU** - MPU6050 IMUs (legacy — higher drift/noise).
+
+- **USE_MPU9150_IMU** - MPU9150 IMUs (legacy).
+
+- **USE_MPU9250_IMU** - MPU9250 IMUs (legacy).
 
 - **USE_HMC5883L_IMU** - HMC5883L MAGs.
 
