@@ -156,6 +156,8 @@ While esp32 use USB Serial bridge device, /dev/ttyUSB0 such as CP2102/CH340 brid
 
 USB CDC device driver works better than USB Serial bridge device. If you will use docker, you should not use esp32.
 
+> **Note on Pico-W / Pico2-W WiFi:** WiFi on the Pico-W and Pico2-W is supported, but their WiFi bandwidth is too slow to run linorobot2_hardware over the micro-ROS WiFi transport (the odom/IMU/sensor stream saturates the link). Use serial transport (`/dev/ttyACM0`) for the robot. Their WiFi is fine for lower-rate uses such as syslog and ArduinoOTA firmware upload. For WiFi transport, use an ESP32 / ESP32-S3.
+
 ## Supported esp32 variants
 
 Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
