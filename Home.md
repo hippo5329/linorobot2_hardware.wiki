@@ -306,10 +306,10 @@ After it is connected to the agent, check the topics in another terminal.
 
 Screen output.
 
-    ubuntu@cc187:~$ ros2 node list
+    ubuntu@robot-pc:~$ ros2 node list
     /pico
 
-    ubuntu@cc187:~$ ros2 node info /pico
+    ubuntu@robot-pc:~$ ros2 node info /pico
     /pico
     Subscribers:
         /cmd_vel: geometry_msgs/msg/Twist
@@ -325,7 +325,7 @@ Screen output.
 
     Action Clients:
 
-    ubuntu@cc187:~$ ros2 topic list -t
+    ubuntu@robot-pc:~$ ros2 topic list -t
     /battery [sensor_msgs/msg/BatteryState]
     /cmd_vel [geometry_msgs/msg/Twist]
     /imu/data [sensor_msgs/msg/Imu]
@@ -333,7 +333,7 @@ Screen output.
     /parameter_events [rcl_interfaces/msg/ParameterEvent]
     /rosout [rcl_interfaces/msg/Log]
 
-    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716860695
@@ -383,7 +383,7 @@ Screen output.
     - 0.0
     - 0.009999999776482582
     ...
-    ubuntu@cc187:~$ ros2 topic hz /imu/data
+    ubuntu@robot-pc:~$ ros2 topic hz /imu/data
     average rate: 49.999
         min: 0.019s max: 0.023s std dev: 0.00095s window: 51
     average rate: 49.951
@@ -503,7 +503,7 @@ After the IMU tests success in test_sensors, connect micro-ROS agent again and c
 
 In another terminal, check /imu/data topic. In normal stand, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
 
-    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716918508
@@ -965,8 +965,8 @@ Build and upload the firmware.
 
 Screen output.
 
-    ubuntu@cc187:~$ ros2 launch linorobot2_bringup bringup.launch.py
-    [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2024-05-28-10-22-38-917812-cc187-170377
+    ubuntu@robot-pc:~$ ros2 launch linorobot2_bringup bringup.launch.py
+    [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2024-05-28-10-22-38-917812-robot-pc-170377
     [INFO] [launch]: Default logging verbosity is set to INFO
     [INFO] [ekf_node-1]: process started with pid [170379]
     [INFO] [micro_ros_agent-2]: process started with pid [170381]
@@ -1033,7 +1033,7 @@ The bringup launch will pause and wait for initial pose, which will be set by na
 
 On another terminal, check the node and topic.
 
-    ubuntu@cc187:~$ ros2 node list
+    ubuntu@robot-pc:~$ ros2 node list
     /ekf_filter_node
     /joint_state_publisher
     /ld19
@@ -1041,7 +1041,7 @@ On another terminal, check the node and topic.
     /robot_state_publisher
     /transform_listener_impl_610ff0739b50
 
-    ubuntu@cc187:~$ ros2 topic list -t
+    ubuntu@robot-pc:~$ ros2 topic list -t
     /battery [sensor_msgs/msg/BatteryState]
     /cmd_vel [geometry_msgs/msg/Twist]
     /diagnostics [diagnostic_msgs/msg/DiagnosticArray]
@@ -1059,7 +1059,7 @@ On another terminal, check the node and topic.
 
 Check /imu/data. linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero. If you have a magnetometer, check /imu/data_raw instead of /imu/data. Then check the /imu/mag, magnetic_field should be in the range of +0.00005 ~ -0.00005 (Tesla), and the Madgwick filtered /imu/data.
 
-    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716918508
@@ -1112,7 +1112,7 @@ Check /imu/data. linear_acceleration x,y,z should close to 0,0,9.8. angular_velo
 
 Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should close to 0,0,0,1. pose.position, twist.linear and twist.angular should be all zero. The /odom will change when the robot moves.
 
-    ubuntu@cc187:~$ ros2 topic echo /odom
+    ubuntu@robot-pc:~$ ros2 topic echo /odom
     header:
     stamp:
         sec: 1716918599
@@ -1218,7 +1218,7 @@ Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should 
 
 Check /joint_states. There should be left_wheel_joint and right_wheel_joint. There will be no changes in position. You will notice that the wheels do not rotate on RVIZ when the robot moves, because the robot does not send joint updates (not implemented). In simulation, the wheeels rotate becuase Gazebo generates the tf.
 
-    ubuntu@cc187:~$ ros2 topic echo /joint_states
+    ubuntu@robot-pc:~$ ros2 topic echo /joint_states
     header:
     stamp:
         sec: 1716920212
@@ -1236,7 +1236,7 @@ Check /joint_states. There should be left_wheel_joint and right_wheel_joint. The
 
 Check the rate of topic. /imu/data should be close to 50. /odom should be close to 50. /joint_states should be close to 10. /scan should be close to 10 (depend on lidar).
 
-    ubuntu@cc187:~$ ros2 topic hz /imu/data
+    ubuntu@robot-pc:~$ ros2 topic hz /imu/data
     average rate: 49.911
         min: 0.017s max: 0.023s std dev: 0.00086s window: 51
     average rate: 50.011
@@ -1244,7 +1244,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 50.007
         min: 0.017s max: 0.023s std dev: 0.00084s window: 153
 
-    ubuntu@cc187:~$ ros2 topic hz /odom
+    ubuntu@robot-pc:~$ ros2 topic hz /odom
     average rate: 47.124
         min: 0.020s max: 0.040s std dev: 0.00480s window: 49
     average rate: 47.552
@@ -1252,7 +1252,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 48.027
         min: 0.020s max: 0.040s std dev: 0.00397s window: 146
 
-    ubuntu@cc187:~$ ros2 topic hz /joint_states
+    ubuntu@robot-pc:~$ ros2 topic hz /joint_states
     average rate: 9.999
         min: 0.100s max: 0.100s std dev: 0.00010s window: 12
     average rate: 9.999
@@ -1260,7 +1260,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 10.000
         min: 0.100s max: 0.100s std dev: 0.00011s window: 32
 
-    ubuntu@cc187:~$ ros2 topic hz /scan
+    ubuntu@robot-pc:~$ ros2 topic hz /scan
     average rate: 10.001
         min: 0.100s max: 0.100s std dev: 0.00011s window: 12
     average rate: 10.001
@@ -2169,7 +2169,7 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
     service udev restart
     exit
 
-    root@cc187:~# i2cdetect -l
+    root@robot-pc:~# i2cdetect -l
     i2c-0   smbus       SMBus I801 adapter at 5040          SMBus adapter
     i2c-1   i2c         i915 gmbus dpc                      I2C adapter
     i2c-2   i2c         i915 gmbus dpb                      I2C adapter
@@ -2177,7 +2177,7 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
     i2c-4   i2c         AUX A/DDI A/PHY A                   I2C adapter
     i2c-5   i2c         AUX D/DDI D/PHY D                   I2C adapter
     i2c-6   i2c         CH341 I2C USB bus 001 device 029    I2C adapter
-    root@cc187:~# i2cdetect -y 6
+    root@robot-pc:~# i2cdetect -y 6
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
     00:                         -- -- -- -- -- -- -- --
     10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
