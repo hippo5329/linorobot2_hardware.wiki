@@ -72,7 +72,7 @@
 * **Web UI Studio Studio Integration**:
   * Added `📡 UDP Syslog Server & Telemetry Logger` controls in Tab 1 and Tab 5.
   * Added live terminal streaming with dedicated `[SYSLOG]` badges, timestamps, client IPs, and packet counters.
-  * Verified live across `GENDRV` (Waveshare ESP32 on `z13`) and remote ESP32 Sonar node on `j15`.
+  * Verified live across a `GENDRV` (Waveshare ESP32) bench and a remote ESP32 sonar bench.
 
 
 ### [v2.4.0] — 2026-08-30
@@ -227,7 +227,7 @@ All notable changes, architectural improvements, and new features in the `linoro
 
 - **Multi-Tier Git Repository Workflow & Clear Branch Roles**:
   - Updated [[🛠️ Development Guide|Development-Guide]] with structured multi-tier workflow:
-    - **Internal Remote (Gitea - `baobao`)**: Rapid prototyping, private testing, and 48-core distributed CI validation without force-rebase constraints.
+    - **Internal Remote (private)**: Rapid prototyping, private testing, and distributed CI validation without force-rebase constraints.
     - **Public Remote (GitHub - `hippo5329`)**:
       - `main`: Default stable universal branch tracking upstream `jazzy`. Force push strictly prohibited.
       - `devel`: Cumulative development branch integrating queued PRs. Force rebase explicitly allowed.
