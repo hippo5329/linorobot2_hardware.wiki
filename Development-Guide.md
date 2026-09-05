@@ -109,7 +109,7 @@ All code in this repository adheres to official **ROS 2 C++ and Python Style Sta
 ## 3. Universal Single-Branch Architecture for Multi-Distro ROS 2 Support
 
 ### The Multi-Branch Problem in Micro-ROS
-Traditionally, micro-ROS firmware repositories maintain separate git branches for each ROS 2 distribution (e.g., `humble`, `iron`, `jazzy`, `rolling`). This legacy branching approach introduces severe maintenance hurdles:
+Traditionally, micro-ROS firmware repositories maintain separate git branches for each ROS 2 distribution (e.g., `iron`, `jazzy`, `rolling`). This legacy branching approach introduces severe maintenance hurdles:
 - **Severe Code Divergence**: Bug fixes, board pinout updates, and diagnostics tools must be manually cherry-picked across 4+ branches.
 - **Merge Conflicts**: Header reorganizations and library version bumps create massive merge conflicts.
 - **Upstream PR Fragmentation**: Contributors must duplicate PRs for each individual ROS 2 release branch.
@@ -131,28 +131,24 @@ flowchart TD
     end
 
     subgraph SupportedDistros ["🚀 Verified ROS 2 Target Distributions"]
-        D1["🟢 ROS 2 Humble LTS<br/>(Ubuntu 22.04 • micro-ROS Humble)"]
         D2["🟢 ROS 2 Jazzy LTS<br/>(Ubuntu 24.04 • micro-ROS Jazzy)"]
         D3["🟢 ROS 2 Lyrical LTS<br/>(Ubuntu 26.04 • micro-ROS Lyrical)"]
         D4["🟢 ROS 2 Rolling<br/>(Continuous Dev • micro-ROS Rolling)"]
     end
 
     UnifiedCodebase ==> DistroEngine
-    DistroEngine ==> D1
     DistroEngine ==> D2
     DistroEngine ==> D3
     DistroEngine ==> D4
 
     classDef masterStyle fill:#1e1b4b,stroke:#818cf8,stroke-width:3px,color:#ffffff,font-size:14px,font-weight:bold;
     classDef engineStyle fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb,font-size:14px,font-weight:bold;
-    classDef humbleStyle fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:13px,font-weight:bold;
     classDef jazzyStyle fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:13px,font-weight:bold;
     classDef lyricalStyle fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:13px,font-weight:bold;
     classDef rollingStyle fill:#831843,stroke:#f472b6,stroke-width:2px,color:#fdf2f8,font-size:13px,font-weight:bold;
 
     class FW,CFG,WEB masterStyle;
     class ENV engineStyle;
-    class D1 humbleStyle;
     class D2 jazzyStyle;
     class D3 lyricalStyle;
     class D4 rollingStyle;
@@ -314,7 +310,7 @@ git diff --check
 
 In `linorobot2_hardware`, we utilize AI-assisted development (autonomous AI agents) to accelerate development, streamline architectural brainstorming, and maintain high engineering rigor:
 
-- **Architectural Brainstorming & System Design**: Rapidly conceptualizing and validating firmware designs, such as dual-core FreeRTOS task decoupling, non-blocking I2C state machines, and universal single-branch micro-ROS compatibility across ROS 2 Humble, Jazzy, Lyrical, and Rolling.
+- **Architectural Brainstorming & System Design**: Rapidly conceptualizing and validating firmware designs, such as dual-core FreeRTOS task decoupling, non-blocking I2C state machines, and universal single-branch micro-ROS compatibility across ROS 2 Jazzy, Lyrical, and Rolling.
 - **AI Robot Configuration Engine & Web Studio**: Designing and implementing the schema-validated 5-tab browser configurator (`tools/robot_config_engine/`), real-time kinematics HUD, conflict-free pinout allocation algorithms, and automated multi-artifact code generators (C++ headers, PlatformIO envs, URDF Xacro).
 - **Rigorous ROS 2 Code Standards & Clean PRs**: Automating strict ROS 2 style compliance, zero trailing whitespace linting, atomic squashed commit staging, and seamless upstream GitHub pull request synchronization.
 - **Automated Verification & Diagnostics**: Developing standalone hardware diagnostic suites (`test_sensors`, `test_motors`, `test_acc`) and verifying clean-slate firmware compilations across RP2040, RP2350, ESP32, ESP32-S3, and Waveshare hardware.

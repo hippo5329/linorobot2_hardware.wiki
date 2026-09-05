@@ -225,25 +225,20 @@ This error occurs when `board_microros_distro` cannot be detected from the envir
 <a id="bench"></a>
 <a id="9-hardware-bench-test--bringup"></a>
 
-### 8.3 Multi-Distro micro-ROS Timer Initialization (`rclc_timer_init_default` vs `default2`)
+### 8.3 micro-ROS Timer Initialization (`rclc_timer_init_default2`)
 
-**Symptom**: Compilation error on ROS 2 Humble when compiling firmware timer callbacks:
-```text
-error: 'rclc_timer_init_default2' was not declared in this scope
-```
+**Upstream Policy**: Upstream has officially dropped ROS 2 Humble support and standardizes on ROS 2 Jazzy and Rolling using `rclc_timer_init_default2`.
 
-**Root Cause**: `rclc_timer_init_default2` was introduced in newer micro-ROS distributions (Jazzy/Rolling) and does not exist in ROS 2 Humble.
-
-**Solution**: The firmware uses `rclc_timer_init_default` with an explicit cast `(rcl_timer_callback_t)`:
 ```c
-rclc_timer_init_default(
+RCCHECK(rclc_timer_init_default2(
     &control_timer,
     &support,
-    RCL_MS_TO_NS(CONTROL_TIMER),
-    (rcl_timer_callback_t) controlCallback
-);
+    RCL_MS_TO_NS(control_timeout),
+    (rcl_timer_callback_t) controlCallback,
+    true
+));
 ```
-This guarantees 100% build compatibility across all active ROS 2 distributions: **Humble, Jazzy, Lyrical, and Rolling**.
+We follow upstream's decision. Build compatibility is maintained across active ROS 2 distributions: **Jazzy, Lyrical, and Rolling**.
 
 ---
 

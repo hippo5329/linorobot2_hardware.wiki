@@ -357,7 +357,7 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
 2. **Toolchain & Permissions Installer**:
    - Click **`▶️ Run Command`** to automatically install PlatformIO Core, configure USB `99-platformio-udev.rules`, and add user permissions to `dialout`/`plugdev`.
 3. **ROS 2 Distribution Selector & Setup**:
-   - Select your ROS 2 distro (**Jazzy**, **Lyrical**, **Rolling**, **Humble**, or **Standalone**).
+   - Select your ROS 2 distro (**Jazzy**, **Lyrical**, **Rolling**, or **Standalone**).
    - Click **`▶️ Run Command`** to source underlays and compile the host `micro_ros_agent` workspace.
 4. **Automated Header Merging & Git Commit**:
    - Click **`▶️ Run Merge & Commit`** to write `config/custom/<robot>_config.h`, register it in `config/config.h`, append `[env:<robot>]` to `firmware/platformio.ini`, generate the URDF xacro, and create a git commit.

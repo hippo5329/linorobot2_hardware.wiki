@@ -111,7 +111,7 @@ All notable changes, architectural improvements, and new features in the `linoro
 ### 🚀 7-Tier Modular Architecture & 50Hz Real-Time Performance
 
 - **Tier 1: Multi-Distro Build Foundation**:
-  - `[PATCH 01/14]`: Reverted `rclc_timer_init_default2` to `rclc_timer_init_default` with an explicit cast `(rcl_timer_callback_t)` to maintain universal IDL compatibility across **ROS 2 Humble, Jazzy, Lyrical, and Rolling**.
+  - `[PATCH 01/14]`: Standardized micro-ROS timer initialization to `rclc_timer_init_default2` following upstream's dropped support for ROS 2 Humble and standardization on **ROS 2 Jazzy, Lyrical, and Rolling**.
   - `[PATCH 02/14]`: Configured global `lib_ignore = Adafruit_TinyUSB_Arduino, Adafruit TinyUSB Library` in `firmware/platformio.ini` and `calibration/platformio.ini` to eliminate library collisions on RP2040 and RP2350.
 
 - **Tier 2: Unified Hardware Configurations & Diagnostics Baseline**:
@@ -120,7 +120,7 @@ All notable changes, architectural improvements, and new features in the `linoro
   - `[PATCH 05/14]`: Fully defined on-board peripherals for Waveshare General Driver board (`USE_QMI8658_IMU`, `USE_AK09918_MAG`, `USE_INA219`, `USE_BTS7960_MOTOR_DRIVER`), disabled `BATTERY_DIP` by default in base config to protect I2C bandwidth, and retained clean zero-hang `USE_FAKE_IMU`/`USE_FAKE_MAG` on generic bare boards.
 
 - **Tier 3: Multi-Distro Dynamic Test Matrix (Plan A 100% Coverage)**:
-  - `[PATCH 06/14]`: Expanded CI build workflow matrix across Humble, Jazzy, Lyrical, and Rolling, and added dynamic `PLATFORMIO_BUILD_FLAGS` validation covering:
+  - `[PATCH 06/14]`: Expanded CI build workflow matrix across Jazzy, Lyrical, and Rolling (upstream dropped Humble), and added dynamic `PLATFORMIO_BUILD_FLAGS` validation covering:
     - 7 IMUs (`MPU6050`, `GY85`, `BNO085`, `MPU9150`, `MPU9250`, `QMI8658`, Fake IMU)
     - 6 Magnetometers (`QMC5883L`, `HMC5883L`, `AK8975`, `AK8963`, `AK09918`, Fake Mag)
     - 4 Motor Drivers (`BTS7960`, Generic 1-IN, Generic 2-IN, Brushless ESC)

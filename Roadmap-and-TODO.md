@@ -60,7 +60,7 @@ flowchart TD
 ## 📋 Task Status Board
 
 ### 🟢 Completed Milestones
-- [x] **Universal Multi-Distro Support**: Universal codebase verified across ROS 2 Humble, Jazzy, Lyrical, and Rolling (`main` tracks upstream Jazzy, `devel` integrates queued PRs).
+- [x] **Universal Multi-Distro Support**: Universal codebase verified across ROS 2 Jazzy, Lyrical, and Rolling (`main` tracks upstream Jazzy, `devel` integrates queued PRs).
 - [x] **Modular Arduino `.ino` Restoration**: Re-established `firmware.ino` and `calibration.ino` entry points for full Arduino IDE and PlatformIO compatibility.
 - [x] **Standalone Hardware Diagnostics Suite**:
   - `test_sensors`: I2C scanner (`i2cdetect`) and 50Hz sensor polling loop with RPY readouts.
@@ -158,9 +158,9 @@ flowchart TD
   - **Web UI Manipulator Studio**: 3D interactive forward kinematics arm visualizer and joint angle slider calibration tab.
 
 #### 3. 🐳 Containerized Development Support with Podman & Docker
-- **Scope**: Seamless, rootless containerized development environments and CI pipelines using **Podman** and **Docker** for zero-friction local setup and reproducible multi-distro builds across ROS 2 Humble, Jazzy, Lyrical, and Rolling.
+- **Scope**: Seamless, rootless containerized development environments and CI pipelines using **Podman** and **Docker** for zero-friction local setup and reproducible multi-distro builds across ROS 2 Jazzy, Lyrical, and Rolling.
 - **Features**:
-  - **Standardized Multi-Distro Containerfiles**: Official rootless Containerfiles / Dockerfiles for ROS 2 Humble (`Ubuntu 22.04`), Jazzy (`Ubuntu 24.04`), and Lyrical (`Ubuntu 26.04`) pre-configured with PlatformIO toolchains, micro-ROS agent builders, and Python 3 dependencies.
+  - **Standardized Multi-Distro Containerfiles**: Official rootless Containerfiles / Dockerfiles for ROS 2 Jazzy (`Ubuntu 24.04`) and Lyrical (`Ubuntu 26.04`) pre-configured with PlatformIO toolchains, micro-ROS agent builders, and Python 3 dependencies.
   - **Rootless Podman with USB Passthrough**: Native support for rootless Podman execution on Linux desktops and robot SBCs with clean USB serial passthrough (`--device /dev/ttyUSB0`, `--device /dev/ttyACM0`) and user namespace preservation (`--userns=keep-id`).
   - **Distrobox & Docker Compose Recipes**: 1-click startup scripts (`tools/docker/run_podman.sh`, `compose.yml`) bundling the Web UI Studio, PlatformIO compilation engine, and micro-ROS agent bridge.
   - **Zero Host Toolchain Pollution**: Developers can build, flash, and test robot firmware without needing to install local ROS 2 distributions, udev rules, or toolchains on the host operating system (ideal for immutable/atomic OS like Bluefin/Silverblue, macOS, Windows WSL2).
