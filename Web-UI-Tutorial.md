@@ -336,8 +336,17 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
      - `2e8a:000f` / `2e8a:0005`: **Pico 2 (RP2350)**
      - `2e8a:0003` / `2e8a:000a`: **Pico (RP2040)**
      - `303a:1001` / `303a:1002`: **ESP32-S3 (Native USB CDC)**
-     - `10c4:ea60` / `1a86:7523`: **ESP32 / GenDrv**
-   - Automatically pre-selects the matching target MCU, port, and high-speed baud rate (`921600` / `1500000`).
+     - `10c4:ea60`: **ESP32 / GenDrv** — Silicon Labs CP210x family. `10c4:ea60` is shared by both the plain **CP2102** and the faster **CP2102N**; the studio tells them apart from the USB *product string* (only the N-variant identifies itself as such).
+     - `1a86:7523`: **CH340/CH341** USB-UART bridge (generic ESP32/Arduino boards).
+     - `0403:6001` / `6010` / `6015`: **FTDI** FT232-family bridge.
+   - Automatically pre-selects the matching target MCU and port, and the **Serial Communication Baud Rate** field reflects what the detected chip is actually rated for:
+     - **CP2102N** or **FTDI** → suggests and pre-selects **`1500000`** (1.5M), HW-verified reliable at that rate.
+     - **plain CP2102**, **CH340**, or anything unrecognized → stays at the **`921600`** baseline, and the **`1500000` option is hidden from the dropdown entirely** rather than just left unselected — you can't pick a speed the hardware isn't confirmed to support.
+   - A small hint line under the baud selector names the detected chip and why (e.g. *"⚡ Detected: ESP32 DevKit (CP2102N) — 1.5M baud supported, suggested."*).
+
+     | GenDrv — real CP2102N, 1.5M suggested | Bare ESP32 — plain CP2102, 1.5M hidden |
+     |:--:|:--:|
+     | ![Baud rate selector showing 1500000 selected and a hint confirming the detected chip is a CP2102N](images/webui_baud_cp2102n_1p5m.png) | ![Baud rate selector showing 921600 selected, the 1.5M option gone, and a hint explaining the detected plain CP2102 chip isn't confirmed at that speed](images/webui_baud_plain_cp2102_hidden.png) |
 
 4. **📦 Raspberry Pi RP2 BOOTSEL ROM Bootloader Auto-Discovery**:
    - Automatically detects brand-new or reset Pico / Pico 2 boards in **BOOTSEL** mode (`2e8a:0003` / `2e8a:000f`) even before a CDC serial port (`/dev/ttyACM*`) exists!

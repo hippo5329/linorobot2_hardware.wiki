@@ -252,8 +252,8 @@ The **AI Robot Configuration Engine & Web UI Studio** (`tools/robot_config_engin
 1. **Automated MCU & Dual-Core Safety Validation**:
    - Automatically detects whether the selected target (e.g. ESP32 vs ESP32-S2 vs Pico) supports dual-core task pinning.
    - Prevents GPIO strapping pin collisions on dual-core setups.
-2. **Interactive Serial Baud Rate Configuration**:
-   - Allows users to select `1500000` (1.5M Baud) or `921600` directly in the UI.
+2. **Chip-Aware Serial Baud Rate Configuration**:
+   - Detects the actual USB-UART bridge chip (CP2102N, plain CP2102, CH340, FTDI, …) and suggests `1500000` (1.5M) only for chips confirmed to support it (CP2102N/FTDI); the option is hidden entirely for a plain CP2102/CH340, which stay at the `921600` baseline. See [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]] for screenshots.
    - Generates exact `#define BAUDRATE` definitions, `platformio.ini` `monitor_speed`, and agent launch commands.
 3. **Live 2D Physics HUD & Real-Time Performance Estimation**:
    - Calculates linear velocity, maximum RPM headroom, and expected wheel angular velocities before code generation.

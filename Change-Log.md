@@ -1,5 +1,14 @@
 
 
+### [Unreleased] — 2026-09-05
+#### 🎛️ Web UI
+* **Chip-aware serial baud auto-detect** — the studio now distinguishes a genuine **CP2102N** (or FTDI) USB-UART bridge from a plain **CP2102** or **CH340**, and only suggests/pre-selects **1.5M baud** for the chips confirmed to support it; for everything else the `1500000` option is **hidden from the dropdown entirely** (not just left unselected), so you can't pick a speed the hardware isn't rated for. A hint line under the selector names the detected chip. HW-verified on two real boards side by side: a GenDrv's genuine CP2102N (auto-selects 1.5M) and a bare ESP32's plain CP2102 (stays at 921600, option hidden). See [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]].
+* **Bug fix**: CP2102 and CP2102N share the same USB VID:PID (`10c4:ea60`); the server previously labelled *any* device on that VID:PID "CP2102N" regardless of the real chip, which would have wrongly pushed a plain-CP2102 board to 1.5M baud too. Fixed by checking the USB product string.
+
+#### 📦 PR #163 graduates from preview to merge-ready
+* Rebased onto current upstream `jazzy`, squashed to 2 commits (firmware `LED_PIN -1` fix + one `tools/`-scoped commit), `[PREVIEW]` label removed, marked ready for review.
+* The unrelated `adc_calibrate` selectable-DAC-pin / ESP32-S2 firmware fix was split out into its own PR (#169) rather than riding along.
+
 ### [Unreleased] — 2026-09-04
 #### 🧭 Sensors (own PRs, HW verification in progress)
 * **BMP280 / BME280 barometer** — new in-tree driver `firmware/lib/env/`; publishes `/pressure` (`sensor_msgs/FluidPressure`) + `/temperature` (`sensor_msgs/Temperature`), and `/humidity` (`sensor_msgs/RelativeHumidity`) when the chip is a BME280, at **1 Hz**. Runtime chip-id detection (0x58 BMP280 / 0x60 BME280). Enabled with `USE_BMP280` (+ optional `BMP280_ADDR`, `ENV_COV { pressure, temperature, humidity }`). Config-engine: **Environmental Sensor** dropdown + `ENV_COV` field; the I2C auto-detect maps the `env` chip. **HW-verified on the Waveshare General Driver** (on-board BMP280 @ 0x77): `/pressure` 99873 Pa, `/temperature` 30.0 °C, both ~1 Hz.
