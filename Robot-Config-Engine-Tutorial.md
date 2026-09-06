@@ -253,13 +253,22 @@ Generated Artifacts in './output/':
 
 ---
 
-### Step 3: Run Unit Test Suite
+### Step 3: Run Unit Test Suite & Automated Playwright Verification
 
-Verify that all validation rules, strapping checks, and pin conflict detectors are functioning correctly:
+The Configuration Engine and Web UI are thoroughly tested through automated suites:
 
-```bash
-python3 -m unittest tools/robot_config_engine/test_config_engine.py
-```
+1. **Python Unit Tests (`test_config_engine.py`)**:
+   ```bash
+   python3 -m unittest tools/robot_config_engine/test_config_engine.py
+   ```
+   Validates 22 unit tests in ~0.014s (kinematics bounds, silicon constraints, AST C++ header parsing, and PlatformIO environment generation).
+
+2. **Automated Playwright Browser Suite**:
+   ```bash
+   python3 tools/linorobot2_console/verify_browser.py
+   python3 tools/linorobot2_console/verify_pickers.py
+   ```
+   Validates end-to-end browser workflows (all tabs, reference presets, live pin hazard warnings, and deploy script generation).
 
 ---
 

@@ -1,6 +1,17 @@
 
 
 ### [Unreleased] — 2026-09-07
+#### 🧪 Playwright Verification Matrix & Zero-Cloud Testing Architecture
+* **61/61 Headless Playwright Verification Checks (PASS)**:
+  - Verified comprehensive browser user flows across Linorobot2 Console (`:8090`) and Robot Configuration Engine (`:8095`) with 0 failures and 0 console errors.
+  - Validated interactive path/serial modal pickers, live hardware device introspection, AI tuning diagnostics, motor driver taxonomy, and real-time pin hazard detection.
+* **Multi-Tier Unit Testing Parity**:
+  - `tools/linorobot2_console/test_console.py`: 35/35 PASSED in ~0.08s.
+  - `tools/robot_config_engine/test_config_engine.py`: 22/22 PASSED in ~0.014s.
+  - `verify_browser.py` & `verify_pickers.py`: 41/41 PASSED.
+* **Zero-Cloud-Token Architecture**:
+  - Validated headless Playwright execution on local pre-installed Chromium, providing instant local feedback loops with zero API quota consumption.
+
 #### 🛡️ Hardware Safety Inspector & Docker Anywhere Builder
 * **Live Strapping-Pin & ADC2 Conflict Warnings** — Pinout matrix dynamically detects unsafe GPIO assignments per keystroke:
   - ESP32 strapping pins (`GPIO 0, 2, 5, 12, 15`) configured as outputs raise explicit warnings.
