@@ -311,6 +311,21 @@ Click the **⚡ Smart Auto-Assign** button to instantly generate a verified, con
 - Avoids internal wireless pins (`GP23, GP24, GP25, GP29`) on Pico W & Pico 2 W.
 - Avoids ESP32 boot strapping pins (`GPIO 0, 2, 12, 15`) and internal SPI Flash (`GPIO 6-11`).
 
+**Live pin-hazard inspector.** Every pin you type by hand is also checked against
+the selected MCU's electrical rules and flagged inline, not just at auto-assign:
+
+- **ESP32 strapping pin as a motor / PWM output** (`GPIO 0, 2, 5, 12, 15`) →
+  **warning** — the level held at reset can block boot or select the wrong flash
+  voltage (`GPIO 12` especially must be low at reset).
+- **Battery ADC pin on ADC2 while Wi-Fi is enabled** (`GPIO 0, 2, 4, 12–15,
+  25–27`) → **error** — ADC2 is taken over by the Wi-Fi radio and `analogRead()`
+  returns noise once it is up; move the divider to an ADC1 pin (`GPIO 32–39`).
+- **Input-only pin used as an output or with a pull-up** (`GPIO 34–39`) →
+  **warning** — no internal pull resistors, cannot drive a load.
+
+Warnings don't block code generation; errors are surfaced in the safety HUD and
+in the `Deploy Script` preview so they get fixed before flashing.
+
 ---
 
 ### Step 6: Automation Hub & 1-Click Hero Deployment (Tab 5)
@@ -357,7 +372,7 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - Automatically launches `micro_ros_agent serial --dev <port> -b <baud>` in the background.
    - Performs XRCE-DDS connection handshake with the microcontroller.
    - After a **BOOTSEL** flash it waits for the board to re-enumerate and points the agent at the new `/dev/ttyACM*` (not the literal `BOOTSEL`).
-   - Runs `ros2 node list` + `ros2 topic list -t` into the terminal. A bare board shows `/cmd_vel`, `/odom/unfiltered`, `/imu/data`; a magnetometer changes the IMU topic to `/imu/data_raw` and adds `/imu/mag`; a battery monitor adds `/battery`; sonar adds `/sonar`.
+   - Runs `ros2 node list` + `ros2 topic list -t` into the terminal. A bare board shows `/cmd_vel`, `/odom/unfiltered`, `/imu/data`; a magnetometer changes the IMU topic to `/imu/data_raw` and adds `/imu/mag`; a battery monitor adds `/battery`; sonar adds `/sonar`; a BMP280 / BME280 barometer adds `/pressure` + `/temperature` (and `/humidity` on a BME280) at 1 Hz.
 
 #### Tab 5 sections in detail
 
@@ -377,6 +392,7 @@ The **Automation Hub** provides instant, zero-friction 1-click deployment positi
    - One button per target — **`Upload firmware`**, **`test_sensors`**, **`test_motors`**, **`test_acc`**, **`adc_calibrate`** — each compiles *and* flashes in one click. **`🔨 Run Build`** compiles only.
    - **Flash over WiFi (OTA)** — tick this checkbox and give it the board's **device IP** (auto-filled from the last syslog packet, or type it) to switch every upload here from serial to WiFi. The board must **already be running OTA-capable firmware** (any config built with Background WiFi enabled), and be on the same network. Use it to reflash a robot without unplugging it. An OTA password, if you set one on Tab 1, is passed automatically.
    - **Remote Flash over SSH (`esptool` / `picotool`)** — tick **Remote Flash (SSH)** when the studio is driving configuration from a workstation/laptop while the microcontroller is physically wired to a remote robot SBC (`user@robot-host`). The workstation compiles the firmware locally; only lightweight binary artifacts are transferred over `scp` to `remoteHost:remotePath`. Flashing executes via remote `esptool` (ESP32/ESP32-S2/ESP32-S3, with Docker container fallback if uninstalled) or `picotool` (RP2040/RP2350 with 1200-baud BOOTSEL touch reset and automatic standalone tool binary sync). Zero PlatformIO or CMake toolchains required on the robot computer.
+   - **🐳 Build & Flash inside Docker ("Docker Anywhere")** — tick this to compile *and* flash every target (firmware, `test_*`, `adc_calibrate`, `i2c_detect`) inside the `linorobot2-builder:latest` container instead of a local PlatformIO. The repo is bind-mounted and `/dev` passed through, so the toolchain never has to exist on your laptop or the robot PC — useful on a fresh machine or a locked-down CI box. **`Test Docker Builder`** checks the engine and image; the image name is editable. Works together with Remote Flash (SSH) — the container builds, the binary still `scp`s to the robot.
    - **Docker micro-ROS Agent (Zero Source Build)** — Phase 2 detects Docker/Podman to pull the official `microros/micro-ros-agent:$ROS_DISTRO` image (fallback `:rolling`), bypassing the 20-minute `~/uros_ws` source compilation. Phase 9 launches the containerized agent with host networking and `/dev` device passthrough, with transparent fallback to native `colcon build` if Docker is unavailable.
 6. **Live console** — one panel streams `stdout`/`stderr` from every command (colour, timestamps, **`⏹️ Stop`**) **and** doubles as a direct in-browser serial monitor at `921600` baud (Web Serial) for live odometry / IMU / battery packets. Drag its bottom-right corner to resize it for long topic dumps.
 
@@ -432,7 +448,8 @@ The Web UI Studio features an AI-maintained hardware scanner (`i2c_detect/`) tha
 1. Navigate to the **Sensors tab**.
 2. Click the **`⚡ Auto-Detect Sensors`** button.
 3. The Web UI compiles and flashes `i2c_detect` to the connected board, queries hardware `WHO_AM_I` registers, and receives the structured `[I2C_JSON]` stream. It builds with `PLATFORMIO_BUILD_FLAGS="-D I2C_SDA_OVERRIDE=<sda> -D I2C_SCL_OVERRIDE=<scl>"` taken straight from the **Pinout tab**, so the scan uses the pins you configured (not whatever the tracked board header defines); the firmware also prints the pins it actually scanned. A progress pill shows *"scanning I2C bus"* while it runs.
-4. Matching drivers for IMU (e.g. `QMI8658`), Magnetometer (e.g. `AK09918`), and Power (e.g. `INA219`) are automatically selected in the UI form, and configuration headers are instantly regenerated.
+4. Matching drivers are auto-selected in the form and the config headers regenerated: **IMU** (e.g. `QMI8658` @ `0x6B`), **Magnetometer** (e.g. `AK09918` @ `0x0C`), **Current / power monitor** (`INA219` @ `0x40–0x4F`), and **Environmental barometer** (`BMP280` / `BME280` @ `0x76`/`0x77`). Each detected device is also listed with its address, category and `USE_*` macro. On a Waveshare GenDrv board a full scan finds `QMI8658 + AK09918 + INA219 + BMP280` and fills Tab 3 in one click.
+5. In **Remote Target Mode** the same button builds `i2c_detect` on the workstation, `scp`s the binary to the robot SBC, flashes it there (`esptool` / `picotool`), and reads the scan back over the robot's serial port — no toolchain on the robot.
 
 
 ### 📡 1-Click UDP Syslog Server & Wireless Telemetry Streamer

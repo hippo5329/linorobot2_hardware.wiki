@@ -155,8 +155,10 @@ As you adjust wheel size, track width, or motor RPM, the HUD calculates and disp
 Instantly warns about electrical mistakes before you solder or compile:
 - 🟢 **Passed**: All assigned GPIOs, timers, and electrical limits are verified conflict-free.
 - 🔴 **Duplicate Pin Collision**: Alerts if any single GPIO is assigned to multiple functions (e.g. `GP14` for both LED and PWM).
-- 🔴 **ESP32 Input-Only GPIOs**: Blocks using `GPIO 34–39` as motor PWM, direction, or trigger outputs.
+- 🔴 **ESP32 Input-Only GPIOs**: Blocks using `GPIO 34–39` as motor PWM, direction, or trigger outputs, and warns when one is given a pull-up.
 - 🔴 **SPI Flash Memory Pins**: Strictly forbids using internal flash memory pins `GPIO 6–11`.
+- ⚠️ **ESP32 Strapping Pins**: Warns when `GPIO 0, 2, 5, 12, 15` is used as a motor / PWM output — the level held at reset can block boot or select the wrong flash voltage (`GPIO 12` must be low at reset).
+- 🔴 **ESP32 ADC2 vs Wi-Fi**: Errors when the battery divider sits on an ADC2 pin (`GPIO 0, 2, 4, 12–15, 25–27`) with Wi-Fi enabled — ADC2 is claimed by the radio; move it to an ADC1 pin (`GPIO 32–39`).
 - 🔴 **Pico Series ADC Bounds**: Enforces battery divider connection exclusively to external analog pins `GP26 (ADC0), GP27 (ADC1), GP28 (ADC2)`.
 - ⚠️ **Pico W / Pico 2 W CYW43439 Reservations**: Warns if internal wireless pins `GP23, GP24, GP25, GP29` are assigned to peripherals, and notes that the onboard status LED is mapped to `WL_GPIO0` (`LED_BUILTIN`).
 
