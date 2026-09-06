@@ -317,7 +317,73 @@ pio run -e scout_pico2 -t upload
 
 ---
 
-## 6. Specification Generator Template (Natural Language to Robot Spec)
+## 6. Remote Flashing & Docker Anywhere Architecture
+
+The Configuration Engine supports four distinct execution topologies, allowing developers to configure, compile, and deploy firmware seamlessly regardless of host environment constraints:
+
+```mermaid
+flowchart TD
+    subgraph DevMachine ["💻 Development Workstation / Laptop"]
+        UI["🌐 Web UI Studio / CLI<br/>(tools/robot_config_engine/)"]
+        DockerBuilder["🐳 Docker Anywhere Builder<br/>(linorobot2-builder:latest)"]
+        LocalPIO["⚡ Host PlatformIO<br/>(Native Toolchain)"]
+        Binary["📦 Compiled Artifacts<br/>(firmware.bin / firmware.uf2)"]
+    end
+
+    subgraph RobotSBC ["🤖 Robot Computer (SBC)"]
+        SSH["🔒 SSH / SCP Transport<br/>(user@robot-host)"]
+        ESPTool["⚡ esptool.py<br/>(ESP32 Flashing)"]
+        PicoTool["⚡ picotool<br/>(RP2040/RP2350 Flashing)"]
+        Agent["🚀 micro-ROS Agent<br/>(Docker / Native)"]
+    end
+
+    subgraph Hardware ["🔌 Target Microcontroller"]
+        MCU["ESP32 / RP2040 / RP2350"]
+    end
+
+    UI --> LocalPIO & DockerBuilder
+    LocalPIO & DockerBuilder --> Binary
+    Binary -->|Local USB| MCU
+    Binary -->|SCP Transfer| SSH
+    SSH --> ESPTool & PicoTool
+    ESPTool & PicoTool -->|Hardware USB| MCU
+    Agent <-->|micro-ROS Topics| MCU
+
+    classDef devStyle fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff;
+    classDef sbcStyle fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5;
+    classDef hwStyle fill:#312e81,stroke:#818cf8,stroke-width:2px,color:#e0e7ff;
+    class DevMachine,UI,DockerBuilder,LocalPIO,Binary devStyle;
+    class RobotSBC,SSH,ESPTool,PicoTool,Agent sbcStyle;
+    class Hardware,MCU hwStyle;
+```
+
+### 1. Remote SSH Flashing (`esptool` / `picotool`)
+When the microcontroller is physically connected to a remote robot SBC (`user@robot-host`), remote flashing compiles firmware on the fast developer workstation and flashes over the network:
+- **Zero Toolchain Overhead on Robot SBC**: The robot computer does **not** need PlatformIO, CMake, Python virtual environments, or GCC toolchains installed.
+- **Fast Local Compilation**: Multi-core workstations compile in seconds, avoiding slow compilation passes on ARM single-board computers (Raspberry Pi, Jetson).
+- **Microcontroller-Specific Flashing Protocols**:
+  - **ESP32 / ESP32-S2 / ESP32-S3**: Flashes application, partition table, and bootloader via remote `esptool.py`. If `esptool` is missing on the remote host, an automatic Docker `python:3.11-slim` runner transparently executes the flash.
+  - **RP2040 / RP2350 (Pico / Pico 2)**: Issues a 1200-baud touch on the serial port to trigger a clean reset into USB BOOTSEL mode, then executes remote `picotool load -f` (syncing the standalone `picotool` binary automatically if absent on the remote SBC).
+
+### 2. Docker Anywhere Builder (`linorobot2-builder:latest`)
+To avoid host toolchain version mismatches, missing Python packages, or CMake version conflicts (e.g. on immutable OS like Fedora Silverblue / Bluefin or locked-down CI machines):
+- **Standardized Container**: Runs builds inside `linorobot2-builder:latest` (or `python:3.11-slim` with PlatformIO Core, CMake, and micro-ROS IDL tools pre-configured).
+- **Device Passthrough**: Bind mounts local devices (`--device=/dev/ttyUSB0` or `--device=/dev/ttyACM0`) for direct local flashing.
+- **Zero Host Mutation**: Keeps the host operating system 100% clean.
+- **Combined Workflow**: Can build inside Docker Anywhere locally and stream the resulting binary to a Remote Robot SBC over SSH!
+
+### 3. 4-Mode Execution Taxonomy
+
+| Mode | Build Location | Flash Target | Network / Transport |
+| :--- | :--- | :--- | :--- |
+| **Mode 1: Local Native** | Local host PlatformIO | Local USB port | Direct `/dev/tty*` |
+| **Mode 2: Local Docker** | Local Docker builder | Local USB port | Passthrough container |
+| **Mode 3: Remote Native** | Local host PlatformIO | Remote robot SBC | SSH + `scp` + `esptool`/`picotool` |
+| **Mode 4: Remote Docker** | Local Docker builder | Remote robot SBC | Docker build + SSH transfer |
+
+---
+
+## 7. Specification Generator Template (Natural Language to Robot Spec)
 
 You can use this template to structure your hardware parts list into a validated JSON specification or paste it directly into the Web UI:
 
@@ -346,7 +412,7 @@ Output ONLY the JSON object.
 
 ---
 
-## 7. Hardware Safety Rules Reference Table
+## 8. Hardware Safety Rules Reference Table
 
 | Check Type | Severity | Target MCU | Rule Description |
 | :--- | :---: | :---: | :--- |
@@ -360,7 +426,7 @@ Output ONLY the JSON object.
 
 ---
 
-## 8. Navigation
+## 9. Navigation
 
 * [[← Back to Linorobot2 Wiki Home|Home]]
 * [[Recommended MCU|Home#recommended-mcu-for-beginners--pico2-pico]]

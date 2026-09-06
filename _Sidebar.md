@@ -1,5 +1,7 @@
 # Navigation
 * [[Home]]
+* [[🚀 Robot Config Engine Tutorial|Robot-Config-Engine-Tutorial]]
+* [[⚡ Remote Flashing & Docker Anywhere|Robot-Config-Engine-Tutorial#6-remote-flashing--docker-anywhere-architecture]]
 * [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
 * [[🔋 ADC Calibration & LUT Guide|ADC-Calibration-Tutorial]]
 * [[⚡ Dual-Core Real-Time Architecture|Dual-Core-Architecture]]
