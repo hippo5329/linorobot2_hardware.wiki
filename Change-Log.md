@@ -1,5 +1,12 @@
 
 
+### [Unreleased] — 2026-09-06
+#### ⚡ Remote Flashing & Docker Workflows
+* **Remote SSH Flash via `esptool` / `picotool`** — local workstation compiles firmware, transfers binary artifacts via `scp` to `remoteHost:remotePath`, and flashes directly on remote robot computer without requiring PlatformIO/CMake on the SBC.
+  - **ESP32**: Flashes bootloader, partitions, and application via `esptool` (with automatic Docker `python:3.11-slim` esptool fallback if uninstalled on the remote SBC).
+  - **RP2040 / RP2350 Pico / Pico 2**: Triggers 1200-baud reset into BOOTSEL mode and flashes via `picotool`, syncing local standalone `picotool` binary if missing on the remote host.
+* **Docker micro-ROS Agent Integration (Zero Source Build)** — Phase 2 detects Docker/Podman and pulls official `microros/micro-ros-agent:$ROS_DISTRO` (fallback `:rolling`), skipping `~/uros_ws` colcon build passes. Phase 9 launches the containerized agent with `/dev` passthrough and host networking, with transparent fallback to native build/run if Docker is unavailable.
+
 ### [Unreleased] — 2026-09-05
 #### 🎛️ Web UI
 * **Chip-aware serial baud auto-detect** — the studio now distinguishes a genuine **CP2102N** (or FTDI) USB-UART bridge from a plain **CP2102** or **CH340**, and only suggests/pre-selects **1.5M baud** for the chips confirmed to support it; for everything else the `1500000` option is **hidden from the dropdown entirely** (not just left unselected), so you can't pick a speed the hardware isn't rated for. A hint line under the selector names the detected chip. HW-verified on two real boards side by side: a GenDrv's genuine CP2102N (auto-selects 1.5M) and a bare ESP32's plain CP2102 (stays at 921600, option hidden). See [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]].
