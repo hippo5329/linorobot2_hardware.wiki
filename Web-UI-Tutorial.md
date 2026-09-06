@@ -191,7 +191,16 @@ A compact stack near the top-left holds what identifies a build:
 * **⎇ Branch** — mirrors the Robot SBC's current git branch. Edit it to target another; **Run Merge & Commit** (Tab 5 §4) checks that branch out first, creating it if it doesn't exist. **`= name`** fills the field with the robot name **and immediately checks that branch out** (creating it if new). **Run Full Deploy** itself never switches — it commits on whatever branch is checked out.
 * **The version badge** (7-char commit) — the repo commit the `server.py` web server started on. Click it for the current branch, the configured remotes, and the last 10 commits; it turns amber and says so when the working tree is dirty or `HEAD` has moved past the running build.
 * **⚡ Reference Build** — the preset chooser (see Step 1).
+* **🌐 Workflow Control Stack**:
+  - **ROS 2 Distro**: Jazzy, Humble, Rolling, Lyrical.
+  - **Build Engine**: Native PlatformIO, Docker Rootless, Podman.
+  - **Agent Engine**: Native, Docker Rootless, Podman + Systemd, Podman Only.
+  - **Remote Flash**: Local vs Remote SSH Target (IP, SSH Port, SSH Key).
+  - **? Rootless Docker**: Opens the step-by-step setup guide and daemon test tool.
+  - **Agent Port Check**: Live warning indicator and 1-click port release tool.
 * **🚀 Run Full Deploy** — the one-click deploy (same action as the Tab 5 hero card); jumps to the Automation tab and streams the build/flash/agent lifecycle in the console.
+
+![Header Workflow Control Stack](images/webui_workflow_header.png)
 
 ![Header: robot name, branch, version badge & the last-10-commits popover](images/webui_git_version_badge.png)
 

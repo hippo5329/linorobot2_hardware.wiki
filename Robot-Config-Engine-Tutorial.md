@@ -175,6 +175,84 @@ Live syntax-highlighted tabs for:
 
 Buttons to **Copy to Clipboard**, **Download Individual Files**, or **Export Specification JSON**.
 
+#### 6. Header Workflow Control Stack & Universal ROS 2 Distro Selection
+The studio features a top-level header control stack that configures the entire build, execution, and deployment pipeline without switching tabs:
+
+![Header Workflow Control Stack](images/webui_workflow_header.png)
+
+- **ROS 2 Distro Selection**: Instant switching between **Jazzy** (Default LTS), **Humble**, **Rolling**, and **Lyrical**. Automatically synchronizes the PlatformIO `board_microros_distro` build flag and selects the matching `microros/micro-ros-agent:<distro>` container image.
+- **Build Engine**:
+  - `Native PlatformIO`: Compiles directly on the host using local `pio` in Python venv.
+  - `Docker Rootless`: Compiles inside isolated `linorobot2-builder:latest` container via unprivileged rootless Docker daemon.
+  - `Podman`: Compiles inside rootless Podman container with user UID/GID mapping.
+- **micro-ROS Agent Engine**:
+  - `Native`: Runs native `micro_ros_agent` built from source (`~/uros_ws`).
+  - `Docker (Rootless)`: Runs official containerized `microros/micro-ros-agent:$ROS_DISTRO`.
+  - `Podman + Systemd`: Manages the containerized agent via user-level systemd service (`uros-agent.service`).
+  - `Podman Only`: Launches standalone container with `--replace` lifecycle management.
+- **Remote Flash Target**:
+  - `Local`: Flashes directly to `/dev/ttyACM*` or `/dev/ttyUSB*` on the local machine.
+  - `Remote SSH Target`: Compiles locally and deploys to a remote robot SBC over SSH via `scp` and `esptool`/`picotool`. Includes interactive SSH Port and SSH Key selection modals.
+- **Bidirectional Header ↔ Automation Tab Synchronization**: Any change in the header controls immediately mirrors in Tab 5 (Automation), and vice-versa.
+
+![Header Workflow Settings Synchronized to Automation Tab](images/webui_workflow_automation_synced.png)
+
+#### 7. Dual-Layer Workflow & Hardware Settings Persistence
+To prevent configuration loss across browser sessions, the studio incorporates dual-layer persistence:
+- **Dual-Layer Storage Architecture**:
+  - **Browser Layer**: All workflow settings (distro, build engine, agent engine, flash target, SSH parameters) and robot hardware selections (kinematics, motor driver, wheel diameter, CPR, pinouts) are continuously saved to browser `localStorage`.
+  - **Server Layer**: Automatically synchronizes with the server-side backend via `/api/workflow/settings`, storing persistent profiles in `config/custom/.workflow_settings.json`.
+- **Intelligent Session Resume**:
+  - Upon reloading the page or reconnecting from another browser, the studio resumes your previous workflow settings without resetting your selections.
+  - **Auto-Detection Preservation**: Protects user-configured remote host and port selections from being clobbered by background hardware probe events (`dataset.autoManaged` protection guard).
+
+![Workflow Resumed and Persisted](images/webui_workflow_persistence.png)
+
+#### 8. micro-ROS Agent Port Conflict Detection & Lifecycle Management
+Hardware serial buses (such as RP2040/RP2350 USB-CDC or CP2102 UART on ESP32) are exclusive resources that can only be claimed by a single process at a time. If an existing micro-ROS agent, serial monitor, or container holds the serial port, subsequent flashing or agent launches fail.
+
+The studio incorporates proactive lifecycle detection and 1-click conflict resolution:
+
+![micro-ROS Agent Port Conflict Modal](images/webui_agent_port_conflict.png)
+
+- **Proactive Port Inspection (`/api/agent/port_check`)**:
+  - Automatically queries active locks on serial ports (`/dev/ttyACM*`, `/dev/ttyUSB*`) and UDP sockets (`:8888`).
+  - Inspects `fuser`, `lsof`, `docker ps`, and `podman ps` both locally and across remote robot SBCs over SSH.
+- **Conflict Warning Modal**:
+  - Instantly displays the conflicting PID, command name, or container ID.
+  - Features an explicit **Release Port & Stop Agent** action button.
+- **1-Click Port Release (`/api/agent/port_release`)**:
+  - Sends graceful `SIGTERM` to the conflicting process, escalating to `SIGKILL` or container stop if needed.
+  - Implements a mandatory 500ms kernel serial settling delay to ensure the OS completely releases the device lock before flashing commences.
+- **Self-Healing Deployment Scripts**:
+  - The generated deploy scripts (`microRosAgentCmd`) embed self-healing pre-flight checks (`fuser -k -TERM`, `docker rm -f`, `podman --replace`) ensuring reliable, hands-free automation.
+
+#### 9. Linux Rootless Docker & Podman Setup Guide
+When compiling firmware or running agents inside containers, standard Docker runs as the root user. This causes bind-mounted directories (`firmware/.pio/`, generated headers) to be written with `root:root` ownership, preventing regular users from editing or deleting files without `sudo`.
+
+The studio provides an in-app interactive **Rootless Docker Guide Modal** (`? Rootless Docker` button in header) to configure unprivileged container execution:
+
+![Linux Rootless Docker Daemon Guide Modal](images/webui_rootless_docker_modal.png)
+
+##### Step-by-Step Setup:
+```bash
+# 1. Install rootless Docker packages (Ubuntu/Debian)
+sudo apt-get update && sudo apt-get install -y docker-ce-rootless-extras uidmap dbus-user-session
+
+# 2. Run the rootless installer
+dockerd-rootless-setuptool.sh install
+
+# 3. Enable user systemd service and persistent user lingering
+systemctl --user enable --now docker
+sudo loginctl enable-linger $USER
+
+# 4. Configure environment variables in ~/.bashrc
+export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+```
+
+##### 1-Click Verification:
+Click the **"Check Docker Daemon Status"** button inside the studio modal (or query `/api/docker/status`) to verify rootless daemon socket connectivity, subuid/subgid mapping, and user permissions before running builds.
+
 ---
 
 ## 4. Option B: Python CLI Engine (Terminal & Automation)

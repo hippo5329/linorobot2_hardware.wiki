@@ -1,6 +1,20 @@
 
 
 ### [Unreleased] — 2026-09-07
+#### 🎛️ Header Workflow Control Stack & Containerized Automation
+* **Header Workflow Control Stack**:
+  - Instant selection of ROS 2 Distro (`Jazzy`, `Humble`, `Rolling`, `Lyrical`), Build Engine (`Native PlatformIO`, `Docker Rootless`, `Podman`), micro-ROS Agent Engine (`Native`, `Docker Rootless`, `Podman + Systemd`, `Podman Only`), and Remote Flash Target (`Local`, `Remote SSH Target` with SSH port & key pickers).
+  - Bidirectional 2-way live sync between Header workflow controls and Tab 5 (Automation/Deploy).
+* **Linux Rootless Docker & Podman Guide Modal**:
+  - Built-in interactive setup guide modal (`#modal-rootless-docker`) with copyable setup commands to eliminate `root:root` bind mount file permissions on the host workspace.
+  - Interactive 1-click Docker status checker (`/api/docker/status`).
+* **Dual-Layer Workflow & Board Setup Persistence**:
+  - Automatically saves all workflow settings and board configurations to `localStorage` and server-side `config/custom/.workflow_settings.json` via `/api/workflow/settings`.
+  - Seamlessly resumes user settings on page reload without overwriting auto-detected remote ports (`dataset.autoManaged` protection).
+* **micro-ROS Agent Port Conflict Detection & Lifecycle Management**:
+  - Detects active native processes, serial locks (`fuser`, `lsof`), containers (`docker ps`, `podman ps`), and UDP sockets (`:8888`) locally and over remote SSH (`/api/agent/port_check`).
+  - Pre-flight warning modal with 1-click **Port Release** (`/api/agent/port_release`) sending `SIGTERM` followed by `SIGKILL` or container stop, with a mandatory 500ms serial settling delay.
+  - Generated deployment scripts embed self-healing pre-flight port cleanup.
 #### 🧪 Playwright Verification Matrix & Zero-Cloud Testing Architecture
 * **61/61 Headless Playwright Verification Checks (PASS)**:
   - Verified comprehensive browser user flows across Linorobot2 Console (`:8090`) and Robot Configuration Engine (`:8095`) with 0 failures and 0 console errors.
