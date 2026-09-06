@@ -1,5 +1,15 @@
 
 
+### [Unreleased] — 2026-09-07
+#### 🛡️ Hardware Safety Inspector & Docker Anywhere Builder
+* **Live Strapping-Pin & ADC2 Conflict Warnings** — Pinout matrix dynamically detects unsafe GPIO assignments per keystroke:
+  - ESP32 strapping pins (`GPIO 0, 2, 5, 12, 15`) configured as outputs raise explicit warnings.
+  - ADC2 battery monitoring with active Wi-Fi UDP raises immediate conflict warnings (ESP32 ADC2 is locked by the Wi-Fi SAR ADC).
+  - Input-only pins (`GPIO 34–39`) mapped to pull-ups or motor outputs trigger immediate pinout error badges.
+* **Docker Anywhere Builder (`linorobot2-builder:latest`)** — Tab 5 adds an inline toggle for compiling and flashing inside a standardized container without requiring local PlatformIO, CMake, or GCC toolchains on the robot computer.
+* **Barometer Auto-Detection in I2C Bus Scanner** — BMP280 and BME280 barometers (`0x76` / `0x77`) are automatically mapped by the bus scanner, populating `/pressure`, `/temperature`, and `/humidity` topics.
+* **Single Source of Truth Ecosystem Integration** — Seamless two-way configuration export to `~/.config/linorobot2/robot_config.yaml`, completely eliminating `robot.env` and `.bashrc` modifications across the entire Linorobot2 software stack.
+
 ### [Unreleased] — 2026-09-06
 #### ⚡ Remote Flashing & Docker Workflows
 * **Remote SSH Flash via `esptool` / `picotool`** — local workstation compiles firmware, transfers binary artifacts via `scp` to `remoteHost:remotePath`, and flashes directly on remote robot computer without requiring PlatformIO/CMake on the SBC.
