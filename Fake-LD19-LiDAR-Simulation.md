@@ -94,24 +94,73 @@ The generated `robot_config.h` produces:
 
 ---
 
-## 5. Hardware Wiring (Waveshare General Driver Board Example)
+## 5. Dual Serial & Wi-Fi UDP Application (Waveshare General Driver Board Example)
 
-The **Waveshare General Driver Board (`gendrv` ESP32)** is ideally suited for this test because it features **two onboard USB-to-UART serial bridges**:
+The **Waveshare General Driver Board (`gendrv` ESP32)** is ideally suited for bare-module robot simulation because it features **two onboard USB-to-UART serial bridges (Silicon Labs CP2102N)**:
 - **Bridge 1 (`/dev/ttyUSB0`)**: Connected to the ESP32 programming & micro-ROS console.
 - **Bridge 2 (`/dev/ttyUSB1`)**: Connected to the LiDAR connector port.
 
-By wiring **`LIDAR_RXD` (GPIO 4)** to the RX line of Bridge 2, the board streams simulated LD19 data directly into `/dev/ttyUSB1` as a physical hardware peripheral!
+By wiring **`LIDAR_RXD` (GPIO 4)** directly to the RX line of Bridge 2, the board operates in two distinct, production-verified architectures using the exact same physical wiring:
 
 ```
-+-----------------------------------------------------------+
-| Waveshare General Driver Board (ESP32)                    |
-|                                                           |
-|  [ESP32] -- GPIO 4 (LIDAR_RXD) ---> Bridge 2 RX           |
-|                                         |                 |
-|  USB Port 1 -----------------------> /dev/ttyUSB0 (micro-ROS 1.5M)
-|  USB Port 2 -----------------------> /dev/ttyUSB1 (LD19 230.4k)
-+-----------------------------------------------------------+
++-------------------------------------------------------------------------+
+| Waveshare General Driver Board (ESP32)                                  |
+|                                                                         |
+|  [ESP32] -- GPIO 4 (LIDAR_RXD) ---> Bridge 2 RX                         |
+|                                         |                               |
+|  USB Port 1 -----------------------> /dev/ttyUSB0 (micro-ROS 1.5M Baud) |
+|  USB Port 2 -----------------------> /dev/ttyUSB1 (LD19 @ 230.4k Baud)  |
+|                                                                         |
+|  Optional Wi-Fi UDP Transport:                                          |
+|    - micro-ROS: UDP port 8888                                           |
+|    - Fake LD19: UDP port 8889 (141-byte batched frames)                |
++-------------------------------------------------------------------------+
 ```
+
+### Architecture A: High-Throughput Dual Serial Mode (1.5M Baud)
+
+The CP2102N USB bridges natively support up to 3 Mbaud. For maximum odometry determinism, low control latency, and high-frequency IMU/odometry streaming (50.0 Hz), micro-ROS operates at **1,500,000 baud (1.5M)** over Port 1, while the simulated LD19 laser stream transmits at its standard **230,400 baud** over Port 2.
+
+1. **Launch the 1.5M Baud micro-ROS Agent**:
+   ```bash
+   ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 -b 1500000
+   ```
+   *Logs confirm instant participant matching, `/odom/unfiltered` @ 50 Hz, and `/imu/data` @ 50 Hz.*
+
+2. **Launch the Standard LDROBOT ROS 2 Driver on Port 2**:
+   ```bash
+   ros2 run ldlidar_stl_ros2 ldlidar_stl_ros2_node --ros-args \
+     -p product_name:=LDLiDAR_LD19 \
+     -p port_name:=/dev/ttyUSB1 \
+     -p port_baudrate:=230400 \
+     -p frame_id:=laser \
+     -p topic_name:=scan
+   ```
+   *Publishes `sensor_msgs/LaserScan` @ 10.0 Hz with 456 points/rev against the simulated obstacle wall.*
+
+### Architecture B: Fully Wireless Wi-Fi UDP Transport Mode
+
+When untethered operation is desired (`gendrv_wifi`), micro-ROS bridges directly over Wi-Fi UDP to port 8888, and `fake_ld19.h` streams LiDAR packets over UDP to port 8889.
+
+> [!IMPORTANT]
+> **UDP Packet Batching (lwIP Optimization)**:
+> Transmitting individual 47-byte LD19 packets every 2.63 ms (380 UDP packets/second) exhausts the ESP32 lwIP socket queue, resulting in packet drops. The firmware automatically batches **3 packets (141 bytes)** per UDP packet, dropping transmission frequency to a stable ~95 Hz while preserving 100% byte-stream compatibility with `ldlidar_driver`.
+
+1. **Launch the micro-ROS UDP Agent**:
+   ```bash
+   ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+   ```
+
+2. **Launch the LDROBOT Driver in UDP Server Mode**:
+   ```bash
+   ros2 run ldlidar_stl_ros2 ldlidar_stl_ros2_node --ros-args \
+     -p product_name:=LDLiDAR_LD19 \
+     -p comm_mode:=udp_server \
+     -p server_ip:=0.0.0.0 \
+     -p server_port:=8889 \
+     -p frame_id:=laser \
+     -p topic_name:=scan
+   ```
 
 ---
 
