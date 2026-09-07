@@ -15,14 +15,14 @@
 
 #### 📦 User-Configurable Container Registry & Cluster Acceleration
 * **Configurable Container Registry (`#hdr-container-registry` & Tab 5)**:
-  - Supports 4 user-selectable modes: `Auto (Cluster / Hub)`, `Cluster (registry-1632)`, `Docker Hub (Direct)`, and `Custom...`.
+  - Supports 4 user-selectable modes: `Auto (Cluster / Hub)`, `Cluster / LAN registry`, `Docker Hub (Direct)`, and `Custom...`.
   - Dynamic `host:port` input field revealed automatically when `Custom...` is selected for private on-prem or cloud registries.
   - 2-way live sync between Header Workflow Stack and Tab 5 Docker Builder settings with toast notifications.
   - Auto-persisted to `localStorage` and `config/custom/.workflow_settings.json` via `/api/workflow/settings`.
   - Deployment script generator (`generateDeployScript`) generates optimized pull and tag commands tailored to the selected registry mode for both PlatformIO builder and micro-ROS agent containers.
-* **Cluster Docker Registry on Tailscale (`registry-1632.tail711f99.ts.net`)**:
-  - High-speed LAN pulls (~50+ MB/s) of `linorobot2-builder:latest` and `microros/micro-ros-agent:<distro>`.
-  - Automated Let's Encrypt TLS certificates via Tailscale Serve (port 443) requiring zero client SSL or `--insecure-registry` configuration.
+* **LAN Docker Registry support**:
+  - High-speed LAN pulls (~50+ MB/s) of `linorobot2-builder:latest` and `microros/micro-ros-agent:<distro>` from a registry on your own network.
+  - The registry host is user-configured; with a TLS-terminating proxy in front of it (Tailscale Serve, or any reverse proxy with a valid certificate) clients need zero SSL setup and no `--insecure-registry` flag.
 
 #### 🎛️ Header Workflow Control Stack & Containerized Automation
 * **Header Workflow Control Stack**:

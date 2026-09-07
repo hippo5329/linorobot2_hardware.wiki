@@ -463,14 +463,14 @@ Both the firmware builder image (`linorobot2-builder:latest`) and the runtime mi
 
 | Mode | Option Label | Description & Network Flow |
 | :--- | :--- | :--- |
-| **`auto`** | `Auto (Cluster / Hub)` | **Default intelligent mode**: Probes the cluster registry (`https://registry-1632.tail711f99.ts.net/v2/` and direct host fallback `http://100.96.255.6:5000/v2/`). If reachable, images are pulled at LAN speeds (~50+ MB/s) without consuming external bandwidth or Docker Hub rate limits. If offline, falls back seamlessly to upstream Docker Hub and local container building. |
-| **`cluster`** | `Cluster (registry-1632)` | **Forces cluster pull**: Directly pulls from the dedicated Tailscale Docker Registry node `registry-1632` (`100.120.73.127:443`). |
+| **`auto`** | `Auto (Cluster / Hub)` | **Default intelligent mode**: Probes the LAN registry host you configured (`https://<your-registry>/v2/`). If reachable, images are pulled at LAN speeds (~50+ MB/s) without consuming external bandwidth or Docker Hub rate limits. If the host is unreachable — or you left it empty — it falls back seamlessly to upstream Docker Hub and local container building. |
+| **`cluster`** | `Cluster / LAN registry` | **Forces the LAN pull**: Reveals a `host:port` field and pulls only from that registry, with no Docker Hub fallback probe. Use it when you run a registry on your own network. |
 | **`dockerhub`** | `Docker Hub (Direct)` | **Upstream direct**: Bypasses cluster probes completely and pulls images straight from Docker Hub (`docker.io`). Builds `linorobot2-builder:latest` locally from `tools/robot_config_engine/docker/Dockerfile.builder`. |
-| **`custom`** | `Custom Registry...` | **Custom endpoint**: Dynamically opens an editable `host:port` input (e.g. `myregistry.local:5000`, `ghcr.io`, or `10.1.0.20:5000`) for private on-prem or corporate registries. |
+| **`custom`** | `Custom Registry...` | **Custom endpoint**: Dynamically opens an editable `host:port` input (e.g. `myregistry.local:5000`, `ghcr.io`, or `192.168.1.50:5000`) for private on-prem or corporate registries. |
 
 > [!TIP]
-> **Zero SSL Configuration on Tailnet**:
-> The cluster registry node (`registry-1632.tail711f99.ts.net`) utilizes Tailscale Serve with automated ACME DNS-01 Let's Encrypt TLS certificates. All Docker and Podman clients across the cluster and remote SBCs validate certificates natively without `--insecure-registry` flags or custom CA installations.
+> **Zero SSL configuration**:
+> If your registry host is fronted by a proxy that provisions real TLS certificates — for example Tailscale Serve with ACME DNS-01 Let's Encrypt, or any reverse proxy with a valid certificate — Docker and Podman clients validate it natively, with no `--insecure-registry` flag and no custom CA to install on every SBC.
 
 ### 4. 4-Mode Execution Taxonomy
 
