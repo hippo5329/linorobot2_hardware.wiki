@@ -455,7 +455,24 @@ To avoid host toolchain version mismatches, missing Python packages, or CMake ve
 - **Zero Host Mutation**: Keeps the host operating system 100% clean.
 - **Combined Workflow**: Can build inside Docker Anywhere locally and stream the resulting binary to a Remote Robot SBC over SSH!
 
-### 3. 4-Mode Execution Taxonomy
+### 3. Configurable Container Registry & Cluster Acceleration
+
+![Container Registry Configuration](images/webui_container_registry_config.png)
+
+Both the firmware builder image (`linorobot2-builder:latest`) and the runtime micro-ROS agent image (`microros/micro-ros-agent:<distro>`) can be retrieved from multiple container registry sources. The registry mode is user-configurable from both the **Header Workflow Stack** (`📦 Registry:`) and **Tab 5 (Target & Deployment Host)**:
+
+| Mode | Option Label | Description & Network Flow |
+| :--- | :--- | :--- |
+| **`auto`** | `Auto (Cluster / Hub)` | **Default intelligent mode**: Probes the cluster registry (`https://registry-1632.tail711f99.ts.net/v2/` and direct host fallback `http://100.96.255.6:5000/v2/`). If reachable, images are pulled at LAN speeds (~50+ MB/s) without consuming external bandwidth or Docker Hub rate limits. If offline, falls back seamlessly to upstream Docker Hub and local container building. |
+| **`cluster`** | `Cluster (registry-1632)` | **Forces cluster pull**: Directly pulls from the dedicated Tailscale Docker Registry node `registry-1632` (`100.120.73.127:443`). |
+| **`dockerhub`** | `Docker Hub (Direct)` | **Upstream direct**: Bypasses cluster probes completely and pulls images straight from Docker Hub (`docker.io`). Builds `linorobot2-builder:latest` locally from `tools/robot_config_engine/docker/Dockerfile.builder`. |
+| **`custom`** | `Custom Registry...` | **Custom endpoint**: Dynamically opens an editable `host:port` input (e.g. `myregistry.local:5000`, `ghcr.io`, or `10.1.0.20:5000`) for private on-prem or corporate registries. |
+
+> [!TIP]
+> **Zero SSL Configuration on Tailnet**:
+> The cluster registry node (`registry-1632.tail711f99.ts.net`) utilizes Tailscale Serve with automated ACME DNS-01 Let's Encrypt TLS certificates. All Docker and Podman clients across the cluster and remote SBCs validate certificates natively without `--insecure-registry` flags or custom CA installations.
+
+### 4. 4-Mode Execution Taxonomy
 
 | Mode | Build Location | Flash Target | Network / Transport |
 | :--- | :--- | :--- | :--- |
