@@ -348,8 +348,8 @@ The Configuration Engine and Web UI are thoroughly tested through automated suit
 
 2. **Automated Playwright Browser Suite**:
    ```bash
-   python3 tools/linorobot2_console/verify_browser.py
-   python3 tools/linorobot2_console/verify_pickers.py
+   python3 tools/console/verify_browser.py
+   python3 tools/console/verify_pickers.py
    ```
    Validates end-to-end browser workflows (all tabs, reference presets, live pin hazard warnings, and deploy script generation).
 
