@@ -250,8 +250,13 @@ sudo loginctl enable-linger $USER
 export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
 ```
 
-##### 1-Click Verification:
-Click the **"Check Docker Daemon Status"** button inside the studio modal (or query `/api/docker/status`) to verify rootless daemon socket connectivity, subuid/subgid mapping, and user permissions before running builds.
+##### 1-Click Automated Setup & Verification:
+- **⚡ Setup Rootless Now**: Click the **"⚡ Setup Rootless Now"** button inside the studio modal (`/api/docker/setup_rootless`) to automatically configure rootless Docker (`install -f`), enable lingering, and start the user systemd daemon.
+- **Auto-Installation**: If neither Docker nor Podman is present on the host, the engine automatically installs the selected engine via `/api/container/install`.
+- **Status Checker**: Click **"🔍 Test Daemon"** to verify socket connectivity, subuid/subgid mapping, and non-root user permissions before running builds.
+
+##### 🔄 Setup Resumption on Web UI Relaunch
+When you reload the browser tab or restart the studio server, your entire configuration — including the selected ROS 2 distro, build engine, micro-ROS agent runtime mode, remote target host, and board parameters — is automatically resumed via `localStorage` and `config/custom/.workflow_settings.json`.
 
 ---
 

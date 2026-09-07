@@ -5,9 +5,11 @@
 * **Header Workflow Control Stack**:
   - Instant selection of ROS 2 Distro (`Jazzy`, `Humble`, `Rolling`, `Lyrical`), Build Engine (`Native PlatformIO`, `Docker Rootless`, `Podman`), micro-ROS Agent Engine (`Native`, `Docker Rootless`, `Podman + Systemd`, `Podman Only`), and Remote Flash Target (`Local`, `Remote SSH Target` with SSH port & key pickers).
   - Bidirectional 2-way live sync between Header workflow controls and Tab 5 (Automation/Deploy).
-* **Linux Rootless Docker & Podman Guide Modal**:
+* **Linux Rootless Docker & Podman Guide Modal with 1-Click Setup**:
   - Built-in interactive setup guide modal (`#modal-rootless-docker`) with copyable setup commands to eliminate `root:root` bind mount file permissions on the host workspace.
-  - Interactive 1-click Docker status checker (`/api/docker/status`).
+  - **1-Click Automated Rootless Setup**: Features **⚡ Setup Rootless Now** (`/api/docker/setup_rootless`), executing `dockerd-rootless-setuptool.sh install -f` and enabling user lingering (`loginctl enable-linger $USER`) with live status feedback.
+  - **Container Engine Auto-Installation**: If the host lacks Docker or Podman, selecting the mode invokes `/api/container/install` to automatically install the engine via the system package manager.
+  - Interactive 1-click Docker daemon status tester (`/api/docker/status` and `/api/docker/rootless_info`).
 * **Dual-Layer Workflow & Board Setup Persistence**:
   - Automatically saves all workflow settings and board configurations to `localStorage` and server-side `config/custom/.workflow_settings.json` via `/api/workflow/settings`.
   - Seamlessly resumes user settings on page reload without overwriting auto-detected remote ports (`dataset.autoManaged` protection).
