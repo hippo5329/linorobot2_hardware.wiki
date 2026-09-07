@@ -68,6 +68,7 @@ Explore our comprehensive documentation suite for configuring, developing, and d
 | 🛠️ **[Comprehensive Troubleshooting Guide](Troubleshooting-Guide)** | Detailed fixes for micro-ROS agent, flashing, ESP32 strapping pins, IMU, motors, and SLAM. | Real-world error resolutions, port permissions, bootloader resets, and diagnostic tools. |
 | 📋 **[Changelog & Release Notes](Change-Log)** | Detailed chronological record of all features, enhancements, and upstream PRs. | Hardware diagnostics (`test_sensors`, `test_motors`, `test_acc`), Pico 4WD pinout, battery/range telemetry. |
 | 📌 **[Roadmap & Ongoing Plan](Roadmap-and-TODO)** | Active sprint goals, firmware latency optimization plans, and upcoming features. | Real-time latency profiling, dual-core / FreeRTOS task separation, in-browser Web Serial live plotting. |
+| 🛞 **[Fake Wheel Mode](Fake-Wheel-Mode)** | Simulate a robot on a bare module with no motors, drivers or encoders attached. | `cmd_vel` drives simulated wheels, real PID and odometry, derived IMU, so teleop / SLAM / Nav2 run against the board alone. |
 | 🤖 **[AI Configuration Engine Tutorial](Robot-Config-Engine-Tutorial)** | Command-line toolchain and automated multi-artifact code generation. | JSON schema validation, C++ header generation, PlatformIO environments, URDF Xacro generation. |
 
 ---

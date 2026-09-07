@@ -1,6 +1,18 @@
 
 
 ### [Unreleased] — 2026-09-07
+#### 🛞 Fake Wheel Mode — Simulate a Robot on a Bare Module
+* **`USE_FAKE_WHEEL` (`firmware/lib/encoder/fake_wheel.h`)**:
+  - Swaps the encoder for a simulated one, following the existing `USE_FAKE_IMU` / `USE_FAKE_MAG` pattern. Off by default.
+  - A bare module with no motors, drivers or encoders attached answers `cmd_vel` with moving odometry, so teleop, SLAM and navigation can run against the board alone.
+  - Each wheel is modelled as a DC motor driving a share of the robot's mass: back-EMF torque falloff, traction/current clamp, viscous friction, stall band, and mass-scaled response.
+  - The motor drivers still receive their PWM; kinematics, PID and odometry all stay in the loop. Reported RPM carries noise so the PID has real error to correct.
+  - The simulated IMU is derived from the same body motion (band-limited acceleration with centripetal term, gravity on Z, yaw rate), so it agrees with the wheel encoders.
+  - `FAKE_ROBOT_MASS` defaults to `ROBOT_WEIGHT`; tuning via `FAKE_WHEEL_TAU_MS`, `FAKE_WHEEL_MAX_ACCEL_RPM`, `FAKE_WHEEL_FRICTION`, `FAKE_WHEEL_NOISE_RPM`, `FAKE_IMU_ACCEL_NOISE`, `FAKE_IMU_GYRO_NOISE`.
+  - Verified on a bare Raspberry Pi Pico 2 (RP2350) and a bare Waveshare General Driver Board (ESP32): commanded 0.25 m/s returned 0.249-0.251 m/s, commanded 0.8 rad/s returned 0.79 with IMU gyro 0.81, accelerometer read gravity on Z, and the robot stopped when `cmd_vel` went quiet. `/odom/unfiltered` steady at 50 Hz.
+* **Config Engine**: new **Fake wheel mode** checkbox (schema `simulation` block) emitting `USE_FAKE_WHEEL` with optional mass and noise tuning, round-tripped by the parser. Robot total weight is now actually sent in the spec, so `ROBOT_WEIGHT` is emitted.
+* **Documentation**: new wiki page [Fake Wheel Mode](Fake-Wheel-Mode) and a `FAKE WHEEL MODE` section in the firmware README.
+
 #### 📦 User-Configurable Container Registry & Cluster Acceleration
 * **Configurable Container Registry (`#hdr-container-registry` & Tab 5)**:
   - Supports 4 user-selectable modes: `Auto (Cluster / Hub)`, `Cluster (registry-1632)`, `Docker Hub (Direct)`, and `Custom...`.
