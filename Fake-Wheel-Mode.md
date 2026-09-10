@@ -155,6 +155,40 @@ while the odometry merely looked "stuck near zero". Wrap it.
 
 ---
 
+## The pose is board state
+
+The simulated robot's position is not held by the host. `pose_x_`, `pose_y_` and
+`pose_theta_` live in `fake_ld19.h`, fed from the odometry, and the odometry is only
+zeroed when the MCU boots. Stopping the container, restarting the micro-ROS agent and
+rebuilding the entire ROS stack all leave the robot exactly where the previous run
+parked it.
+
+That matters because the default room has an obstacle wall at **x = 2.0 m**. Drive into
+it once and the next run starts hard against it, where `USE_SAFETY_STOP` correctly zeroes
+forward velocity — reverse and rotation stay available. Nav2 then fails in two ways that
+point nowhere near a stale position:
+
+| Symptom | Error | What is really happening |
+| --- | --- | --- |
+| Goal rejected immediately | `204 GOAL_OUTSIDE_MAP` | SLAM's map begins where the robot stands and cannot grow past the wall, so a goal 1 m ahead is off the map |
+| Goal accepted, robot still | `105 FAILED_TO_MAKE_PROGRESS` | The planner plans and the controller commands, but the firmware discards the forward component |
+
+Measured on a board left against the wall: `/odom/unfiltered` at **x = 1.79 m** while the
+EKF `/odom` read **~0.00** — a 1.8 m disagreement is the tell — with **0.092 m** of range
+ahead, `/safety_stop true`, and a hand-published `cmd_vel linear.x 0.2` producing
+**±0.001 m/s**, i.e. noise. After a reset, range ahead **1.875 m** and the walls back at
+3.00 / 3.00 / 5.12 m.
+
+**The firmware now re-zeros the pose whenever a new agent session is created**, so
+reconnecting the agent gives you a fresh robot. The reset sits behind `USE_FAKE_WHEEL`
+deliberately: a real robot must keep its odometry continuous across a reconnect, or the
+transform tree jumps under whatever is localising against it.
+
+Before diagnosing a "robot does not move" result, check `ros2 topic echo /safety_stop
+--once`.
+
+---
+
 ## See also
 
 * [🤖 Robot Config Engine Tutorial](Robot-Config-Engine-Tutorial) — tick the checkbox instead of editing defines

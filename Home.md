@@ -45,6 +45,34 @@ one preset with a fixed pinout). See the
 [Web UI User Guide](Web-UI-Tutorial) and the
 [Robot Configuration Engine Tutorial](Robot-Config-Engine-Tutorial) for the rest.
 
+### 🎭 No motors yet? You can still run the whole stack
+
+**Every reference design starts in fake wheel mode**, so the board does not need a
+drivetrain — or anything else — to be useful on day one. The firmware simulates the
+parts that are missing: `cmd_vel` turns into simulated wheel motion, the encoders
+report it back, and `/odom/unfiltered` publishes noisy odometry the way a real robot
+would. Add `USE_FAKE_LD19` and the board also raycasts a simulated room out of its
+own UART, so a module with **no motors, no encoders, no IMU and no LiDAR** brings up
+SLAM and Nav2 end to end.
+
+That is what the `gendrv_serial_ld19` reference design is: a General Driver board,
+serial transport at 1.5 Mbaud, fake wheels and a fake LD19 in a 10 × 6 m room with
+one obstacle wall. Pick it, deploy, and you have a robot that maps and navigates
+before you have bought a chassis. Turn the simulation off in the **Simulation**
+section once the real drivetrain is wired.
+
+> [!IMPORTANT]
+> **The simulated robot's position lives on the board, and only a reset moves it
+> back to the start.** Tearing down the host container, restarting the micro-ROS
+> agent, or rebuilding the whole ROS stack all leave it exactly where the last run
+> parked it. Since firmware that re-zeros on a new agent session, reconnecting the
+> agent is enough; on older firmware, reset the board between runs. It matters
+> because the room has an obstacle wall — park against it and the forward safety
+> stop keeps working correctly while Nav2 reports "goal outside map" or "failed to
+> make progress", neither of which points at a stale position.
+
+👉 [[Fake Wheel Mode|Fake-Wheel-Mode]] · [[Fake LD19 LiDAR Simulation|Fake-LD19-LiDAR-Simulation]]
+
 ---
 
 ## 🧭 Quick Navigation & Table of Contents
