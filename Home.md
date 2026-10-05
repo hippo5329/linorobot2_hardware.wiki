@@ -1,179 +1,8 @@
-# linorobot2_hardware with ESP32 and Pico Support
+# linorobot2_hardware with esp32 and pico support
 
-Welcome to the **Linorobot2 Hardware** documentation. This project provides micro-ROS motor controller and sensor firmware for mobile robots, supporting **Raspberry Pi Pico 2 / Pico (RP2350 / RP2040)**, **ESP32**, **ESP32-S2**, **ESP32-S3**, and **Waveshare General Driver Board**.
+This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds motor controller firmware for micro-controllers to control mobile robots based on micro-ROS. The esp32/esp32-s2/esp32-s3 and pico support has been merged to linorobot upstream. This fork has more drivers/features not available in the upstream yet.
 
----
-
-## ⚡ Quick Start (Recommended for Robot Builders)
-
-> [!TIP]
-> **The recommended workflow is one click, then fine-tune step by step.**
-> Plug the board in, open the Web UI, press **Run Full Deploy** — you have live ROS 2
-> topics. Then wire one subsystem at a time, in the order you build the robot
-> (IMU → battery → motor driver → encoders → motors → gamepad → magnetometer → LiDAR),
-> set only that part's fields, and re-deploy. A half-built robot still flashes and runs.
->
-> 👉 **Full walkthrough: [Web UI User Guide → Quick Start](Web-UI-Tutorial#-quick-start-recommended-workflow)**
-
-```mermaid
-flowchart LR
-    Plug["Plug board<br/>USB / BOOTSEL"]
-    Open["Open Web UI<br/>python3 server.py 8000"]
-    Deploy["Tab 5<br/>🚀 Run Full Deploy"]
-    Topics["Live ROS 2 topics<br/>/cmd_vel /odom /imu /battery"]
-    Refine["Wire + configure<br/>one part → re-deploy"]
-    Plug ==> Open ==> Deploy ==> Topics ==> Refine
-    Refine -. repeat .-> Deploy
-    classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:3px,color:#ffffff,font-size:15px,font-weight:bold;
-    class Plug,Open,Deploy,Topics,Refine s;
-```
-
-```bash
-# run this ON the robot PC (Raspberry Pi 4/5, Jetson, mini-PC) — it compiles,
-# flashes, and runs micro_ros_agent. Drive the UI from your laptop browser.
-git clone https://github.com/linorobot/linorobot2_hardware.git
-cd linorobot2_hardware/tools/robot_config_engine/web
-python3 server.py 8000                       # any free port
-# laptop → http://<robot-ip>:8000  →  Tab 5  →  Run Full Deploy
-```
-
-The studio opens on the **Bare Module** default (every pin `-1`, fake IMU/MAG) and
-auto-detects your chip from its USB VID:PID, so a brand-new board — including a Pico in
-**BOOTSEL** mode — flashes and comes up at 50 Hz with no manual configuration.
-For the **Waveshare General Driver** board choose **Load board config → `gendrv`** (the
-one preset with a fixed pinout). See the
-[Web UI User Guide](Web-UI-Tutorial) and the
-[Robot Configuration Engine Tutorial](Robot-Config-Engine-Tutorial) for the rest.
-
-### 🎭 No motors yet? You can still run the whole stack
-
-**Every reference design starts in fake wheel mode**, so the board does not need a
-drivetrain — or anything else — to be useful on day one. The firmware simulates the
-parts that are missing: `cmd_vel` turns into simulated wheel motion, the encoders
-report it back, and `/odom/unfiltered` publishes noisy odometry the way a real robot
-would. Add `USE_FAKE_LD19` and the board also raycasts a simulated room out of its
-own UART, so a module with **no motors, no encoders, no IMU and no LiDAR** brings up
-SLAM and Nav2 end to end.
-
-That is what the `gendrv_serial_ld19` reference design is: a General Driver board,
-serial transport at 1.5 Mbaud, fake wheels and a fake LD19 in a 10 × 6 m room with
-one obstacle wall. Pick it, deploy, and you have a robot that maps and navigates
-before you have bought a chassis. Turn the simulation off in the **Simulation**
-section once the real drivetrain is wired.
-
-> [!IMPORTANT]
-> **The simulated robot's position lives on the board, and only a reset moves it
-> back to the start.** Tearing down the host container, restarting the micro-ROS
-> agent, or rebuilding the whole ROS stack all leave it exactly where the last run
-> parked it. Since firmware that re-zeros on a new agent session, reconnecting the
-> agent is enough; on older firmware, reset the board between runs. It matters
-> because the room has an obstacle wall — park against it and the forward safety
-> stop keeps working correctly while Nav2 reports "goal outside map" or "failed to
-> make progress", neither of which points at a stale position.
-
-👉 [[Fake Wheel Mode|Fake-Wheel-Mode]] · [[Fake LD19 LiDAR Simulation|Fake-LD19-LiDAR-Simulation]]
-
----
-
-## 🧭 Quick Navigation & Table of Contents
-
-| 🔰 **Beginner's Fast Track** | 🛠️ **Hardware Setup & Wiring** |
-| :--- | :--- |
-| • [How It Works](#-how-it-works)<br>• [Recommended MCU for Beginners](#recommended-mcu-for-beginners--pico2-pico)<br>• [Suggested Starter Robot Configurations](#suggested-robot-configuration-for-beginners---recommended)<br>• [Recommended 12-Step Build Workflow](#workflow---recommended)<br>• [🌐 Web UI Visual Configurator Studio](Web-UI-Tutorial)<br>• [📋 Changelog & Release Notes](Change-Log) | • [Supported MCUs & Variants](#supported-esp32-variants)<br>• [Motor Drivers (Generic 2-IN: L298N / TB6612)](#motor-driver-configuration--use_generic_2_in_motor_driver-l298n--tb6612---recommended-for-beginners)<br>• [Supported Sensors (IMU, Compass, Sonar)](#supported-sensors)<br>• [I/O Pin Assignments & Safety Limits](#io-pins-assignment)<br>• [Waveshare General Driver Board](#waveshare-general-driver-for-robots---recommended-for-2wd)<br>• [🛠️ Development & Contribution Guide](Development-Guide) |
-| 🤖 **Bringup, SLAM & Navigation** | 🔬 **Advanced Topics & Deep Dives** |
-| • [Firmware Build & Upload](#install-firmware-source)<br>• [micro-ROS Agent Connection Test](#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended)<br>• [Sensor Diagnostics (`test_sensors`)](#connect-the-imu-and-test_sensors)<br>• [Robot Bringup & Keyboard/Gamepad Teleop](#bring-up-the-robot)<br>• [Linorobot SLAM & Nav2 Navigation](#linorobot-slam-and-navigation) | • [Custom Configuration Headers & CLI Engine](#custom-configuration-file---recommended)<br>• [Fast-DDS Discovery Server](#use-ros2-with-fast-dds-discovery-server---optional)<br>• [Remote WiFi Upload (ArduinoOTA) & Syslog](#switch-to-remote-upload-using-arduinoota---recommended-for-wifi-transport)<br>• [Battery Percentage & ADC Calibration](#battery-capacity-percentage-estimation---optional)<br>• [Covariance Matrix & Localization Tuning](#fine-tune-covariance-matrix---optional)<br>• [📌 Roadmap & Ongoing Plan](Roadmap-and-TODO)<br>• [🛠️ Comprehensive Troubleshooting Guide](Troubleshooting-Guide) |
-
----
-
-## 📚 Essential Guides & Project Documentation
-
-Explore our comprehensive documentation suite for configuring, developing, and deploying Linorobot2 hardware:
-
-| Guide / Page | Description | Key Focus |
-| :--- | :--- | :--- |
-| 🌐 **[Web UI Configuration Studio Guide](Web-UI-Tutorial)** | Interactive 5-tab browser studio for configuring and deploying robot firmware. | Live kinematics HUD, electrical safety inspector, MCU pin auto-allocator, 1-click build & flash. |
-| 🛠️ **[Development & Contribution Guide](Development-Guide)** | Official development standards, coding styles, and verification procedures. | ROS 2 coding style (strict zero trailing whitespace), 2-tier repository model, stable branch protection, multi-distro micro-ROS. |
-| 🛠️ **[Comprehensive Troubleshooting Guide](Troubleshooting-Guide)** | Detailed fixes for micro-ROS agent, flashing, ESP32 strapping pins, IMU, motors, and SLAM. | Real-world error resolutions, port permissions, bootloader resets, and diagnostic tools. |
-| 📋 **[Changelog & Release Notes](Change-Log)** | Detailed chronological record of all features, enhancements, and upstream PRs. | Hardware diagnostics (`test_sensors`, `test_motors`, `test_acc`), Pico 4WD pinout, battery/range telemetry. |
-| 📌 **[Roadmap & Ongoing Plan](Roadmap-and-TODO)** | Active sprint goals, firmware latency optimization plans, and upcoming features. | Real-time latency profiling, dual-core / FreeRTOS task separation, in-browser Web Serial live plotting. |
-| 🛞 **[Fake Wheel Mode](Fake-Wheel-Mode)** | Simulate a robot on a bare module with no motors, drivers or encoders attached. | `cmd_vel` drives simulated wheels, real PID and odometry, derived IMU, so teleop / SLAM / Nav2 run against the board alone. |
-| 🤖 **[AI Configuration Engine Tutorial](Robot-Config-Engine-Tutorial)** | Command-line toolchain and automated multi-artifact code generation. | JSON schema validation, C++ header generation, PlatformIO environments, URDF Xacro generation. |
-
----
-
-## 💡 How It Works
-
-The micro-ROS robot microcontroller firmware acts as the low-level motor controller and sensor interface for ROS 2:
-1. **Velocity Control**: Subscribes to `/cmd_vel` (`geometry_msgs/msg/Twist`), converts target linear and angular velocities to individual wheel speeds using inverse kinematics, and drives the motors with closed-loop PID control.
-2. **Odometry & Sensor Feedback**: Reads quadrature encoders and publishes raw wheel odometry to `/odom/unfiltered` (`nav_msgs/msg/Odometry`), and reads the on-board IMU to publish motion data to `/imu/data` (`sensor_msgs/msg/Imu`).
-3. **Robot Computer Integration**: On the robot SBC (Raspberry Pi 4/5, Jetson, or host PC), an Extended Kalman Filter (`robot_localization` EKF node) fuses `/odom/unfiltered` and `/imu/data` into filtered `/odom`, while the robot state publisher broadcasts TF coordinate frames (`base_link`, `odom`, `laser`) to Nav2 and SLAM.
-
-```mermaid
-flowchart TD
-    %% LAYER 1: HOST SOFTWARE & ROS 2 TOPICS
-    subgraph Host["[1] ROS 2 Host Computer (Raspberry Pi 4/5 / Jetson / PC)"]
-        Nav2["ROS 2 Navigation Stack<br/>Nav2 / SLAM / Teleop"]
-        Agent["micro-ROS Agent<br/>micro_ros_agent Node"]
-        EKF["robot_localization (EKF)<br/>Sensor Fusion Engine"]
-        TF["Robot State Publisher<br/>TF: odom ➔ base_link ➔ laser"]
-
-        Nav2 ==>|"Topic: /cmd_vel [Twist]"| Agent
-        Agent ==>|"Topic: /odom/unfiltered [Odometry]"| EKF
-        Agent ==>|"Topic: /imu/data [Imu]"| EKF
-        EKF ==>|"Topic: /odom [Filtered]"| TF
-        EKF ==>|"Topic: /odom [Filtered]"| Nav2
-    end
-
-    %% LAYER 2: TRANSPORT
-    subgraph Transport["[2] micro-ROS Transport Middleware"]
-        XRCE["micro-ROS XRCE-DDS Protocol Layer<br/>High-Speed USB CDC Serial (/dev/ttyACM0) or WiFi UDP Socket"]
-    end
-
-    %% LAYER 3: MCU FIRMWARE
-    subgraph MCU["[3] Microcontroller Firmware (Raspberry Pi Pico 2 / Pico / ESP32 / S3)"]
-        Firmware["linorobot2_firmware Node<br/>micro-ROS Client Application"]
-        Kinematics["Kinematics & Closed-Loop PID<br/>Calculates Target Wheel Velocities"]
-        MotorCtrl["Motor PWM & Direction Controller<br/>Generates PWM Freq & Duty Cycle"]
-        EncDriver["Encoder Driver (PIO / PCNT)<br/>Hardware Quadrature Pulse Counter"]
-        IMUDriver["IMU & Sensor Driver (I2C)<br/>Polls Accelerometer & Gyroscope"]
-
-        Firmware -->|"Target Velocities"| Kinematics
-        Kinematics -->|"PWM & Dir Signals"| MotorCtrl
-        EncDriver -->|"Accumulated Ticks"| Firmware
-        IMUDriver -->|"Motion Data"| Firmware
-    end
-
-    %% LAYER 4: PHYSICAL HARDWARE
-    subgraph HW["[4] Physical Robot Hardware & Actuators"]
-        DriverBoard["Motor Driver Board<br/>Generic 2-IN (TB6612 / L298N) or BTS7960"]
-        Motors["Brushed DC Gear Motors<br/>Left & Right Drive Wheels (2WD / 4WD / Mecanum)"]
-        Encoders["Quadrature Encoders<br/>Motor Hall Sensors (A / B Phase Channels)"]
-        Sensors["Sensors & Peripherals<br/>IMU (BNO085 / LSM6DSOX / ICM-20948) / Barometer / Sonar / Battery"]
-
-        DriverBoard -->|"Motor Driving Power (V+)"| Motors
-        Motors -.->|"Wheel Rotation"| Encoders
-    end
-
-    %% INTER-LAYER CONNECTIONS
-    Agent <=====>|"XRCE-DDS Frames"| XRCE
-    XRCE <=====>|"Client DDS Packets"| Firmware
-    MotorCtrl ===>|"PWM & DIR Logic"| DriverBoard
-    Encoders ===>|"A / B Phase Pulses"| EncDriver
-    Sensors ===>|"I2C Bus (SDA / SCL)"| IMUDriver
-
-    %% COLOR STYLING
-    classDef hostClass fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:16px,font-weight:bold;
-    classDef transClass fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:16px,font-weight:bold;
-    classDef mcuClass fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:16px,font-weight:bold;
-    classDef hwClass fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb,font-size:16px,font-weight:bold;
-
-    class Host,Nav2,Agent,EKF,TF hostClass;
-    class Transport,XRCE transClass;
-    class MCU,Firmware,Kinematics,MotorCtrl,EncDriver,IMUDriver mcuClass;
-    class HW,DriverBoard,Motors,Encoders,Sensors hwClass;
-```
-
----
+If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
 ## Recommended MCU for beginners : pico2 pico
 
@@ -185,7 +14,11 @@ While esp32 use USB Serial bridge device, /dev/ttyUSB0 such as CP2102/CH340 brid
 
 USB CDC device driver works better than USB Serial bridge device. If you will use docker, you should not use esp32.
 
-> **Note on Pico-W / Pico2-W WiFi:** WiFi on the Pico-W and Pico2-W is supported, but their WiFi bandwidth is too slow to run linorobot2_hardware over the micro-ROS WiFi transport (the odom/IMU/sensor stream saturates the link). Use serial transport (`/dev/ttyACM0`) for the robot. Their WiFi is fine for lower-rate uses such as syslog and ArduinoOTA firmware upload. For WiFi transport, use an ESP32 / ESP32-S3.
+## How it work
+
+The micro-ROS robot controller will subscribe /cmd_vel, convert the twist msg and move the wheels with PID control. It will then publish wheels odometry to /odom/unfiltered and IMU reading to /imu/data.
+
+On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /odom. Robot state, joint state and transforms will be published.
 
 ## Supported esp32 variants
 
@@ -193,37 +26,18 @@ Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.esp
 
 ## Workflow - Recommended
 
-```mermaid
-flowchart TD
-    W1["1️⃣ Clone linorobot2_hardware & Start Web Server (<code>python3 server.py 8000</code>)"]
-    W2["2️⃣ Select Hardware Preset or Customize Chassis / Sensors in Web UI"]
-    W3["3️⃣ Click ⚡ Smart Auto-Assign & Run 1-Click Full Deploy (Tab 5)"]
-    W4["4️⃣ Run Standalone Motor Diagnostics (<code>test_motors</code>) to Verify RPM & Direction"]
-    W5["5️⃣ Run Standalone Sensor Diagnostics (<code>test_sensors</code>) to Verify I2C Bus & IMU"]
-    W6["6️⃣ Launch micro-ROS Agent & Verify <code>/cmd_vel</code>, <code>/odom/unfiltered</code>, <code>/imu/data</code> Topics"]
-    W7["7️⃣ Bring Up Robot & Test Keyboard / Gamepad Teleoperation"]
-    W8["8️⃣ Launch Linorobot2 SLAM & Autonomous Nav2 Navigation"]
-
-    W1 ==> W2 ==> W3 ==> W4 ==> W5 ==> W6 ==> W7 ==> W8
-
-    classDef stageSetup fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,font-size:14px,font-weight:bold;
-    classDef stageConfig fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb,font-size:14px,font-weight:bold;
-    classDef stageDiag fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,font-size:14px,font-weight:bold;
-    classDef stageNav fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#faf5ff,font-size:14px,font-weight:bold;
-
-    class W1,W2 stageSetup;
-    class W3 stageConfig;
-    class W4,W5 stageDiag;
-    class W6,W7,W8 stageNav;
-```
-
-1. **Start the Web Configurator**: Clone `linorobot2_hardware`, start `server.py 8000`, and open the **[[🌐 Web UI Configuration Studio|Web-UI-Tutorial]]**. It opens on the **Bare Module** default — flash that first, then fine-tune one subsystem at a time (see the [Quick Start](Web-UI-Tutorial#-quick-start-recommended-workflow)).
-2. **Select Configuration & Deploy**: Pick your MCU (*Pico 2 / Pico / ESP32 / S3*), motor driver (*Generic 2-IN L298N/TB6612*), and sensors, then click **`🚀 Run Full Deploy`** in Tab 5.
-3. **Verify Motors (`test_motors`)**: Upload `test_motors` to verify each motor's forward/reverse direction, encoder counts, and stopping distance on the serial monitor (115200 baud).
-4. **Verify Sensors (`test_sensors`)**: Upload `test_sensors` to run the automated I2C bus scanner and view live IMU/compass/sonar/battery telemetry.
-5. **Connect micro-ROS Agent**: Run `micro_ros_agent` on the host computer (`/dev/ttyACM0` @ 921600 or UDP) and confirm active ROS 2 topics (`/odom/unfiltered`, `/imu/data`; with a magnetometer it becomes `/imu/data_raw` + `/imu/mag`).
-6. **Robot Bringup & Teleop**: Launch `linorobot2_bringup` and drive the robot with keyboard (`teleop_twist_keyboard`) or gamepad.
-7. **SLAM & Navigation**: Launch SLAM toolbox, map your room, and navigate autonomously with Nav2.
+1. Install the software.
+2. Test micro-ROS agent connection before wiring and building the robot.
+3. Connect IMU and run test_sensors.
+4. Connect micro-ROS agent again and check /imu/data topic.
+5. Design your robot and customize configuration file.
+6. Build the robot.
+7. Test the motors and encoder. Test the sensors. Test the Lidar.
+8. Launch robot bringup.
+9. Use a keyboard to move the robot. Use a gamepad to move the robot.
+10. Calibrate the magnetometer.
+11. Launch slam and save the map.
+12. Launch navigation with the map.
 
 ## Suggested robot configuration for beginners - Recommended
 
@@ -236,12 +50,11 @@ If you do not have a robot computer, you can use esp32 with micro-ROS wifi trans
 For differential drive robot
 
 1. Lidar: Ldlidar LD19
-2. Controller: Raspberry Pi Pico 2 / Pico, or ESP32 on Waveshare General Driver for Robots board
-3. Motor Driver: **Generic 2-IN (TB6612 / L298N) — Recommended for beginners**
-4. Battery: 12.6V 3S Li-ion battery (or 7.4V 2S)
-5. Motor: 12V 150-200RPM brushed gear motor with hall quadrature encoder
-6. Robot type: 2WD Differential Drive
-7. Chassis: DIY or TP200 robot tank chassis (includes two gear motors with encoders).
+2. Controller: pico, esp32 on Waveshare General Driver for Robots all-in-one control board
+3. Battery: 12.6V 3S Li-ion battery
+4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
+5. Robot type: 2wd
+6. Chassis: DIY or TP200 robot tank chassis. It includes two gear motors with encoders.
 
 For Mecanum drive robot
 
@@ -300,11 +113,11 @@ Build and upload with USB cable connected to the pico board. Replace env pico wi
 
     cd linorobot2_hardware/firmware
     pio run -e pico -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
 
 Screen output.
 
-    $ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
+    $ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
     [1716860362.641698] info     | TermiosAgentLinux.cpp | init                     | running...             | fd: 3
     [1716860362.641922] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
     [1716860362.959510] info     | Root.cpp           | create_client            | create                 | client_key: 0x6A54364B, session_id: 0x81
@@ -335,10 +148,10 @@ After it is connected to the agent, check the topics in another terminal.
 
 Screen output.
 
-    ubuntu@robot-pc:~$ ros2 node list
+    ubuntu@cc187:~$ ros2 node list
     /pico
 
-    ubuntu@robot-pc:~$ ros2 node info /pico
+    ubuntu@cc187:~$ ros2 node info /pico
     /pico
     Subscribers:
         /cmd_vel: geometry_msgs/msg/Twist
@@ -354,7 +167,7 @@ Screen output.
 
     Action Clients:
 
-    ubuntu@robot-pc:~$ ros2 topic list -t
+    ubuntu@cc187:~$ ros2 topic list -t
     /battery [sensor_msgs/msg/BatteryState]
     /cmd_vel [geometry_msgs/msg/Twist]
     /imu/data [sensor_msgs/msg/Imu]
@@ -362,7 +175,7 @@ Screen output.
     /parameter_events [rcl_interfaces/msg/ParameterEvent]
     /rosout [rcl_interfaces/msg/Log]
 
-    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
+    ubuntu@cc187:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716860695
@@ -412,7 +225,7 @@ Screen output.
     - 0.0
     - 0.009999999776482582
     ...
-    ubuntu@robot-pc:~$ ros2 topic hz /imu/data
+    ubuntu@cc187:~$ ros2 topic hz /imu/data
     average rate: 49.999
         min: 0.019s max: 0.023s std dev: 0.00095s window: 51
     average rate: 49.951
@@ -424,7 +237,7 @@ As we didn't connect an IMU to the esp32 yet, the IMU reading x,y,z,w will be al
 
     cd linorobot2_hardware/firmware
     pio run -e esp32 -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 -b 1500000
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
 ### esp32 with micro-ROS wifi transport
 
@@ -454,35 +267,13 @@ After upload and reset, it will try to connect to the wifi and micro-ROS agent. 
 
 ## Connect the IMU and test_sensors
 
-Uncomment the IMU driver in your robot configuration header (e.g. `#define USE_BNO085_IMU`, `#define USE_LSM6DSOX_IMU` or `#define USE_ICM20948_IMU` in `config/custom/pico_config.h`). Prefer a modern low-noise IMU — see [Choosing an IMU](#inertial-measurement-unit-imu); the legacy MPU-6050 / MPU-9250 drift enough to corrupt SLAM maps.
+Uncomment the IMU you will use to enable the IMU driver, eg. "#define USE_MPU6050_IMU" for MPU6050, in the configuration file you will use, eg. config/custom/pico_config.h.
 
-### 📐 I2C Wiring & Pull-up Circuit Schematic
+Connect VCC,GND,SCL,SDA on the MPU6050 (GY521) to VSYS(5V),GND,5,4 on the pico module. Add a 2K resistor between SCL and 3V3. Add another 2K resistor between SDA and 3V3.
 
-Connect the IMU breakout board (GY-521 MPU6050, BNO085, or MPU9250) to your microcontroller using proper I2C bus wiring with external 2.2kΩ–4.7kΩ pull-up resistors to the **3.3V** rail:
+[I2C Bus Pullup Resistor Calculation](https://www.ti.com/lit/an/slva689/slva689.pdf) Most i2c sensor modules have on-board i2c pullup resistors of 10K Ohm. When there are more than three i2c sensors on an i2c bus, some of the pullup resistors need to be adjusted.
 
-```
-                          +3.3V Rail
-                              │
-                    ┌─────────┴─────────┐
-                    │                   │
-                  [2.2kΩ]             [2.2kΩ]
-                 Pull-up             Pull-up
-                    │                   │
-MCU I2C SCL ────────┼───────────────────┼─────────── IMU SCL
-MCU I2C SDA ────────────────────────────┼─────────── IMU SDA
-MCU 3.3V / VSYS ──────────────────────────────────── IMU VCC
-MCU GND ──────────────────────────────────────────── IMU GND
-```
-
-| MCU Pin (Pico / ESP32) | IMU Module Pin | Recommended Pull-Up | Notes |
-| :--- | :--- | :--- | :--- |
-| **3.3V** (or VSYS for 5V LDO) | **VCC** | — | GY-521 has on-board 3.3V LDO regulator |
-| **GND** | **GND** | — | Common ground |
-| **SCL** (Pico GP5 / ESP32 GP22) | **SCL** | 2.2kΩ to 3.3V | Clock line (avoid long flying wires) |
-| **SDA** (Pico GP4 / ESP32 GP21) | **SDA** | 2.2kΩ to 3.3V | Data line |
-
-> [!TIP]
-> **Best Practice**: Always use a dedicated carrier board, protoboard, or PCB schematic rather than soldering pull-up resistors directly across microcontroller module pins. Reference: [TI Application Report: I2C Bus Pullup Resistor Calculation](https://www.ti.com/lit/an/slva689/slva689.pdf).
+![335893254-0996b23c-7b0e-492e-a576-f8e89f593d83](https://github.com/hippo5329/linorobot2_hardware/assets/3335/0ccc58a5-dee3-437e-8718-62501a9a93bc)
 
 ### Build and run test_sensors
 
@@ -528,11 +319,11 @@ After the IMU tests success in test_sensors, connect micro-ROS agent again and c
 
     cd linorobot2_hardware/firmware
     pio run -e pico -t upload
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0 -b 921600
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyACM0
 
 In another terminal, check /imu/data topic. In normal stand, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
 
-    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
+    ubuntu@cc187:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716918508
@@ -606,64 +397,33 @@ The configuration file is selected with platformio [env]. eg, "pio run -e esp32"
 
 Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
 
-## Motor driver configuration : USE_GENERIC_2_IN_MOTOR_DRIVER (L298N / TB6612) - Recommended for Beginners
+## Motor driver configuration : USE_BTS7960_MOTOR_DRIVER - Recommended
 
-Linorobot2 supports multiple motor driver topologies depending on your motor size, current draw, and pin availability:
+- USE_GENERIC_2_IN_MOTOR_DRIVER : 2 Direction pins(INA, INB) and 1 PWM(ENABLE) pin
+- USE_GENERIC_1_IN_MOTOR_DRIVER : 1 Direction pin(INA) and 1 PWM(ENABLE) pin
+- USE_BTS7960_MOTOR_DRIVER : 2 PWM pins (INA, INB)
+- USE_ESC_MOTOR_DRIVER : 1 ESC Servo pin for brush-less motor
 
-### 1. `USE_GENERIC_2_IN_MOTOR_DRIVER` (Recommended for Beginners)
-* **Pin Configuration**: 2 Direction pins (`INA`, `INB`) + 1 PWM (`ENABLE`) pin per motor.
-* **Recommended Hardware**:
-  - **TB6612FNG (Recommended)**: High-efficiency MOSFET H-bridge (up to 15V, 1.2A continuous / 3.2A peak). Low heat dissipation, compact size, and built-in thermal shutdown. Integrated directly onto the Waveshare General Driver board.
-  - **L298N**: The classic dual full-bridge driver (up to 2A per channel). Widely available in beginner robot kits with a built-in 5V regulator to power the microcontroller.
-* **Why it is recommended for beginners**: Most affordable, plug-and-play with almost all 2WD/4WD starter chassis kits, and very forgiving with standard 12V 25GA/370 brushed gear motors.
+For brushed DC motors, USE_BTS7960_MOTOR_DRIVER, 2 PWM pins (INA, INB) is preferred to reduce the number of I/O pins used. Most full bridge motor drivers can be used in this mode with PWM/ENABLE pins pulled high.
 
-### 2. `USE_BTS7960_MOTOR_DRIVER` (For High-Power / Heavy Robots)
-* **Pin Configuration**: 2 PWM pins (`PWM_R`, `PWM_L`) and optional enable pin per motor.
-* **Recommended Hardware**: **BTS7960 / IBT-2** (up to 43A peak, 24V).
-* **Best For**: Large, heavy mobile robots (>5 kg), high-torque wheelchair motors, or high-current industrial DC motors.
+The choice of motor controller depends on battery voltage, motor current rating and robot/load weight.
 
-### 3. `USE_GENERIC_1_IN_MOTOR_DRIVER`
-* **Pin Configuration**: 1 Direction pin (`DIR`) + 1 PWM (`PWM`) pin per motor.
-* **Recommended Hardware**: **Cytron MD10C / MDD10A**, Pololu single-input drivers.
-* **Best For**: Microcontrollers with limited GPIO pins.
+- for 8.4V 2S li-ion battery - L9110 (12V 0.8A) DRV8833 (10.8V, 1A)
+- for 12.6V 3S li-ion battery - TB6612 (15V 1.2A)
+- for higher voltage, higher current - L298N AT8236 A4950 VNH5019 DRV8871 BTS7960
 
-### 4. `USE_ESC_MOTOR_DRIVER`
-* **Pin Configuration**: 1 RC PWM Servo signal pin per motor.
-* **Recommended Hardware**: Electronic Speed Controllers (ESCs) for brushless motors or continuous rotation servos.
-
-### Motor Driver Selection by Battery Voltage & Current
-
-| Battery Voltage | Recommended Driver | Motor Type |
-| :--- | :--- | :--- |
-| **7.4V (2S Li-ion)** | **TB6612FNG**, DRV8833, L9110S | Small 6V-9V brushed gear motors |
-| **11.1V - 12.6V (3S Li-ion)** | **TB6612FNG (Recommended)**, **L298N**, AT8236 | Standard 12V 25GA/370 brushed motors (<1.5A) |
-| **12V - 24V High Current** | **BTS7960 (43A)**, VNH5019, Cytron MD10C | Heavy-duty brushed DC motors (>5A) |
+L298N is bipolar device, which has higher energy loss and generates more heat. Modern MOSFET devices such as TB6612/AT8236 are preferred.
 
 For brush-less motors, ESC motor driver is often used. However, some BLDC motor controllers such as Odrive are more powerful than esp32. They should be connected to robot computer directly. There is no need for esp32 micro-ROS controller in such use cases.
 
 ## Supported sensors
 
-- IMU - **BNO085**, **LSM6DSOX**, **ICM-20948**, QMI8658 *(recommended — low drift/noise)*; GY85, MPU6050 (GY521), MPU9150, MPU9250 *(legacy — higher drift/noise, can cause SLAM errors)*.
-- magnetometer - AK09918, ICM-20948 (on-chip AK09916), QMC5883L, HMC5883L, AK8963, AK8975.
-- encoder - PCNT (hardware pulse counter on esp32), PIO on pico/pico2, interrupt driven on Teensy
+- IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, QMI8658.
+- magnetometer - HMC5883L, AK8963, AK8975, AK09918, QMC5883L.
+- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
-- ultrasonic - HC-SR04P / RCWL-1601 (3.3V native recommended)
+- ultrasonic - HC-SR04
 - lidar forwarder - ldlidar LD19/LD06/STL27L
-
-> [!WARNING]
-> **⚡ Critical Electrical Safety: 3.3V Logic Levels Required (Pico & ESP32 Are NOT 5V Tolerant)**
->
-> Modern microcontrollers (**Raspberry Pi Pico / Pico 2 [RP2040/RP2350]** and **ESP32 / ESP32-S3**) operate strictly at **3.3V logic levels** and are **NOT 5V tolerant**. Applying 5V directly to any GPIO pin will permanently destroy the microcontroller:
->
-> 1. **Ultrasonic Range Sensors (HC-SR04)**:
->    - **DO NOT connect regular 5V HC-SR04 sensors directly** to the microcontroller. A standard 5V HC-SR04 outputs a 5V pulse on its `ECHO` pin that will fry the GPIO.
->    - **Strongly Recommended**: Use native 3.3V-compatible sensors such as **HC-SR04P** (wide-voltage 3.3V–5V version), **RCWL-1601**, **US-100** (in 3.3V mode), or **HY-SRF05**.
->    - *If using legacy 5V-only HC-SR04*: You **MUST** install a resistor voltage divider (e.g. 1kΩ / 2kΩ) or a logic level shifter on the `ECHO` line.
->
-> 2. **Motor Wheel Encoders (Hall Effect & Optical)**:
->    - **DO NOT connect encoder VCC to 5V if the encoder output pins feed directly into the MCU**.
->    - **Strongly Recommended**: Power encoder `VCC` with **3.3V** directly from the microcontroller's 3.3V regulator output (`3V3_OUT` on Pico / `3V3` on ESP32). Almost all magnetic Hall-effect motor encoders operate reliably on 3.3V.
->    - If using 5V-only optical encoder discs, a logic level shifter is required.
 
 A simple battery voltage monitor built with resistors voltage divider and on-chip ADC is very helpful to diagnosis motors and battery issus. When motors start running, there will be a strong current which causes the battery voltage dropped. If the voltage drops too much, it might be a system problem.
 
@@ -719,19 +479,17 @@ The i/o voltage of esp32 is 3.3V. It will need a logic level converter to interf
 
 ### esp32 i/o pins assignment
 
-- **Motors**: GPIO 19, 18, 16, 17, 13, 12, 4, 23 (2 PWM / INA, INB pins per motor)
-- **Encoders**: GPIO 35, 34, 39, 36, 32, 27, 26, 25 (Hardware PCNT pulse counter)
-- **I2C**: SCL `GPIO 22`, SDA `GPIO 21` (requires 2.2kΩ pull-up to 3.3V)
-- **Battery ADC**: `GPIO 33` with resistor divider ($R_1 = 30\text{k}\Omega$, $R_2 = 7.5\text{k}\Omega$, $1000\text{pF}$ filter capacitor, $V_{ADC} \le 3.0\text{V}$ max limit; hardware DAC calibration on `GPIO 25`)
-- **Ultrasonic Sonar**: Trigger `GPIO 5`, Echo `GPIO 15`
-  - *Strapping analysis*: GPIO 5 has weak pull-up at boot (safe for Trigger output); GPIO 15 low at boot silences ROM debug log (safe for Echo input).
-  - *Voltage Safety*: Standard 5V HC-SR04 Echo outputs 5V $\to$ must use $1\text{k}\Omega / 2\text{k}\Omega$ voltage divider or 3.3V native sensor (HC-SR04P / RCWL-9610).
-- **UART0**: TXD `GPIO 1`, RXD `GPIO 3` (Baud rate: **921600**)
-- **LED**: `GPIO 2`
-- **Lidar**: `GPIO 14`
+- motor 19 18 16 17 13 12 4 23, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 35 34 39 36 32 27 26 25, power 3.3V gnd
+- i2c scl 22 sda 21, power 3.3v gnd, need 2.2k pull high to 3.3V
+- battery adc 33,  divider 12V-33k-10k-gnd (dac 25, used only during adc calibration)
+- uart0 txd 1 rxd 3
+- led 2
+- lidar 14
 
-Available I/O pins:
-- In 2WD configurations, unused motors pins (13, 12, 4, 23) and encoders pins (32, 27, 26, 25) can be repurposed for general-purpose I/O by setting unused pin defines to `-1`.
+available i/o pins,
+
+- 5 15
 
 For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 25 can be used for general purpose i/o. Just change the unused motors and encoders pin number to -1 in the configuration file.
 
@@ -787,46 +545,19 @@ There may be two USB connectors on esp32-s3 boards. Use the one marked as USB.
 - battery INA219
 - lidar 4,  add a jumper wire from LIDAR to IO4 on middle header
 
-### Raspberry Pi Pico, Pico W, Pico 2, and Pico 2 W Pinout & Wireless Routing
+### pico/pico2 i/o pins assignment
 
-All four boards (**Pico [RP2040]**, **Pico W [RP2040 + CYW43439]**, **Pico 2 [RP2350]**, and **Pico 2 W [RP2350 + CYW43439]**) share the identical physical 40-pin DIP form factor, 2.54mm pin pitch, and external pin headers:
-- **40 Total External Header Pins**: 1-to-1 drop-in electrical compatibility across the whole series.
-- **26 User-Accessible GPIO Pins**: `GP0` through `GP22`, and `GP26` through `GP28`.
-- **3 User Analog Input (ADC) Pins**: `ADC0` (`GP26`), `ADC1` (`GP27`), and `ADC2` (`GP28`).
-- **Power & Ground**: `VBUS` (Pin 40), `VSYS` (Pin 39), `3V3(OUT)` (Pin 36), `3V3_EN` (Pin 37), `AGND` (Pin 33), `ADC_VREF` (Pin 35), and 8 distributed ground (`GND`) pins.
+- motor 12 13 14 15 16 17 18 19, power 12V gnd, 2 PWM pins (INA, INB) driver
+- encoder 6 7 10 11 20 21 2 3, power 3.3V gnd, encoder pins pair must be consecutive
+- i2c0 scl 5 sda 4 default, power 3.3v gnd, need 2.2k pull high to 3.3V
+- battery 28,  divider 12V-33k-10k-gnd
+- led 25
 
-#### ⚡ Internal Chip Routing & Pin Allocation Differences
+available i/o pins,
 
-| Feature / Pin Function | Raspberry Pi Pico (RP2040) / Pico 2 (RP2350) | Raspberry Pi Pico W (RP2040W) / Pico 2 W (RP2350W) |
-| :--- | :--- | :--- |
-| **Microcontroller Core** | RP2040 (Dual Cortex-M0+) / RP2350 (Dual Cortex-M33 / Hazard3 RISC-V) | RP2040 / RP2350 with Infineon CYW43439 Wi-Fi 4 / BT 5.2 |
-| **Onboard User Status LED** | Directly connected to MCU internal pin **`GP25`** | Connected to **`WL_GPIO0`** on CYW43439 module (addressed as `LED_BUILTIN`) |
-| **`GP23` (Internal)** | User controllable / OPMODE / Power saving | Reserved: CYW43439 SPI Data / DIN / DOUT (`WL_DIN`/`DOUT`) |
-| **`GP24` (Internal)** | User controllable / VBUS voltage sensing | Reserved: CYW43439 SPI Clock (`WL_CLK`) |
-| **`GP25` (Internal)** | Connected directly to Onboard Green LED | Reserved: CYW43439 SPI Chip Select (`WL_CS`) |
-| **`GP29` (Internal)** | `ADC3` internal VSYS voltage sensing | Reserved: CYW43439 SPI CLK / Interrupt (`WL_DIO`) & internal ADC3 |
-| **Battery Monitoring ADC** | `GP26` (`ADC0`), `GP27` (`ADC1`), `GP28` (`ADC2`) | `GP26` (`ADC0`), `GP27` (`ADC1`), `GP28` (`ADC2`) (Do NOT allocate `GP29`) |
-
-#### 🛡️ Conflict-Free Smart Auto-Assign Pinout (2WD & 4WD)
-
-To maintain 100% compatibility across both wireless (`Pico W`, `Pico 2 W`) and non-wireless (`Pico`, `Pico 2`) boards, use this verified conflict-free pinout:
-
-| Function | MCU Pin (GPIO) | Target Peripheral / Signal | Wire Color / Notes |
-| :--- | :---: | :--- | :--- |
-| **Status LED** | `LED_BUILTIN` | Onboard Status LED | `GP25` (Pico/Pico 2) or `WL_GPIO0` (Pico W/Pico 2 W) |
-| **I2C SDA** | `GP0` | IMU / Magnetometer SDA | I2C0 Bus Data (Requires 2.2kΩ–4.7kΩ pullup to 3.3V) |
-| **I2C SCL** | `GP1` | IMU / Magnetometer SCL | I2C0 Bus Clock (Requires 2.2kΩ–4.7kΩ pullup to 3.3V) |
-| **Encoder 1 (M1 A/B)** | `GP2`, `GP3` | Motor 1 Quadrature Encoder | Consecutive hardware PIO encoder channels |
-| **Encoder 2 (M2 A/B)** | `GP4`, `GP5` | Motor 2 Quadrature Encoder | Consecutive hardware PIO encoder channels |
-| **Encoder 3 (M3 A/B)** | `GP6`, `GP7` | Motor 3 Quadrature Encoder (4WD) | Consecutive hardware PIO encoder channels |
-| **Encoder 4 (M4 A/B)** | `GP8`, `GP9` | Motor 4 Quadrature Encoder (4WD) | Consecutive hardware PIO encoder channels |
-| **Motor 1 Driver** | `GP10` (PWM), `GP11` (INA), `GP12` (INB) | Motor 1 Speed / Direction | 2-IN Driver (e.g. L298N, TB6612, A4950) |
-| **Motor 2 Driver** | `GP13` (PWM), `GP14` (INA), `GP15` (INB) | Motor 2 Speed / Direction | 2-IN Driver (e.g. L298N, TB6612, A4950) |
-| **Motor 3 Driver** | `GP16` (PWM), `GP17` (INA), `GP18` (INB) | Motor 3 Speed / Direction (4WD) | 2-IN Driver (e.g. L298N, TB6612, A4950) |
-| **Motor 4 Driver** | `GP19` (PWM), `GP20` (INA), `GP21` (INB) | Motor 4 Speed / Direction (4WD) | 2-IN Driver (e.g. L298N, TB6612, A4950) |
-| **Sonar Trigger** | `GP22` | HC-SR04 Trig Pin | 10µs trigger pulse |
-| **Battery Divider ADC** | `GP26` (`ADC0`) | Voltage Divider Center | 30kΩ/7.5kΩ resistor divider to battery |
-| **Sonar Echo** | `GP27` (`ADC1`/GPIO) | HC-SR04 Echo Pin | Requires 5V-to-3.3V divider before MCU pin |
+- 22 26 27
+- uart0 txd 0 rxd 1
+- uart1 txd 8 rxd 9
 
 ## Build the robot
 
@@ -994,8 +725,8 @@ Build and upload the firmware.
 
 Screen output.
 
-    ubuntu@robot-pc:~$ ros2 launch linorobot2_bringup bringup.launch.py
-    [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2024-05-28-10-22-38-917812-robot-pc-170377
+    ubuntu@cc187:~$ ros2 launch linorobot2_bringup bringup.launch.py
+    [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2024-05-28-10-22-38-917812-cc187-170377
     [INFO] [launch]: Default logging verbosity is set to INFO
     [INFO] [ekf_node-1]: process started with pid [170379]
     [INFO] [micro_ros_agent-2]: process started with pid [170381]
@@ -1062,7 +793,7 @@ The bringup launch will pause and wait for initial pose, which will be set by na
 
 On another terminal, check the node and topic.
 
-    ubuntu@robot-pc:~$ ros2 node list
+    ubuntu@cc187:~$ ros2 node list
     /ekf_filter_node
     /joint_state_publisher
     /ld19
@@ -1070,7 +801,7 @@ On another terminal, check the node and topic.
     /robot_state_publisher
     /transform_listener_impl_610ff0739b50
 
-    ubuntu@robot-pc:~$ ros2 topic list -t
+    ubuntu@cc187:~$ ros2 topic list -t
     /battery [sensor_msgs/msg/BatteryState]
     /cmd_vel [geometry_msgs/msg/Twist]
     /diagnostics [diagnostic_msgs/msg/DiagnosticArray]
@@ -1088,7 +819,7 @@ On another terminal, check the node and topic.
 
 Check /imu/data. linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero. If you have a magnetometer, check /imu/data_raw instead of /imu/data. Then check the /imu/mag, magnetic_field should be in the range of +0.00005 ~ -0.00005 (Tesla), and the Madgwick filtered /imu/data.
 
-    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
+    ubuntu@cc187:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716918508
@@ -1141,7 +872,7 @@ Check /imu/data. linear_acceleration x,y,z should close to 0,0,9.8. angular_velo
 
 Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should close to 0,0,0,1. pose.position, twist.linear and twist.angular should be all zero. The /odom will change when the robot moves.
 
-    ubuntu@robot-pc:~$ ros2 topic echo /odom
+    ubuntu@cc187:~$ ros2 topic echo /odom
     header:
     stamp:
         sec: 1716918599
@@ -1247,7 +978,7 @@ Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should 
 
 Check /joint_states. There should be left_wheel_joint and right_wheel_joint. There will be no changes in position. You will notice that the wheels do not rotate on RVIZ when the robot moves, because the robot does not send joint updates (not implemented). In simulation, the wheeels rotate becuase Gazebo generates the tf.
 
-    ubuntu@robot-pc:~$ ros2 topic echo /joint_states
+    ubuntu@cc187:~$ ros2 topic echo /joint_states
     header:
     stamp:
         sec: 1716920212
@@ -1265,7 +996,7 @@ Check /joint_states. There should be left_wheel_joint and right_wheel_joint. The
 
 Check the rate of topic. /imu/data should be close to 50. /odom should be close to 50. /joint_states should be close to 10. /scan should be close to 10 (depend on lidar).
 
-    ubuntu@robot-pc:~$ ros2 topic hz /imu/data
+    ubuntu@cc187:~$ ros2 topic hz /imu/data
     average rate: 49.911
         min: 0.017s max: 0.023s std dev: 0.00086s window: 51
     average rate: 50.011
@@ -1273,7 +1004,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 50.007
         min: 0.017s max: 0.023s std dev: 0.00084s window: 153
 
-    ubuntu@robot-pc:~$ ros2 topic hz /odom
+    ubuntu@cc187:~$ ros2 topic hz /odom
     average rate: 47.124
         min: 0.020s max: 0.040s std dev: 0.00480s window: 49
     average rate: 47.552
@@ -1281,7 +1012,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 48.027
         min: 0.020s max: 0.040s std dev: 0.00397s window: 146
 
-    ubuntu@robot-pc:~$ ros2 topic hz /joint_states
+    ubuntu@cc187:~$ ros2 topic hz /joint_states
     average rate: 9.999
         min: 0.100s max: 0.100s std dev: 0.00010s window: 12
     average rate: 9.999
@@ -1289,7 +1020,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 10.000
         min: 0.100s max: 0.100s std dev: 0.00011s window: 32
 
-    ubuntu@robot-pc:~$ ros2 topic hz /scan
+    ubuntu@cc187:~$ ros2 topic hz /scan
     average rate: 10.001
         min: 0.100s max: 0.100s std dev: 0.00011s window: 12
     average rate: 10.001
@@ -1445,7 +1176,7 @@ Set the MAG_BIAS to these values in robot configuration file. Then build and upl
 
 The purpose of the next two steps is to test your linorobot2_hardware configuration and robot hardware by running
 unmodified nav2 software launch files and configuration. While this won't be exactly correct for your robot, it will
-serve as a smoke test to show that the lower levels of your robot are working correctly before you configure the linorobot2
+serve as a smoke test to show that the lower levels of your robot are working correctly before you configure the linorobot2 
 software for your robot. You should be able to use SLAM to make a map and get the robot to navigate within the map
 using these steps.
 
@@ -1490,7 +1221,7 @@ In another terminal, start rviz.
     ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 
 Note: you may need to start rviz before you start navigation to get it to all come up properly.
-The first thing you need to do once rviz shows the map is set the 2D pose of the linorobot in the map as shown in the
+The first thing you need to do once rviz shows the map is set the 2D pose of the linorobot in the map as shown in the 
 [tutorial](https://docs.nav2.org/tutorials/docs/navigation2_on_real_turtlebot3.html#initialize-the-location-of-turtlebot-3).
 You can then set a new goal and check the robot moves to the goal.
 
@@ -1600,7 +1331,7 @@ For mecanum, set Y=X.
 Laser filters are used to remove robot body parts from the laser scan. The filters chain can be adjusted in linorobot2/linorobot2_bringup/config/laser_filter.yaml.
 You may change or add more filters in the filter chain. Check [Laser Filter wiki](http://wiki.ros.org/laser_filters).
 
-The default is a LaserScanAngularBoundsFilter with default all pass. This filter removes points in a [sensor_msgs/LaserScan](http://docs.ros.org/en/api/sensor_msgs/html/msg/LaserScan.html) that are outside of angular bounds set by the lower_angle and upper_angle parameters. Appropriate values for lower_angle and upper_angle vary depending on the laser sensor - some sensors report that they emit laser points from -pi to +pi, whereas the ld19 sensor reports that it emits laser points from 0 to two-pi. Echo the data on the /scan topic; the header contains the minimum and maximum angle of data emitted by the sensor. Remove data from the scan by setting the lower_angle parameter higher than angle_min and/or by setting the upper_angle parameter lower than angle_max reported by the sensor.
+The default is a LaserScanAngularBoundsFilter with default all pass. This filter removes points in a [sensor_msgs/LaserScan](http://docs.ros.org/en/api/sensor_msgs/html/msg/LaserScan.html) that are outside of angular bounds set by the lower_angle and upper_angle parameters. Appropriate values for lower_angle and upper_angle vary depending on the laser sensor - some sensors report that they emit laser points from -pi to +pi, whereas the ld19 sensor reports that it emits laser points from 0 to two-pi. Echo the data on the /scan topic; the header contains the minimum and maximum angle of data emitted by the sensor. Remove data from the scan by setting the lower_angle parameter higher than angle_min and/or by setting the upper_angle parameter lower than angle_max reported by the sensor. 
 
 The default parameters, which should pass all data regardless of sensor type, are:
 
@@ -1717,24 +1448,6 @@ Build the firmware with jazzy setting. It will work with micro-ROS agent on Foxy
 BTW, you can not execute commands with cut-and-paste in ubuntu 20.04 terminal. You will need to save the commands as a script and run the script. Otherwise, some commands will not be executed.
 
 ## Custom configuration file - Recommended
-
-### AI-Assisted Robot Configuration Engine (Recommended)
-
-Instead of editing C++ configuration headers and PlatformIO environments by hand, use the automated **[[AI Robot Configuration Engine|Robot-Config-Engine-Tutorial]]** (`tools/robot_config_engine/`).
-
-You can configure your robot via:
-- **🌐 Interactive Web UI** (`tools/robot_config_engine/web/`): 100% client-side visual configurator with real-time kinematics HUD, electrical safety inspector, smart MCU pin auto-allocator, and multi-artifact code generator.
-- **💻 Python CLI Engine** (`tools/robot_config_engine/generate_config.py`): Automated command-line validator and code generator from JSON specifications.
-
-The engine automatically:
-- Validates pin allocations and blocks duplicate assignments, ESP32 input-only GPIOs, SPI flash pins, and RP2040 ADC bounds.
-- Computes kinematics, wheel circumferences, maximum linear/angular velocities (with 85% PID headroom), and ticks per meter.
-- Generates production-ready `config/custom/<robot>_config.h`, `firmware/platformio.ini` environments, ROS 2 `urdf/<robot>_properties.urdf.xacro`, and wiring charts.
-
-See the complete **[[AI Robot Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]** for the full Web UI guide, step-by-step instructions, and hardware specification templates.
-
-### Manual Custom Configuration
-
 
 It is recommended to create a custom configuration for each of your robots. This will minimize the future merge conflicts from the upstream. There are barriers in system configuration files to protect user configuration from maintainers configuration. User configurations should be added between these barriers. The following is a custom configuration copied from esp32 example configuration, which built with serial transport, 2WD, esp32 dev board.
 
@@ -2046,26 +1759,16 @@ The serial monitor will show the generated calibration table.
 
 ## Ultrasonic range sensor - Optional
 
-The ultrasonic range sensor can be used to provide obstacle detection when a LiDAR is not in use or for close-range blind-spot monitoring.
+The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
 
-> [!WARNING]
-> **⚡ 3.3V Voltage Warning**: Standard 5V HC-SR04 sensors output 5V on the `ECHO` pin and **will destroy 3.3V GPIOs on Pico and ESP32** if connected directly.
-> - **Recommended**: Use native 3.3V-compatible sensors like **HC-SR04P** or **RCWL-1601**.
-> - If using legacy 5V HC-SR04, connect a 1kΩ / 2kΩ resistor voltage divider to scale the `ECHO` pin signal down to ~3.3V.
+In esp32 configuration example, we use pin 5 for TRIG and pin 32 for ECHO.
 
-In the configuration header, define the trigger and echo pins:
+    #define TRIG_PIN 5 // ultrasonic sensor HC-SR04
+    #define ECHO_PIN 32
 
-```cpp
-#define USE_SONAR
-#define TRIG_PIN 5   // Ultrasonic sensor trigger output
-#define ECHO_PIN 32  // Ultrasonic sensor echo input (3.3V safe)
-```
+Echo Ultrasonic range
 
-Echo ultrasonic range topic:
-
-```bash
-ros2 topic echo /range/sonar
-```
+    ros2 topic echo /ultrasound
 
 ## PCA9685 i2c 16ch pwm controller - Optional
 
@@ -2198,7 +1901,7 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
     service udev restart
     exit
 
-    root@robot-pc:~# i2cdetect -l
+    root@cc187:~# i2cdetect -l
     i2c-0   smbus       SMBus I801 adapter at 5040          SMBus adapter
     i2c-1   i2c         i915 gmbus dpc                      I2C adapter
     i2c-2   i2c         i915 gmbus dpb                      I2C adapter
@@ -2206,7 +1909,7 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
     i2c-4   i2c         AUX A/DDI A/PHY A                   I2C adapter
     i2c-5   i2c         AUX D/DDI D/PHY D                   I2C adapter
     i2c-6   i2c         CH341 I2C USB bus 001 device 029    I2C adapter
-    root@robot-pc:~# i2cdetect -y 6
+    root@cc187:~# i2cdetect -y 6
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
     00:                         -- -- -- -- -- -- -- --
     10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
@@ -2270,32 +1973,13 @@ Constants' Meaning:
 
 #### INERTIAL MEASUREMENT UNIT (IMU)
 
-> **Choosing an IMU — pick a modern low-noise part.** The older MPU-6050 /
-> MPU-9250 / GY-85 have high gyro drift and noise; on a robot this shows up as
-> odometry/orientation drift and **SLAM map errors**. Prefer, in order:
-> 1. **BNO085 / BNO080** — best: on-chip sensor fusion (quaternion output).
-> 2. **LSM6DSOX** (ST 6-axis) or **ICM-20948** (TDK 9-axis) — low drift / low
->    noise, raw accel+gyro (host-side Madgwick filter).
-> 3. **QMI8658** — the Waveshare General Driver on-board IMU.
-> The MPU parts remain supported for existing builds but are not recommended
-> for new robots.
+- **USE_GY85_IMU** - GY-85 IMUs.
 
-- **USE_BNO085_IMU** - BNO085 / BNO080 AHRS (recommended — onboard fusion).
+- **USE_MPU6050_IMU** - MPU6060 IMUs.
 
-- **USE_LSM6DSOX_IMU** - LSM6DSOX 6-axis, low noise (recommended).
+- **USE_MPU9150_IMU** - MPU9150 IMUs.
 
-- **USE_ICM20948_IMU** - ICM-20948 9-axis, low noise (recommended); its on-chip
-  AK09916 magnetometer is enabled with **USE_ICM20948_MAG**.
-
-- **USE_QMI8658_IMU** - QMI8658 6-axis (Waveshare General Driver on-board).
-
-- **USE_GY85_IMU** - GY-85 IMUs (legacy — higher noise).
-
-- **USE_MPU6050_IMU** - MPU6050 IMUs (legacy — higher drift/noise).
-
-- **USE_MPU9150_IMU** - MPU9150 IMUs (legacy).
-
-- **USE_MPU9250_IMU** - MPU9250 IMUs (legacy).
+- **USE_MPU9250_IMU** - MPU9250 IMUs.
 
 - **USE_HMC5883L_IMU** - HMC5883L MAGs.
 
@@ -2382,7 +2066,7 @@ Wheel velocity can be computed as:
 
 - **LIDAR_RXD** - RXD pin for serial data from Lidar
 
-- **LIDAR_BAUDRATE** - Lidar serial baud rate (8N1). LDROBOT defaults: LD14 `115200`; LD06 / LD19 / LD14P / STL-06N / D300 / D500 `230400`; LD19 Plus / STL-27L `921600`
+- **LIDAR_BAUDRATE**
 
 - **LIDAR_SERVER** - Lidar server IP address, eg. { 192, 168, 1, 100 }
 
@@ -2416,58 +2100,12 @@ Wheel velocity can be computed as:
 
 - **BOARD_INIT** - board specific setup, eg I/O ports mode or extra startup delay, sleep(5)
 
----
+### 2. Hardware Pin Assignments
 
-<a id="io-pins-assignment"></a>
-## I/O Pins Assignment
+The pin number described here is the I/O pin number of esp32. It is not the pin number of the module package.
+Only modify the pin assignments under the motor driver constant that you are using ie. `#ifdef USE_BTS7960_MOTOR_DRIVER`. For teensy, you can check out PJRC's [pinout page](https://www.pjrc.com/teensy/pinout.html) for each board's pin layout.
 
-Linorobot2 hardware firmware supports flexible microcontroller pin mapping. With smart pin assignment, **Raspberry Pi Pico / Pico 2 (RP2040 / RP2350)** effortlessly supports **4WD / Mecanum Drive** with 4 independent motor drivers, 4 hardware PIO quadrature encoders, I2C IMU bus, Battery ADC, Sonar, and status LED with **zero pin conflicts**.
-
-### 1. Raspberry Pi Pico & Pico 2 (RP2040 / RP2350) Pin Matrix
-
-The RP2040 and RP2350 microcontrollers provide 26 user-accessible GPIO pins (`GP0`–`GP22` and `GP26`–`GP28`) on standard 40-pin DIP headers. All 8 encoder channels use dedicated PIO hardware state machines (`rp2040-encoder-library`), offloading pulse counting completely from the CPU.
-
-| Subsystem | Signal Name | GPIO # | Physical Pin | Description |
-| :--- | :--- | :---: | :---: | :--- |
-| **I2C Bus** | `I2C0_SDA` | **GP0** | Pin 1 | I2C Data for IMU (MPU6050, BNO085, QMI8658) & INA219 |
-| **I2C Bus** | `I2C0_SCL` | **GP1** | Pin 2 | I2C Clock for IMU & INA219 |
-| **Motor 1 Encoder** | `MOTOR1_ENCODER_A` | **GP2** | Pin 4 | Front Left / Left — PIO Quadrature Phase A |
-| **Motor 1 Encoder** | `MOTOR1_ENCODER_B` | **GP3** | Pin 5 | Front Left / Left — PIO Quadrature Phase B |
-| **Motor 2 Encoder** | `MOTOR2_ENCODER_A` | **GP4** | Pin 6 | Front Right / Right — PIO Quadrature Phase A |
-| **Motor 2 Encoder** | `MOTOR2_ENCODER_B` | **GP5** | Pin 7 | Front Right / Right — PIO Quadrature Phase B |
-| **Motor 3 Encoder (4WD)** | `MOTOR3_ENCODER_A` | **GP6** | Pin 9 | Rear Left — PIO Quadrature Phase A |
-| **Motor 3 Encoder (4WD)** | `MOTOR3_ENCODER_B` | **GP7** | Pin 10 | Rear Left — PIO Quadrature Phase B |
-| **Motor 4 Encoder (4WD)** | `MOTOR4_ENCODER_A` | **GP8** | Pin 11 | Rear Right — PIO Quadrature Phase A |
-| **Motor 4 Encoder (4WD)** | `MOTOR4_ENCODER_B` | **GP9** | Pin 12 | Rear Right — PIO Quadrature Phase B |
-| **Motor 1 Driver** | `MOTOR1_PWM` | **GP10** | Pin 14 | Motor 1 PWM Speed Control (Hardware PWM Slice 5A) |
-| **Motor 1 Driver** | `MOTOR1_IN_A` | **GP11** | Pin 15 | Motor 1 Direction A / Forward |
-| **Motor 1 Driver** | `MOTOR1_IN_B` | **GP12** | Pin 16 | Motor 1 Direction B / Reverse |
-| **Motor 2 Driver** | `MOTOR2_PWM` | **GP13** | Pin 17 | Motor 2 PWM Speed Control (Hardware PWM Slice 6B) |
-| **Motor 2 Driver** | `MOTOR2_IN_A` | **GP14** | Pin 19 | Motor 2 Direction A / Forward |
-| **Motor 2 Driver** | `MOTOR2_IN_B` | **GP15** | Pin 20 | Motor 2 Direction B / Reverse |
-| **Motor 3 Driver (4WD)** | `MOTOR3_PWM` | **GP16** | Pin 21 | Motor 3 PWM Speed Control (Hardware PWM Slice 0A) |
-| **Motor 3 Driver (4WD)** | `MOTOR3_IN_A` | **GP17** | Pin 22 | Motor 3 Direction A / Forward |
-| **Motor 3 Driver (4WD)** | `MOTOR3_IN_B` | **GP18** | Pin 24 | Motor 3 Direction B / Reverse |
-| **Motor 4 Driver (4WD)** | `MOTOR4_PWM` | **GP19** | Pin 25 | Motor 4 PWM Speed Control (Hardware PWM Slice 1B) |
-| **Motor 4 Driver (4WD)** | `MOTOR4_IN_A` | **GP20** | Pin 26 | Motor 4 Direction A / Forward |
-| **Motor 4 Driver (4WD)** | `MOTOR4_IN_B` | **GP21** | Pin 27 | Motor 4 Direction B / Reverse |
-| **Ultrasonic Range** | `TRIG_PIN` | **GP22** | Pin 29 | HC-SR04 Trigger Pulse Output |
-| **Status Indicator** | `LED_PIN` | **GP25** | Internal | Built-in Status LED (*Pico/Pico 2: GP25; Pico W/Pico 2 W: Pin 32 / CYW43*) |
-| **Battery ADC** | `BATTERY_PIN` | **GP26** | Pin 31 | Hardware ADC0 (0–3.3V from 4:1 voltage divider) |
-| **Ultrasonic Range** | `ECHO_PIN` | **GP27** | Pin 32 | HC-SR04 Echo Input (*requires 3.3V divider*) |
-
-> [!TIP]
-> For **2WD Differential Drive robots**, Motor 3 and Motor 4 pins are automatically set to `-1` (disabled), freeing `GP6`, `GP7`, `GP8`, `GP9`, `GP16`, `GP17`, `GP18`, `GP19`, `GP20`, `GP21` for auxiliary sensors, servos, or lighting.
-
-### 2. Hardware Pin Assignments Guide
-
-When wiring your robot, ensure that:
-1. `MOTORX_PWM` pins connect to PWM-capable pins on your microcontroller.
-2. `SDA` and `SCL` pins are reserved exclusively for the I2C bus and pulled up to 3.3V with 4.7kΩ resistors (usually integrated on sensor breakout boards).
-3. On ESP32, avoid using input-only pins (`GPIO 34`, `35`, `36`, `39`) for motor outputs or PWM.
-4. On Pico W / Pico 2 W, `GP25` is used for SPI WiFi communication and is not exposed as a standard GPIO.
-
-You can automatically generate and validate any custom pinout using the **[[🌐 Web UI Visual Configurator|Web-UI-Tutorial]]** or the CLI tool `tools/robot_config_engine/generate_config.py`.
+The pin assignments found in lino_base_config.h are based on Linorobot's PCB board. You can wire up your electronic components based on the default pin assignments but you're also free to modify it depending on your setup. Just ensure that you're connecting MOTORX_PWM pins to a PWM enabled pin on the microcontroller and reserve SCL and SDA pins for the IMU, and pin 2 (built-in LED) for debugging.
 
     // ENCODER PINS
     #define MOTOR1_ENCODER_A 36
@@ -2534,20 +2172,67 @@ Constants' Meaning:
 
 Once the hardware is done, you can go back to [linorobot2](https://github.com/linorobot/linorobot2#urdf) package and start defining the robot's URDF.
 
-## 🛠️ Troubleshooting Guide
+## Troubleshooting Guide
 
-For complete, categorized troubleshooting steps covering micro-ROS agent connection errors, ESP32/Pico flashing recovery, strapping pin collisions, IMU calibration, and motor inversion, please visit our dedicated guide:
+### 1. One of my motor isn't spinning
 
-👉 **[🛠️ View the Dedicated Linorobot2 Troubleshooting Guide](Troubleshooting-Guide)**
+- Check if the motors are powered.
+- Check if you have bad wiring.
+- Check if you have misconfigured the motor's pin assignment in lino_base_config.h.
+- Check if you uncommented the correct motor driver (ie. `USE_GENERIC_2_IN_MOTOR_DRIVER`)
+- Check if you assigned the motor driver pins under the correct motor driver constant. For instance, if you uncommented `USE_GENERIC_2_IN_MOTOR_DRIVER`, all the pins you assigned must be inside the `ifdef USE_GENERIC_2_IN_MOTOR_DRIVER` macro.
 
----
+### 2. Wrong wheel is spinning during calibration process
 
-## 🧭 Navigation
+- Check if the motor drivers have been connected to the correct microcontroller pin.
+- Check if you have misconfigured the motor's pin assignment in lino_base_config.h.
 
-* [[Home]]
-* [[🌐 Web UI Configuration Guide|Web-UI-Tutorial]]
-* [[🛠️ Troubleshooting Guide|Troubleshooting-Guide]]
-* [[🛠️ Development Guide|Development-Guide]]
-* [[📋 Changelog|Change-Log]]
-* [[📌 Roadmap & TODO List|Roadmap-and-TODO]]
-* [[🤖 AI Configuration Engine Tutorial|Robot-Config-Engine-Tutorial]]
+### 3 One of my encoders has no reading (0 value)
+
+- Check if the encoders are powered.
+- Check if you have bad wiring.
+- Check if you have misconfigured the encoder's pin assignment in lino_base_config.h.
+
+### 4. The wheels only spin in one direction
+
+- Check if the Teensy's GND pin is connected to the motor driver's GND pin.
+
+### 5. The motor doesn't change it's direction after setting the INV to true
+
+- Check if the Teensy's GND pin is connected to the motor driver's GND pin.
+
+### 6. Nothing's printing when I run the screen app
+
+- Check if you're passing the correct serial port. Run:
+
+        ls /dev/ttyACM*
+
+    and ensure that the available serial port matches the port you're passing to the screen app.
+
+- Check if you forgot to [copy the udev rule](https://github.com/linorobot/linorobot2_hardware#3-udev-rule):
+
+        ls /etc/udev/rules.d/00-teensy.rules
+
+    Remember to restart your computer if you just copied the udev rule.
+
+### 7. The firmware was uploaded but nothing's happening
+
+- Check if you're assigning the correct Teensy board when uploading the firmware. If you're unsure which Teensy board you're using, take a look at the label on the biggest chip found in your Teensy board and compare it with the boards shown on PJRC's [website](https://www.pjrc.com/teensy/).
+
+### 8. The robot's forward motion is not straight
+
+- This happens when the target velocity is more than or equal the motor's RPM (usually happens on low RPM motors). To fix this, set the `MAX_RPM_RATIO` lower to allow the PID controller to compensate for errors.
+
+### 9. The robot rotates after braking
+
+- This happens due to the same reason as 7. When the motor hits its maximum rpm and fails to reach the target velocity, the PID controller's error continously increases. The abrupt turning motion is due to the PID controller's attempt to further compensate the accumulated error. To fix this, set the `MAX_RPM_RATIO` lower to allow the PID controller to compensate for errors while moving to avoid huge accumulative errors when the robot stops.
+
+### 10. PlatformIO stop building at "Downloading micro-ROS dev dependencies"
+
+    Configuring teensy40 with transport serial
+    Downloading micro-ROS dev dependencies
+    KeyError: '':
+    File "/home/ubuntu/.platformio/penv/lib/python3.10/site-packages/platformio/builder/main.py", line 173:
+        env.SConscript("$BUILD_SCRIPT")
+
+This happened when board_microros_distro is not correct in platformio.ini. You should source the ROS2 setup, or define "board_microros_distro = jazzy" in your board env in platformio.ini.
