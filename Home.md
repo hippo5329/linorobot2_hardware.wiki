@@ -1,6 +1,42 @@
 # linorobot2_hardware with esp32 and pico support
 
-This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds motor controller firmware for micro-controllers to control mobile robots based on micro-ROS. The esp32/esp32-s2/esp32-s3 and pico support has been merged to linorobot upstream. This fork has more drivers/features not available in the upstream yet.
+> ## Merged back into upstream
+>
+> The [hippo5329/linorobot2](https://github.com/hippo5329/linorobot2) and
+> [hippo5329/linorobot2_hardware](https://github.com/hippo5329/linorobot2_hardware) forks have
+> been **merged back into the upstream repositories**:
+>
+> - [linorobot/linorobot2](https://github.com/linorobot/linorobot2)
+> - [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware)
+>
+> Please use the **upstream repositories directly**. The `hippo5329` forks are maintained
+> **only for submitting pull requests** to upstream.
+>
+> The Robot Config Engine and the Web UI have been **retired from `linorobot2_hardware`** and
+> moved to [linorobot2-cockpit](https://github.com/hippo5329/linorobot2-cockpit).
+
+## Try linorobot2-cockpit - Recommended
+
+[linorobot2-cockpit](https://github.com/hippo5329/linorobot2-cockpit) (and its
+[Wiki](https://github.com/hippo5329/linorobot2-cockpit/wiki)) is actively maintained and brings
+major improvements over the legacy upstream workflow documented on this wiki:
+
+- **Unified configuration:** a single config drives both the ROS 2 / Nav2 stack and the
+  microcontroller firmware. No more manual editing of scattered C++ headers and YAML files.
+- **Ready to run - no compiling or building:** prebuilt multi-arch Docker images (`amd64` /
+  `arm64`, ROS 2 Jazzy, Lyrical and Rolling) and prebuilt firmware images (`esp32`, `esp32s3`,
+  `pico`, `picow`, `pico2`, `pico2w`, Arduino UNO Q) configured via an env partition.
+- **Web UI & 1-Click Bringup:** browser-based setup, auto board detection, USB and fail-closed
+  OTA flashing, calibration tools, SLAM mapping, autonomous exploration and Nav2 navigation.
+- **Realistic simulation & bare-module mode:** test the full EKF + SLAM + Nav2 stack on a bare
+  microcontroller or the built-in simulator before wiring motors or chassis hardware.
+- **Built-in safety & reference designs:** motion guard (LiDAR / boundary / battery protection),
+  battery/ADC & IMU/mag calibration, and 10 documented reference hardware designs.
+
+This repository builds motor controller firmware for micro-controllers to control mobile robots
+based on micro-ROS, originally as a fork of
+[linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) which added
+esp32/esp32-s2/esp32-s3 and pico support. All of it now lives in the upstream repositories.
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
 
@@ -43,7 +79,7 @@ Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.esp
 
 If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm) and light weight (<3Kg). Lesson learned from the smaller robot will help you with larger and more powerful robots. Since it is light weight, you won't need high power motors and battery for this first robot. If you skip this simple step, jump into your ambitious dream robot and want to success in the first try, it will only waste your time (and mine).
 
-If you have a robot computer, such as RPI4/5, you can use Pico and micro-ROS serial transport. The USB CDC /dev/ttyACM0 on Pico works better than USB serial /dev/ttyUSB0 on esp32.
+If you have a robot computer, such as Raspberry Pi 4/5, you can use Pico and micro-ROS serial transport. The USB CDC /dev/ttyACM0 on Pico works better than USB serial /dev/ttyUSB0 on esp32.
 
 If you do not have a robot computer, you can use esp32 with micro-ROS wifi transport.
 
@@ -68,7 +104,7 @@ For Mecanum drive robot
 8. Magnetometer: QMC5883L - optional
 9. Motor driver: TB6612
 
-If you use serial transport with robot computer, such as Rpi4/5 or mini PC, pico is a good alternative to teensy.
+If you use serial transport with robot computer, such as Raspberry Pi 4/5 or mini PC, pico is a good alternative to teensy.
 
 ### LD19 - Recommended
 
@@ -94,7 +130,7 @@ Follow this [guide](https://github.com/hippo5329/micro_ros_arduino_examples_plat
 
 Clone the firmware source into your working directory.
 
-    git clone https://github.com/hippo5329/linorobot2_hardware.git
+    git clone https://github.com/linorobot/linorobot2_hardware.git
 
 Try build to verify the installation.
 
@@ -148,10 +184,10 @@ After it is connected to the agent, check the topics in another terminal.
 
 Screen output.
 
-    ubuntu@cc187:~$ ros2 node list
+    ubuntu@robot-pc:~$ ros2 node list
     /pico
 
-    ubuntu@cc187:~$ ros2 node info /pico
+    ubuntu@robot-pc:~$ ros2 node info /pico
     /pico
     Subscribers:
         /cmd_vel: geometry_msgs/msg/Twist
@@ -167,7 +203,7 @@ Screen output.
 
     Action Clients:
 
-    ubuntu@cc187:~$ ros2 topic list -t
+    ubuntu@robot-pc:~$ ros2 topic list -t
     /battery [sensor_msgs/msg/BatteryState]
     /cmd_vel [geometry_msgs/msg/Twist]
     /imu/data [sensor_msgs/msg/Imu]
@@ -175,7 +211,7 @@ Screen output.
     /parameter_events [rcl_interfaces/msg/ParameterEvent]
     /rosout [rcl_interfaces/msg/Log]
 
-    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716860695
@@ -225,7 +261,7 @@ Screen output.
     - 0.0
     - 0.009999999776482582
     ...
-    ubuntu@cc187:~$ ros2 topic hz /imu/data
+    ubuntu@robot-pc:~$ ros2 topic hz /imu/data
     average rate: 49.999
         min: 0.019s max: 0.023s std dev: 0.00095s window: 51
     average rate: 49.951
@@ -261,7 +297,7 @@ After upload and reset, it will try to connect to the wifi and micro-ROS agent. 
     [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
     [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
     [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
-    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
+    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.0.2.101:47138
     [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
     [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
 
@@ -323,7 +359,7 @@ After the IMU tests success in test_sensors, connect micro-ROS agent again and c
 
 In another terminal, check /imu/data topic. In normal stand, the linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero.
 
-    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716918508
@@ -469,7 +505,7 @@ SCL -- 2K -- 3V3
 
 [ESP hardware Design Guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/index.html)
 
-The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki#pca9685-i2c-16ch-pwm-controller) can be used as pwm/output extender. But the PWM rate is limited to 1.5KHz. The default/preferred PWM frequency is 20KHz.
+The [PCA9685 i2c 16ch pwm controller](https://github.com/hippo5329/linorobot2_hardware/wiki/Home#pca9685-i2c-16ch-pwm-controller-optional) can be used as pwm/output extender. But the PWM rate is limited to 1.5KHz. The default/preferred PWM frequency is 20KHz.
 
 ## I/O pins assignment
 
@@ -685,7 +721,7 @@ Output from spinning counterclockwise and clockwise at full power,
 Install linorobot2 on the robot computer. Enter 'y' to the questions. This will create ~/linorobot2_ws workspace and install the lidar driver. Replace 2wd and ld19 with the robot_type and laser_sensor you will use. Check [linorobot2](https://github.com/linorobot/linorobot2) for complete list of lidar and depth sensors.
 
     cd /tmp
-    wget https://github.com/hippo5329/linorobot2/raw/rolling/install_linorobot2.bash
+    wget https://github.com/linorobot/linorobot2/raw/jazzy/install_linorobot2.bash
     bash install_linorobot2.bash 2wd ld19
     source ~/.bashrc
 
@@ -725,8 +761,8 @@ Build and upload the firmware.
 
 Screen output.
 
-    ubuntu@cc187:~$ ros2 launch linorobot2_bringup bringup.launch.py
-    [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2024-05-28-10-22-38-917812-cc187-170377
+    ubuntu@robot-pc:~$ ros2 launch linorobot2_bringup bringup.launch.py
+    [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2024-05-28-10-22-38-917812-robot-pc-170377
     [INFO] [launch]: Default logging verbosity is set to INFO
     [INFO] [ekf_node-1]: process started with pid [170379]
     [INFO] [micro_ros_agent-2]: process started with pid [170381]
@@ -793,7 +829,7 @@ The bringup launch will pause and wait for initial pose, which will be set by na
 
 On another terminal, check the node and topic.
 
-    ubuntu@cc187:~$ ros2 node list
+    ubuntu@robot-pc:~$ ros2 node list
     /ekf_filter_node
     /joint_state_publisher
     /ld19
@@ -801,7 +837,7 @@ On another terminal, check the node and topic.
     /robot_state_publisher
     /transform_listener_impl_610ff0739b50
 
-    ubuntu@cc187:~$ ros2 topic list -t
+    ubuntu@robot-pc:~$ ros2 topic list -t
     /battery [sensor_msgs/msg/BatteryState]
     /cmd_vel [geometry_msgs/msg/Twist]
     /diagnostics [diagnostic_msgs/msg/DiagnosticArray]
@@ -819,7 +855,7 @@ On another terminal, check the node and topic.
 
 Check /imu/data. linear_acceleration x,y,z should close to 0,0,9.8. angular_velocity x,y,z should be all zero. If you have a magnetometer, check /imu/data_raw instead of /imu/data. Then check the /imu/mag, magnetic_field should be in the range of +0.00005 ~ -0.00005 (Tesla), and the Madgwick filtered /imu/data.
 
-    ubuntu@cc187:~$ ros2 topic echo /imu/data
+    ubuntu@robot-pc:~$ ros2 topic echo /imu/data
     header:
     stamp:
         sec: 1716918508
@@ -872,7 +908,7 @@ Check /imu/data. linear_acceleration x,y,z should close to 0,0,9.8. angular_velo
 
 Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should close to 0,0,0,1. pose.position, twist.linear and twist.angular should be all zero. The /odom will change when the robot moves.
 
-    ubuntu@cc187:~$ ros2 topic echo /odom
+    ubuntu@robot-pc:~$ ros2 topic echo /odom
     header:
     stamp:
         sec: 1716918599
@@ -978,7 +1014,7 @@ Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should 
 
 Check /joint_states. There should be left_wheel_joint and right_wheel_joint. There will be no changes in position. You will notice that the wheels do not rotate on RVIZ when the robot moves, because the robot does not send joint updates (not implemented). In simulation, the wheeels rotate becuase Gazebo generates the tf.
 
-    ubuntu@cc187:~$ ros2 topic echo /joint_states
+    ubuntu@robot-pc:~$ ros2 topic echo /joint_states
     header:
     stamp:
         sec: 1716920212
@@ -996,7 +1032,7 @@ Check /joint_states. There should be left_wheel_joint and right_wheel_joint. The
 
 Check the rate of topic. /imu/data should be close to 50. /odom should be close to 50. /joint_states should be close to 10. /scan should be close to 10 (depend on lidar).
 
-    ubuntu@cc187:~$ ros2 topic hz /imu/data
+    ubuntu@robot-pc:~$ ros2 topic hz /imu/data
     average rate: 49.911
         min: 0.017s max: 0.023s std dev: 0.00086s window: 51
     average rate: 50.011
@@ -1004,7 +1040,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 50.007
         min: 0.017s max: 0.023s std dev: 0.00084s window: 153
 
-    ubuntu@cc187:~$ ros2 topic hz /odom
+    ubuntu@robot-pc:~$ ros2 topic hz /odom
     average rate: 47.124
         min: 0.020s max: 0.040s std dev: 0.00480s window: 49
     average rate: 47.552
@@ -1012,7 +1048,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 48.027
         min: 0.020s max: 0.040s std dev: 0.00397s window: 146
 
-    ubuntu@cc187:~$ ros2 topic hz /joint_states
+    ubuntu@robot-pc:~$ ros2 topic hz /joint_states
     average rate: 9.999
         min: 0.100s max: 0.100s std dev: 0.00010s window: 12
     average rate: 9.999
@@ -1020,7 +1056,7 @@ Check the rate of topic. /imu/data should be close to 50. /odom should be close 
     average rate: 10.000
         min: 0.100s max: 0.100s std dev: 0.00011s window: 32
 
-    ubuntu@cc187:~$ ros2 topic hz /scan
+    ubuntu@robot-pc:~$ ros2 topic hz /scan
     average rate: 10.001
         min: 0.100s max: 0.100s std dev: 0.00011s window: 12
     average rate: 10.001
@@ -1125,7 +1161,7 @@ You can check the joy and cmdvel topic output.
 
 ## Enable Magnetometer
 
-If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The hippo5329/linorobot2 has been updated with Madgwick filter support in the imu_tools package. You may visualize the IMU and manetometer by [enable the IMU and magetometer plug-ins](https://automaticaddison.com/how-to-publish-imu-data-using-ros-and-the-bno055-imu-sensor/) in RVIZ2.
+If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The upstream linorobot2 has been updated with Madgwick filter support in the imu_tools package. You may visualize the IMU and manetometer by [enable the IMU and magetometer plug-ins](https://automaticaddison.com/how-to-publish-imu-data-using-ros-and-the-bno055-imu-sensor/) in RVIZ2.
 
 The EKF (ekf.yaml) takes vx vy yaw of /odom/unfiltered and yaw of /imu/data to compute the /odom. The ekf filter configuration will need update to enable magnetometer, as only 'vyaw' is enabled in the default configuration. Both IMU and magnetometer must be calibrated, otherwise the robot's pose will rotate.
 
@@ -1410,27 +1446,12 @@ To get firmware updates from the repository.
     git fetch
     git rebase origin/master
 
-## Add this fork to existing linorobot/linorobot2_hardware
+## Merged back into upstream - no separate fork remote needed
 
-If you cloned linorobot/linorobot2_hardware before, you can add this fork as remote and check out.
-
-    cd linorobot2_hardware/firmware
-    # commit your previous changes
-    git add .
-    git commit -m "my lino"
-    # add this fork as remote
-    git remote add hippo https://github.com/hippo5329/linorobot2_hardware.git
-    git fetch hippo
-    git checkout -b hippo hippo/master
-
-To get firmware updates.
-
-    # save your changes
-    git add .
-    git commit -m "my changes"
-    # rebase the updates
-    git fetch hippo
-    git rebase hippo/master
+The esp32/esp32-s2/esp32-s3 and pico support from this fork has been merged into
+[linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware). If you cloned
+the upstream repository before, just pull the updates; there is no need to add the `hippo5329`
+fork as a remote anymore. The fork is kept only for submitting pull requests to upstream.
 
 ## Install linorobot2 on Ubuntu 20.04 and Foxy
 
@@ -1585,9 +1606,9 @@ Open a new terminal and run:
     fastdds discovery --server-id 0
 
 Setup clients.
-In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server. eg, 192.168.1.100
+In a new terminal, set the environment variable ROS_DISCOVERY_SERVER to the location of the discovery server. eg, 192.0.2.100
 
-    export ROS_DISCOVERY_SERVER=192.168.1.100:11811
+    export ROS_DISCOVERY_SERVER=192.0.2.100:11811
     ros2 ...
 
 But the discovery server has default filters to reduce network load. The ros2 topic commands need a super client configuration to bypass the filters. The other nodes running nav2/slam/rviz do not need to become super clinets.
@@ -1597,7 +1618,7 @@ But the discovery server has default filters to reduce network load. The ros2 to
 Change the IP 127.0.0.1 to your discovery server in the xml.
 
     <udpv4>
-        <address>127.0.0.1</address>  ==> <address>192.168.1.100</address>
+        <address>127.0.0.1</address>  ==> <address>192.0.2.100</address>
         <port>11811</port>
     </udpv4>
 
@@ -1635,9 +1656,9 @@ To view the log file of myrobot,
 
 If WIFI is setup correctly, you should see syslog messages like this
 
-    Dec 23 16:49:48 myrobot hardware initWifis ssid labwifi rssi -51 ip 192.168.1.101
+    Dec 23 16:49:48 myrobot hardware initWifis ssid labwifi rssi -51 ip 192.0.2.101
 
-Here 192.168.1.101 is the ip address of the esp32 controller.
+Here 192.0.2.101 is the ip address of the esp32 controller.
 
 ## Switch to remote upload using ArduinoOTA - Recommended for wifi transport
 
@@ -1650,7 +1671,7 @@ linorobot2_hardware/firmware/platformio.ini
     ; upload_port = /dev/ttyUSB0
     ; upload_protocol = esptool
     upload_protocol = espota
-    upload_port = 192.168.1.101
+    upload_port = 192.0.2.101
 
 Save this file. Build and upload again. Then the esp32 firmware will be updated remotely with OTA.
 
@@ -1662,10 +1683,10 @@ You will see upload command messages,
     AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
     CURRENT: upload_protocol = espota
     Uploading .pio/build/myrobot/firmware.bin
-    14:34:22 [DEBUG]: Options: {'esp_ip': '192.168.1.101', 'host_ip': '0.0.0.0', 'esp_port': 3232, 'host_port': 54252, 'auth': '', 'image': '.pio/build/myrobot/firmware.bin', 'spiffs': False, 'debug': True, 'progress': True, 'timeout': 10}
+    14:34:22 [DEBUG]: Options: {'esp_ip': '192.0.2.101', 'host_ip': '0.0.0.0', 'esp_port': 3232, 'host_port': 54252, 'auth': '', 'image': '.pio/build/myrobot/firmware.bin', 'spiffs': False, 'debug': True, 'progress': True, 'timeout': 10}
     14:34:22 [INFO]: Starting on 0.0.0.0:54252
     14:34:22 [INFO]: Upload size: 951408
-    Sending invitation to 192.168.1.101
+    Sending invitation to 192.0.2.101
     14:34:22 [INFO]: Waiting for device...
 
     Uploading: [                                                            ] 0%
@@ -1901,7 +1922,7 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
     service udev restart
     exit
 
-    root@cc187:~# i2cdetect -l
+    root@robot-pc:~# i2cdetect -l
     i2c-0   smbus       SMBus I801 adapter at 5040          SMBus adapter
     i2c-1   i2c         i915 gmbus dpc                      I2C adapter
     i2c-2   i2c         i915 gmbus dpb                      I2C adapter
@@ -1909,7 +1930,7 @@ To connect I2C devices through USB to laptop or rapi, the CH341T I2C dongle can 
     i2c-4   i2c         AUX A/DDI A/PHY A                   I2C adapter
     i2c-5   i2c         AUX D/DDI D/PHY D                   I2C adapter
     i2c-6   i2c         CH341 I2C USB bus 001 device 029    I2C adapter
-    root@cc187:~# i2cdetect -y 6
+    root@robot-pc:~# i2cdetect -y 6
         0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
     00:                         -- -- -- -- -- -- -- --
     10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
@@ -1928,7 +1949,7 @@ Assume the robot moves in plane, no up/down hill, then you need to decide the ma
 
 Docker can be used to run linorobot2. And view the webtop VNC with a browser to docker host port 3000. You might need to customize the docker/.env file.
 
-    git clone https://github.com/hippo5329/linorobot2.git
+    git clone https://github.com/linorobot/linorobot2.git
     cd linorobot2/docker
     sudo docker compose build
     sudo docker compose up -d webtop bringup navigate rviz-nav debug

@@ -1,11 +1,30 @@
 # linorobot2_hardware
 
-This is a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) project which builds firmware for micro-controllers to cotrol mobile robots based on micro ROS. The esp32 support is added to this fork. The WIFI capability of the esp32 can be used to build low-cost mobile robots with navigation control under ROS2.
+> **Merged back into upstream.** The `hippo5329/linorobot2` and `hippo5329/linorobot2_hardware`
+> forks have been merged back into the upstream repositories
+> ([linorobot/linorobot2](https://github.com/linorobot/linorobot2) and
+> [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware)).
+> Please use the **upstream repositories directly**; the `hippo5329` forks are maintained
+> **only for submitting pull requests** to upstream.
+>
+> **Try [linorobot2-cockpit](https://github.com/hippo5329/linorobot2-cockpit)** (and its
+> [Wiki](https://github.com/hippo5329/linorobot2-cockpit/wiki)): actively maintained, with a
+> unified configuration driving both the ROS 2 / Nav2 stack and the firmware, prebuilt
+> multi-arch Docker images and firmware images (no compiling), Web UI & 1-Click Bringup,
+> realistic simulation / bare-module mode, and built-in safety with 10 reference designs.
+> The Robot Config Engine and Web UI have been retired from `linorobot2_hardware` and moved
+> to linorobot2-cockpit. See the [Wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
+> for the full legacy guides.
 
-Please check the [Wiki](https://github.com/hippo5329/linorobot2_hardware/wiki) for guides and documents.
-Questions (via [Discussions](https://github.com/hippo5329/linorobot2_hardware/discussions)),
-bug reports (via [Issues](https://github.com/hippo5329/linorobot2_hardware/issues)) and
-code contributions (via [Pull requests](https://github.com/hippo5329/linorobot2_hardware/pulls)) are welcome.
+This project builds firmware for micro-controllers to control mobile robots based on micro ROS.
+It started as a fork of the [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware)
+project which added esp32 support. The WIFI capability of the esp32 can be used to build low-cost
+mobile robots with navigation control under ROS2. All of it now lives in the upstream repositories.
+
+Questions (via [Discussions](https://github.com/linorobot/linorobot2_hardware/discussions)),
+bug reports (via [Issues](https://github.com/linorobot/linorobot2_hardware/issues)) and
+code contributions (via [Pull requests](https://github.com/linorobot/linorobot2_hardware/pulls))
+to the upstream repositories are welcome.
 
 Video clip of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtube.com/watch?v=wmI4SzyXW6o)
 
@@ -18,7 +37,7 @@ Video clip of [A ROS2 robot tank built on esp32. Navigating..](https://www.youtu
 ## Supported micro-controllers
 
 - [teensy](https://www.pjrc.com/teensy/): the original micro-contoller supported in the linorobot/linorobot_hardware project. The teensy dose not support WIFI.
-- [esp32](https://en.wikipedia.org/wiki/ESP32): support added in this fork. There are many varients. The RISC-V varient esp32-c3 does not support PCNT (hardware pulse counters), which is needed for encoders. So the esp32-c3 is not recommanded.
+- [esp32](https://en.wikipedia.org/wiki/ESP32): support added in this fork, now merged into upstream. There are many varients. The RISC-V varient esp32-c3 does not support PCNT (hardware pulse counters), which is needed for encoders. So the esp32-c3 is not recommanded.
 
 Please note, the pico-w is not supported yet. I added experimental configuration and code for pico-w. But they are not tested. I am not familiar with pico-w and I don't have pico-w boards to test. The size of memory storage on the pico-w might be too low to run micro ROS WIFI transport.
 
@@ -28,7 +47,7 @@ Install [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=v
 
 Clone the source.
 
-    git clone https://github.com/hippo5329/linorobot2_hardware.git
+    git clone https://github.com/linorobot/linorobot2_hardware.git
 
 Select robot configuration (eg. *esp32tank*), build and upload.
 
@@ -121,7 +140,7 @@ Then run the agent app,
 ### 6. Clone the linorobot2_hardware source
 
     cd $HOME
-    git clone https://github.com/hippo5329/linorobot2_hardware.git
+    git clone https://github.com/linorobot/linorobot2_hardware.git
 
 In VSCOde, from the File pull-down menu, Open Folder, select the linorobot_hardware directory.
 
@@ -134,7 +153,7 @@ It is assumed that you already have ROS2 and linorobot2 package installed. If yo
 ### 2. Clone the linorobot2_hardware git repo
 
     cd $HOME
-    git clone https://github.com/hippo5329/linorobot2_hardware.git
+    git clone https://github.com/linorobot/linorobot2_hardware.git
 
 ### 3. Install PlatformIO
 
@@ -744,14 +763,14 @@ Change ini for 1st run, upoad with serial port.
 The serial will print the IP of esp32 after connected to wifi.
 
     WIFI connected
-    IP address: 192.168.1.101
+    IP address: 192.0.2.101
 
 The IP address is also displayed in the micro ros wifi agent messge.
 
     [1686587945.807239] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
     [1686587945.807411] info     | Root.cpp           | set_verbose_level        | logger setup           | verbose_level: 4
     [1686588315.310850] info     | Root.cpp           | create_client            | create                 | client_key: 0x0C7BC5A9, session_id: 0x81
-    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.168.1.101:47138
+    [1686588315.310892] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x0C7BC5A9, address: 192.0.2.101:47138
     [1686588315.327314] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x0C7BC5A9, participant_id: 0x000(1)
     [1686588315.332840] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x0C7BC5A9, topic_id: 0x000(2), participant_
 
@@ -759,7 +778,7 @@ And check the syslog.
 
     sudo cat /var/log/myrobot/hardware.log
 
-    2023-06-13T14:34:41.978640-07:00 myrobot hardware ﻿initWifis ssid SSID rssi -44 ip 192.168.1.101
+    2023-06-13T14:34:41.978640-07:00 myrobot hardware ﻿initWifis ssid SSID rssi -44 ip 192.0.2.101
     2023-06-13T14:34:44.042429-07:00 myrobot hardware ﻿setup Ready 9344
     2023-06-13T14:34:44.548896-07:00 myrobot hardware ﻿loop agent available 9852
     2023-06-13T14:34:44.549019-07:00 myrobot hardware ﻿createEntities 9852
@@ -774,7 +793,7 @@ Change ini for the second run to upload with OTA.
     ; upload_port = /dev/ttyUSB0
     ; upload_protocol = esptool
     upload_protocol = espota
-    upload_port = 192.168.1.101   <- replace with the esp32 IP address
+    upload_port = 192.0.2.101   <- replace with the esp32 IP address
     board_microros_transport = wifi
 
 Upload
@@ -783,10 +802,10 @@ Upload
     AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
     CURRENT: upload_protocol = espota
     Uploading .pio/build/myrobot/firmware.bin
-    14:34:22 [DEBUG]: Options: {'esp_ip': '192.168.1.101', 'host_ip': '0.0.0.0', 'esp_port': 3232, 'host_port': 54252, 'auth': '', 'image': '.pio/build/myrobot/firmware.bin', 'spiffs': False, 'debug': True, 'progress': True, 'timeout': 10}
+    14:34:22 [DEBUG]: Options: {'esp_ip': '192.0.2.101', 'host_ip': '0.0.0.0', 'esp_port': 3232, 'host_port': 54252, 'auth': '', 'image': '.pio/build/myrobot/firmware.bin', 'spiffs': False, 'debug': True, 'progress': True, 'timeout': 10}
     14:34:22 [INFO]: Starting on 0.0.0.0:54252
     14:34:22 [INFO]: Upload size: 951408
-    Sending invitation to 192.168.1.101
+    Sending invitation to 192.0.2.101
     14:34:22 [INFO]: Waiting for device...
 
     Uploading: [                                                            ] 0%
