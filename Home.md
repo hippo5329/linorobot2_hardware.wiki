@@ -479,13 +479,13 @@ Yahboom also sells a bundle that includes the Oradar MS200 360-degree ToF LiDAR.
 | MCU | ESP32-S3 (dual-core Xtensa, 240 MHz), 4 MB flash. The only USB port is a CP2102 bridge on UART0, so the board enumerates as /dev/ttyUSB0 |
 | Motor drivers | 4 x AT8236 dual-PWM H-bridge channels (M1A/M1B, M2A/M2B, ...; no enable pin). Configure with USE_BTS7960_MOTOR_DRIVER |
 | IMU | onboard TDK ICM-42670-P 6-axis at i2c address 0x68, 400 kHz (SDA 40, SCL 39). Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P. Enable with USE_ICM42670_IMU |
-| Encoders | 4 quadrature encoder inputs (esp32 PCNT hardware pulse counters) |
+| Encoders | 4 quadrature encoder inputs (esp32 PCNT hardware pulse counters, half-quadrature: 2 counts per cycle, so COUNTS_PER_REV is half the full-quadrature figure) |
 | Battery monitor | onboard voltage divider on ADC pin 3 (10k/3.3k, calibrated for a 2S pack; check the reading against a meter and adjust for your pack) |
 | LiDAR | header on GPIO 35 (data in) / 36: LD19 or the bundled Oradar MS200 (the MS200 sends LD19 packets). The board forwards it over UDP with USE_LIDAR_UDP |
 | Other onboard | status LED (GPIO 45), 2 servo headers, user key, boot key, buzzer |
 | Firmware | config/custom/yahboom_config.h. Build with "pio run -e yahboom" (serial) or "pio run -e yahboom_wifi" (wifi, recommended: OTA, syslog and LiDAR UDP forwarding) |
 
-Measured numbers on a 3S pack, already set in yahboom_config.h: ~177 rpm, 887 encoder counts per wheel revolution, 0.075 m effective rolling wheel diameter, wheel centres 0.205 x 0.095 m. MC200s are also sold with other gear motors (eg 120 rpm motors that count 473 and roll as 0.0814 m), so re-measure yours with test_motors and a tachometer.
+Measured numbers on a 3S pack, already set in yahboom_config.h: ~177 rpm, 444 encoder counts per wheel revolution, 0.075 m effective rolling wheel diameter, wheel centres 0.205 x 0.095 m. The 444 is a half-quadrature count: this board's ESP32-S3 PCNT counts 2 edges per encoder cycle (attachHalfQuad), while a Pico/Pico 2 PIO or a UNO Q STM32 counts all 4 (full-quadrature), so the same MC200 motor that counts ~887 on those boards counts ~444 here. MC200s are also sold with other gear motors (eg 120 rpm motors that count ~473 here and roll as 0.0814 m), so re-measure yours with test_motors and a tachometer.
 
 #### Motor wiring
 
@@ -597,7 +597,7 @@ For brush-less motors, ESC motor driver is often used. However, some BLDC motor 
 
 - IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, BNO085, QMI8658, ICM42670 (onboard the Yahboom YB-EET01 board).
 - magnetometer - HMC5883L, AK8963, AK8975, AK09918, QMC5883L.
-- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
+- encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy. The esp32 / esp32-s3 PCNT counts half-quadrature (attachHalfQuad, 2 edges per cycle), while the pico / pico2 PIO and the UNO Q (STM32) / Teensy interrupt-driven encoders count full-quadrature (4 edges per cycle), so the same motor reports half the counts per revolution on esp32 / esp32-s3
 - battery - on-chip ADC, INA219
 - ultrasonic - HC-SR04
 - lidar forwarder - ldlidar LD19/LD06/STL27L
@@ -758,7 +758,7 @@ You should test the motors and all the sensors before and after the robot hardwa
 
 Before proceeding, **ensure that your robot is elevated and the wheels aren't touching the ground**.
 
-The test_motors utility will spin the motors forward and backward alternately every 10 seconds without user intervention. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and distance to full stop. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. You should calibrate the rpm reading with a digital tachometer and adjust the COUNTS_PER_REV1..4. If you have enough space, you may put the robot on the ground to watch it spins. The test_motors utility will include the firmware/platformio.ini. There is no need to edit the test_motors/platformio.ini for your custom configuration.
+The test_motors utility will spin the motors forward and backward alternately every 10 seconds without user intervention. The motors will run one by one after power on. Then it will display the motors linear velocity, angular velocity and distance to full stop. Make sure the motors are running at the correct direction and the encoders get the correct speed reading, which is the maximum speed of the motors. You should calibrate the rpm reading with a digital tachometer and adjust the COUNTS_PER_REV1..4. COUNTS_PER_REV is the number of counts your board's encoder hardware reports per wheel revolution, so it is board-dependent: the esp32 / esp32-s3 PCNT counts half-quadrature (attachHalfQuad, 2x), while the pico / pico2 PIO and the UNO Q (STM32) / Teensy count full-quadrature (4x), and the same motor gives half the counts on esp32 / esp32-s3 (the MC200's motor: ~887 full-quadrature on a pico or UNO Q, ~444 half-quadrature on an esp32-s3; 120 rpm MC200 batches ~473). If you have enough space, you may put the robot on the ground to watch it spins. The test_motors utility will include the firmware/platformio.ini. There is no need to edit the test_motors/platformio.ini for your custom configuration.
 
 Build and upload with
 
