@@ -33,6 +33,28 @@ major improvements over the legacy upstream workflow documented on this wiki:
 - **Built-in safety & reference designs:** motion guard (LiDAR / boundary / battery protection),
   battery/ADC & IMU/mag calibration, and 10 documented reference hardware designs.
 
+---
+
+## Legacy Upstream Guide (linorobot2 & linorobot2_hardware)
+
+Everything below this point documents the **legacy manual workflow**, which uses the upstream
+[linorobot/linorobot2](https://github.com/linorobot/linorobot2) (ROS 2) and
+[linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) (firmware)
+repositories directly: PlatformIO firmware builds, manual editing of the configuration header and
+YAML files, and native ROS 2 workspaces on the robot computer. The official upstream documentation
+is at https://linorobot.github.io/linorobot2/.
+
+**Quick guide to the sections below:**
+
+- [Workflow](#workflow---recommended) - the recommended step-by-step build order
+- [Suggested robot configuration for beginners](#suggested-robot-configuration-for-beginners---recommended) - start small with the MC200 mecanum kit
+- [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) - mount the four mecanum wheels in the X pattern
+- [Install software tools](#install-software-tools) and [Install firmware source](#install-firmware-source) - PlatformIO, the firmware tree, the micro-ROS agent
+- [Test micro-ROS agent connection](#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended) and [Connect the IMU and test_sensors](#connect-the-imu-and-test_sensors) - verify the board before wiring
+- [Build the robot](#build-the-robot) and [Test the motors and sensors](#test-the-motors-and-sensors), then [Magnetometer calibration](#magnetometer-calibration)
+- [Install linorobot2](#install-linorobot2) and [Configure URDF in linorobot2](#configure-urdf-in-linorobot2) - the native ROS 2 workspace
+- [Troubleshooting Guide](#troubleshooting-guide) - common problems and fixes
+
 This repository builds motor controller firmware for micro-controllers to control mobile robots
 based on micro-ROS, originally as a fork of
 [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) which added
