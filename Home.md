@@ -245,12 +245,13 @@ As we didn't connect an IMU to the esp32 yet, the IMU reading x,y,z,w will be al
 
 ### esp32 with micro-ROS wifi transport
 
-Update the configuration file with your wifi keys and servers IP, ie IP of your laptop or robot computer.
+The esp32_wifi env builds the same esp32_config.h as the esp32 env, with the Wi-Fi build flags (USE_WIFI, USE_STAY_CONNECTED, USE_LIDAR_UDP). There is no separate esp32_wifi_config.h. Put your wifi keys and the servers IP, ie the IP of your laptop or robot computer, in config/custom/wifi_config.h, copied from the template (wifi_config.h is git-ignored, so your credentials are not pushed):
 
-linorobot2_hardware/config/custom/esp32_wifi_config.h
+    cd linorobot2_hardware/config/custom
+    cp wifi_config.h.template wifi_config.h
 
+    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL, NULL}}
     #define AGENT_IP { 192, 168, 1, 100 }  // eg IP of the desktop computer
-    #define WIFI_AP_LIST {{"WIFI_SSID", "WIFI_PASSWORD"}, {NULL}}
     #define SYSLOG_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
     #define LIDAR_SERVER { 192, 168, 1, 100 }  // eg IP of the desktop computer
 
@@ -382,23 +383,22 @@ Then move the IMU in all directions to see the messages changed as in the test_s
 
 ## Configuration examples
 
-The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory. There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
+The firmware is configured with a configuration file in the linorobot2_hardware/config/custom/ directory (the teensy base, lino_base_config.h, lives one level up in config/). There is a configuration file for each robot. The configuration file contains various C macro to define the options. The following are examples which you may use as a template to create your own.
 
 - pico_config.h - serial transport, 2WD, pico.
 - esp32_config.h - serial transport, 2WD, esp32 dev board.
-- esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board.
 - esp32s3_config.h - serial transport, 2WD, esp32-s3 dev board.
-- esp32s3_wifi_config.h - wifi transport, 2WD, esp32-s3 dev board.
 - gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
-- gendrv_wifi_config.h - wifi transport, 2WD, esp32 waveshare general driver for robots.
 - yahboom_config.h - wifi transport, mecanum 4WD, esp32-s3 [Yahboom microROS Control Board](https://category.yahboom.net/products/microros-board) (YB-EET01) all-in-one board for the MC200 mecanum kit. Build with "pio run -e yahboom" (serial) or "pio run -e yahboom_wifi" (wifi).
 - lino_base_config.h - serial transport, 2WD, teensy.
+
+The wifi transports (envs esp32_wifi, esp32s3_wifi, gendrv_wifi, yahboom_wifi, picow_wifi and pico2w_wifi) have no configuration file of their own: they build the same base .h as their serial env, with the Wi-Fi build flags (USE_WIFI, USE_STAY_CONNECTED, USE_LIDAR_UDP). Copy config/custom/wifi_config.h.template to config/custom/wifi_config.h (git-ignored) and fill in your wifi keys and the servers IP.
 
 The configuration file is selected with platformio [env]. eg, "pio run -e esp32" selects esp32_config.h and "pio run -e pico" selects pico_config.h. Use the env and configuration file which you will use for your robot. For teensy v4.1, use "pio run -e teensy41" and lino_base_config.h.
 
 **IMPORTANT NOTE**: IMU is NOT enabled in these examples
 
-Only the all-in-one boards (yahboom_config.h with USE_ICM42670_IMU, and gendrv_config.h / gendrv_wifi_config.h with USE_QMI8658_IMU; leave USE_AK09918_MAG commented out until calibrated) have an onboard IMU. The other examples do not have an IMU configured. After the initial micro-ROS agent connection test, uncomment the IMU you will use to enable the IMU driver, e.g. "#define USE_MPU6050_IMU".
+Only the all-in-one boards (yahboom_config.h with USE_ICM42670_IMU, and gendrv_config.h - envs gendrv and gendrv_wifi - with USE_QMI8658_IMU; leave USE_AK09918_MAG commented out until calibrated) have an onboard IMU. The other examples do not have an IMU configured. After the initial micro-ROS agent connection test, uncomment the IMU you will use to enable the IMU driver, e.g. "#define USE_MPU6050_IMU".
 
 ## Suggested robot configuration for beginners - Recommended
 
@@ -504,7 +504,7 @@ Before the first ground run, elevate the robot and verify every wheel with test_
 
 ### Waveshare General Driver for Robots - Alternative 2WD option
 
-[Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners and a good alternative 2WD option. It integrates the esp32, motor driver TB6612, IMU QMI8658, magnetometer AK09918, voltage/current sensor INA219, step down power regulator, serial bus servo controller and 4 pins LD19 connector. Use gendrv_wifi example configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
+[Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners and a good alternative 2WD option. It integrates the esp32, motor driver TB6612, IMU QMI8658, magnetometer AK09918, voltage/current sensor INA219, step down power regulator, serial bus servo controller and 4 pins LD19 connector. Build with the gendrv_wifi env, which uses gendrv_config.h with the Wi-Fi build flags; copy config/custom/wifi_config.h.template to wifi_config.h and update the wifi keys and agent IP. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
 
 Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf). You may use the schematic as a reference to design your esp32 controller.
 
@@ -595,7 +595,7 @@ For brush-less motors, ESC motor driver is often used. However, some BLDC motor 
 
 ## Supported sensors
 
-- IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, QMI8658, ICM42670 (onboard the Yahboom YB-EET01 board).
+- IMU - GY85, MPU6050 (GY521), MPU9150, MPU9250, BNO085, QMI8658, ICM42670 (onboard the Yahboom YB-EET01 board).
 - magnetometer - HMC5883L, AK8963, AK8975, AK09918, QMC5883L.
 - encoder - PCNT (hardware pulse counter on esp32), PIO on pico, interrupt driven on Teensy
 - battery - on-chip ADC, INA219
@@ -1906,10 +1906,12 @@ The serial monitor will show the generated calibration table.
 
 The cheap ultrasonic range sensor HC-SR04 can be used to provide limited range detection when a lidar is not in use.
 
-In esp32 configuration example, we use pin 5 for TRIG and pin 32 for ECHO.
+The configuration examples ship the ultrasonic pins commented out, with placeholder pin numbers:
 
-    #define TRIG_PIN 5 // ultrasonic sensor HC-SR04
-    #define ECHO_PIN 32
+    // #define TRIG_PIN 31 // ultrasonic sensor HC-SR04
+    // #define ECHO_PIN 32
+
+Uncomment them in your configuration file and set the TRIG and ECHO pins you wired.
 
 Echo Ultrasonic range
 
@@ -2126,7 +2128,13 @@ Constants' Meaning:
 
 - **USE_MPU9250_IMU** - MPU9250 IMUs.
 
-- **USE_HMC5883L_IMU** - HMC5883L MAGs.
+- **USE_BNO085_IMU** - BNO085 IMUs.
+
+- **USE_QMI8658_IMU** - QMI8658 IMUs, eg the one onboard the Waveshare General Driver board.
+
+- **USE_ICM42670_IMU** - ICM-42670 IMUs, eg the one onboard the Yahboom YB-EET01 board.
+
+- **USE_HMC5883L_MAG** - HMC5883L MAGs.
 
 - **USE_AK8963_MAG** - AK8963 MAGs.
 

@@ -198,13 +198,13 @@ For mecanum robots, follow the wheels' orientation below. The four wheels must b
 
 Supported Motor Drivers:
 
-- **GENERIC_2_IN_MOTOR_DRIVER** - Motor drivers that have EN (pwm) pin, and 2 direction pins (usually DIRA, DIRB pins). Example: L298 Breakout boards.
+- **USE_GENERIC_2_IN_MOTOR_DRIVER** - Motor drivers that have EN (pwm) pin, and 2 direction pins (usually DIRA, DIRB pins). Example: L298 Breakout boards.
 
-- **GENERIC_1_IN_MOTOR_DRIVER** - Motor drivers that have EN (pwm) pin, and 1 direction pin (usual DIR pin). These drivers usually have logic gates included to lessen the pins required in controlling the driver. Example: Pololu MC33926 Motor Driver Shield.
+- **USE_GENERIC_1_IN_MOTOR_DRIVER** - Motor drivers that have EN (pwm) pin, and 1 direction pin (usual DIR pin). These drivers usually have logic gates included to lessen the pins required in controlling the driver. Example: Pololu MC33926 Motor Driver Shield.
 
-- **BTS7960_MOTOR_DRIVER** - BTS7960 motor driver.
+- **USE_BTS7960_MOTOR_DRIVER** - BTS7960 motor driver.
 
-- **ESC_MOTOR_DRIVER** - Bi-directional (forward/reverse) electronic speed controllers.
+- **USE_ESC_MOTOR_DRIVER** - Bi-directional (forward/reverse) electronic speed controllers.
 
 The motor drivers are configurable from the config file, see the [wiki - Configuration details](https://github.com/hippo5329/linorobot2_hardware/wiki#configuration-details).
 
@@ -216,6 +216,9 @@ Supported IMUs:
 - **MPU6050**
 - **MPU9150**
 - **MPU9250**
+- **BNO085**
+- **QMI8658** (onboard the Waveshare General Driver board)
+- **ICM42670** (onboard the Yahboom YB-EET01 board)
 
 Supported MAGs:
 
