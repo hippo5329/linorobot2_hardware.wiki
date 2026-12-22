@@ -44,13 +44,16 @@ repositories directly: PlatformIO firmware builds, manual editing of the configu
 YAML files, and native ROS 2 workspaces on the robot computer. The official upstream documentation
 is at https://linorobot.github.io/linorobot2/.
 
+**Ready to build a robot right away?** Jump straight to the [suggested starter robot configurations](#suggested-robot-configuration-for-beginners---recommended) (MC200 + Yahboom YB-EET01, Waveshare GenDrv), listed after the configuration examples.
+
 **Quick guide to the sections below:**
 
 - [Workflow](#workflow---recommended) - the recommended step-by-step build order
-- [Suggested robot configuration for beginners](#suggested-robot-configuration-for-beginners---recommended) - start small with the MC200 mecanum kit
-- [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) - mount the four mecanum wheels in the X pattern
 - [Install software tools](#install-software-tools) and [Install firmware source](#install-firmware-source) - PlatformIO, the firmware tree, the micro-ROS agent
 - [Test micro-ROS agent connection](#test-micro-ros-agent-connection-before-wiring-and-building-the-robots---recommended) and [Connect the IMU and test_sensors](#connect-the-imu-and-test_sensors) - verify the board before wiring
+- [Configuration examples](#configuration-examples) - the firmware configuration file templates
+- [Suggested robot configuration for beginners](#suggested-robot-configuration-for-beginners---recommended) - the ready-to-build starter robots: MC200 + Yahboom YB-EET01 mecanum kit, Waveshare GenDrv 2WD
+- [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) - mount the four mecanum wheels in the X pattern
 - [Build the robot](#build-the-robot) and [Test the motors and sensors](#test-the-motors-and-sensors), then [Magnetometer calibration](#magnetometer-calibration)
 - [Install linorobot2](#install-linorobot2) and [Configure URDF in linorobot2](#configure-urdf-in-linorobot2) - the native ROS 2 workspace
 - [Troubleshooting Guide](#troubleshooting-guide) - common problems and fixes
@@ -86,180 +89,6 @@ Only esp32 and esp32-s3 are supported. Some [variants](https://docs.espressif.co
 10. Calibrate the magnetometer.
 11. Launch slam and save the map.
 12. Launch navigation with the map.
-
-## Suggested robot configuration for beginners - Recommended
-
-If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm) and light weight (<3Kg). Lesson learned from the smaller robot will help you with larger and more powerful robots. Since it is light weight, you won't need high power motors and battery for this first robot. If you skip this simple step, jump into your ambitious dream robot and want to success in the first try, it will only waste your time (and mine).
-
-**The recommended starter robot is the MC200 Mecanum chassis kit with the Yahboom YB-EET01 (ESP32-S3) microROS control board, an LD19 LiDAR (or the MS200 bundled with the board), and a 2S/3S Li-Po pack — or two 18650 cells in the kit's included 2-cell holder.** Four items and it is a ready-to-build-and-go Wi-Fi robot: with the micro-ROS wifi transport, no robot computer is required on the robot. See the [BOM](#bom-mc200--yahboom-wi-fi-robot) and [MC200 + Yahboom ESP32-S3 (YB-EET01)](#mc200--yahboom-esp32-s3-yb-eet01---recommended-starter-robot) below, and read the [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) guide before you spin the first wheel.
-
-Alternative builds:
-
-- **2WD differential drive:** esp32, or a pico, optionally on the Waveshare General Driver for Robots all-in-one board. A good, simpler first robot if you prefer 2WD. See [Waveshare General Driver for Robots - Alternative 2WD option](#waveshare-general-driver-for-robots---alternative-2wd-option).
-- **Robot computer with serial transport:** if you have a robot computer, such as Raspberry Pi 4/5, you can use a pico or an esp32 with micro-ROS serial transport. The USB CDC /dev/ttyACM0 on pico works better than USB serial /dev/ttyUSB0 on esp32.
-
-The pico family (pico, picow, pico2, pico2w) is supported over USB serial, but it is not the beginner recommendation: the MC200 + Yahboom YB-EET01 kit above needs no wiring and no robot computer. In [linorobot2-cockpit](https://github.com/hippo5329/linorobot2-cockpit) each of the four pico variants ships its own prebuilt firmware image.
-
-For differential drive robot (alternative 2WD build)
-
-1. Lidar: Ldlidar LD19
-2. Controller: pico, esp32 on Waveshare General Driver for Robots all-in-one control board
-3. Battery: 12.6V 3S Li-ion battery
-4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
-5. Robot type: 2wd
-6. Chassis: DIY or TP200 robot tank chassis. It includes two gear motors with encoders.
-
-### LD19 - Recommended
-
-A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Though the rplidar A1 is popular, the power requirement of A1 is tighter (4.9V or higher on lidar motor) and the higher sampling frequency 8KHz (compared to LD19 4.5KHz) will require higher processing load. So A1/A2 are not suggested for the starter robot.
-
-Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar.
-
-NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
-
-### MC200 + Yahboom ESP32-S3 (YB-EET01) - Recommended starter robot
-
-The [Yahboom microROS Control Board](https://category.yahboom.net/products/microros-board) ([Amazon](https://www.amazon.com/dp/B0CX3Z337D)) (YB-EET01-V2.0) is an all-in-one ESP32-S3 board designed for 4-wheel mecanum robot kits such as the MC200. Like the Waveshare General Driver for Robots, it saves the wiring work for esp32 beginners. With the micro-ROS wifi transport there is no robot computer on the robot; the USB cable is only needed for the first flash.
-
-#### BOM: MC200 + Yahboom Wi-Fi Robot
-
-A ready-to-build-and-go Wi-Fi robot takes just four items: **MC200 chassis kit + Yahboom YB-EET01 board + LD19 LiDAR (or bundled MS200) + a 2S/3S Li-Po pack (or two 18650 cells in the MC200's included 2-cell holder)**. No onboard robot computer is required: in Wi-Fi mode ROS 2 (the micro-ROS agent, SLAM and Nav2) runs on your PC, laptop or a Raspberry Pi on the same network.
-
-| # | Item | What to get |
-|---|---|---|
-| 1 | Chassis kit | [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) |
-| 2 | Controller board | [Yahboom microROS Control Board YB-EET01 V2.0, ESP32-S3](https://category.yahboom.net/products/microros-board) — [Amazon](https://www.amazon.com/dp/B0CX3Z337D) |
-| 3 | 2D 360-degree ToF LiDAR | [LDROBOT LD19](https://www.amazon.com/dp/B0B1V8D36H), or the Oradar MS200 from the Yahboom bundle |
-| 4 | Battery | A 2S (7.4 V) or 3S (11.1 V) Li-Po pack (2000-5000 mAh) plus a balance charger, or two high-drain 18650 cells in the MC200's included 2-cell holder (works out of the box as 2S; cells not included) |
-| 5 | USB-C data cable | For the initial firmware flashing and the serial console |
-| 6 | Mounting hardware | M3 standoffs, screws, a battery strap, and a riser/plate to elevate the LiDAR above the board |
-| 7 | Host computer | Any PC, laptop or Raspberry Pi on the same Wi-Fi LAN |
-
-If a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`. 3S sits near the top of the board's factory battery voltage divider; a 4S pack needs the divider resistor changed.
-
-#### What is in each package
-
-**MC200 4WD Mecanum Wheel Robot Car Chassis Kit:**
-
-- 3 mm sandblasted anodized aluminum alloy chassis plate, pre-drilled for common controller boards
-- 4 x 80 mm mecanum wheels (2 left-roller + 2 right-roller)
-- 4 x DC gear motors with hall quadrature encoders and 6-pin PH2.0 motor/encoder cables
-- 4 x motor shaft couplings/hubs and 4 x metal motor mounting brackets
-- 2-cell 18650 battery holder (cells not included)
-- screws, standoffs and a hardware pack
-
-18650 cells / Li-Po battery, controller board, and LiDAR are not included — those are separate items in the [BOM](#bom-mc200--yahboom-wi-fi-robot) above.
-
-**Yahboom microROS Control Board YB-EET01 V2.0 (ESP32-S3)** ([Yahboom product page](https://category.yahboom.net/products/microros-board), [Amazon](https://www.amazon.com/dp/B0CX3Z337D)):
-
-- YB-EET01 V2.0 ESP32-S3 control board
-- USB-C cable
-- matching PH2.0 connection cables
-- mounting standoffs and screws
-
-Yahboom also sells a bundle that includes the Oradar MS200 360-degree ToF LiDAR.
-
-#### Hardware & firmware specs
-
-| Component | Specification |
-|---|---|
-| MCU | ESP32-S3 (dual-core Xtensa, 240 MHz), 4 MB flash. The only USB port is a CP2102 bridge on UART0, so the board enumerates as /dev/ttyUSB0 |
-| Motor drivers | 4 x AT8236 dual-PWM H-bridge channels (M1A/M1B, M2A/M2B, ...; no enable pin). Configure with USE_BTS7960_MOTOR_DRIVER |
-| IMU | onboard TDK ICM-42670-P 6-axis at i2c address 0x68, 400 kHz (SDA 40, SCL 39). Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P. Enable with USE_ICM42670_IMU |
-| Encoders | 4 quadrature encoder inputs (esp32 PCNT hardware pulse counters) |
-| Battery monitor | onboard voltage divider on ADC pin 3 (10k/3.3k, calibrated for a 2S pack; check the reading against a meter and adjust for your pack) |
-| LiDAR | header on GPIO 35 (data in) / 36: LD19 or the bundled Oradar MS200 (the MS200 sends LD19 packets). The board forwards it over UDP with USE_LIDAR_UDP |
-| Other onboard | status LED (GPIO 45), 2 servo headers, user key, boot key, buzzer |
-| Firmware | config/custom/yahboom_config.h. Build with "pio run -e yahboom" (serial) or "pio run -e yahboom_wifi" (wifi, recommended: OTA, syslog and LiDAR UDP forwarding) |
-
-Measured numbers on a 3S pack, already set in yahboom_config.h: ~177 rpm, 887 encoder counts per wheel revolution, 0.075 m effective rolling wheel diameter, wheel centres 0.205 x 0.095 m. MC200s are also sold with other gear motors (eg 120 rpm motors that count 473 and roll as 0.0814 m), so re-measure yours with test_motors and a tachometer.
-
-#### Motor wiring
-
-The board labels its four motor channels M1-M4. They drive the four wheels in the linorobot2 wheel order: MOTOR1 = front-left (FL), MOTOR2 = front-right (FR), MOTOR3 = rear-left (RL), MOTOR4 = rear-right (RR). Plug each motor's cable into the port of its number.
-
-| Channel | Wheel | Motor PWM (IN_A / IN_B) | Encoder (A / B) |
-|---|---|---|---|
-| MOTOR1 | front-left (FL) | 4 / 5 | 6 / 7 |
-| MOTOR2 | front-right (FR) | 15 / 16 | 47 / 48 |
-| MOTOR3 | rear-left (RL) | 9 / 10 | 11 / 12 |
-| MOTOR4 | rear-right (RR) | 13 / 14 | 1 / 2 |
-
-Set up the wifi keys and the agent IP in config/custom/yahboom_config.h (or in an included wifi_config.h), build the yahboom_wifi env, and flash over USB for the first time. Then run the micro-ROS agent on your PC or laptop with "ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888" and the rest of the workflow below is the same as any other robot.
-
-Before the first ground run, elevate the robot and verify every wheel with test_motors. Set MOTORx_INV and MOTORx_ENCODER_INV per wheel where needed (Yahboom's own 2WD firmware inverts channel 1, so do not trust the defaults). Then check the X pattern of the rollers before you trust any strafing or rotation, see [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup).
-
-### Waveshare General Driver for Robots - Alternative 2WD option
-
-[Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners and a good alternative 2WD option. It integrates the esp32, motor driver TB6612, IMU QMI8658, magnetometer AK09918, voltage/current sensor INA219, step down power regulator, serial bus servo controller and 4 pins LD19 connector. Use gendrv_wifi example configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
-
-Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf). You may use the schematic as a reference to design your esp32 controller.
-
-![336866552-86e64e58-c6cd-4d8d-91c0-a33b931efe5b](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a252421c-b887-47af-be03-8efd393c1a57)
-
-## Mecanum X-Pattern Wheel Setup
-
-Mecanum wheels have free-spinning rollers mounted at 45 degrees to the wheel axis. The four wheels must be mounted so their rollers form an **X pattern** when seen from above: the two wheels on each diagonal carry the same roller orientation, and the two diagonals tilt opposite to each other. This is the pattern the linorobot2 mecanum kinematics assume, with the wheel order MOTOR1 = front-left (FL), MOTOR2 = front-right (FR), MOTOR3 = rear-left (RL), MOTOR4 = rear-right (RR).
-
-The `/` and `\` slashes below are the top rollers of each wheel seen from above: FL and RR tilt `\`; FR and RL tilt `/`. The diagonals FL+RR and FR+RL each form one arm of the X.
-
-```
-                -------------FRONT-------------
-
-  MOTOR1 (FL)                        MOTOR2 (FR)
-  rollers  \                         rollers  /
- +------------+                     +------------+
- |    \\\\\   |                     |    /////   |
- +------------+                     +------------+
-       \                                     /
-        \     the rollers form an X         /
-         \    diagonals: FL+RR and FR+RL   /
- +------------+                     +------------+
- |    /////   |                     |    \\\\\   |
- +------------+                     +------------+
-  rollers  /                         rollers  \
-  MOTOR3 (RL)                        MOTOR4 (RR)
-
-                -------------BACK--------------
-```
-
-Mecanum wheels are sold in left-hand and right-hand pairs. In the MC200 kit the pair for the left side mounts on FL and RL, and the pair for the right side mounts on FR and RR. If a wheel's rollers tilt the wrong way for its corner, the pattern is broken even though every wheel "looks right" on its own.
-
-### Wheel spin table
-
-Expected wheel directions for each motion, from the linorobot2 mecanum kinematics (kinematics.cpp). `+` = wheel spins forward, `-` = wheel spins backward, as seen with the motor mounted for forward drive:
-
-| Motion | MOTOR1 (FL) | MOTOR2 (FR) | MOTOR3 (RL) | MOTOR4 (RR) |
-|---|---|---|---|---|
-| forward | + | + | + | + |
-| backward | - | - | - | - |
-| strafe left | - | + | + | - |
-| strafe right | + | - | - | + |
-| rotate CCW (left) | - | + | - | + |
-| rotate CW (right) | + | - | + | - |
-
-Note the diagonal symmetry: for a rotation, the two wheels of each diagonal spin the same way and the two diagonals spin opposite to each other. That is exactly why the rollers must form an X: each wheel's rollers can only slip sideways along their own tilt, and the X tilt is what lets all four wheel forces add up into a pure rotation.
-
-You can verify the pattern on the bench before wiring anything to motion: elevate the robot, run the test_motors utility, and watch that each wheel spins the direction its channel commands. Then, on the ground with space around it, command forward, strafe left and rotate CCW with teleop and compare against the table.
-
-### Troubleshooting: the O-pattern mistake (rotation fails)
-
-The most common mecanum mounting mistake is the **O pattern**: all four wheels mounted so their rollers circle the same way when seen from above, instead of forming an X. It happens when a left-hand wheel is mounted on a right-hand corner (or vice versa), so two diagonal wheels end up tilted the wrong way.
-
-Symptoms of the O pattern:
-
-- The robot drives forward and backward, and often strafes, but **fails to rotate in place**: the wheels fight each other, the chassis squats, rocks or lifts, and the wheels slip instead of spinning.
-- Rotation commands produce no yaw, or an erratic lurch, while straight-line motion looks normal.
-
-Fix:
-
-1. Look from above and check each wheel's top-roller tilt against the X-pattern diagram. FL must match RR, and FR must match RL.
-2. Re-mount the wrongly tilted wheel(s): swap in the correct left-hand/right-hand wheel for that corner (or flip the wheel to its mirrored mount if your wheels allow it) so the rollers form an X again.
-3. Re-test forward, strafe left and rotate CCW against the spin table.
-
-If the rollers physically form a correct X but a motion goes the wrong way (eg the robot strafes right when you command left, or rotates CW when you command CCW), the mounting is not the problem: check the per-wheel MOTORx_INV and MOTORx_ENCODER_INV flags in your configuration file and re-run test_motors with the robot elevated. Do not re-mount correctly placed wheels to fix a sign problem.
-
-For navigation, remember the mecanum velocity_smoother settings in your nav2 parameters (set the Y limits equal to the X limits), as described in the [Velocity Smoother](#velocity-smoother) section below.
 
 ## Install software tools
 
@@ -570,6 +399,180 @@ The configuration file is selected with platformio [env]. eg, "pio run -e esp32"
 **IMPORTANT NOTE**: IMU is NOT enabled in these examples
 
 Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
+
+## Suggested robot configuration for beginners - Recommended
+
+If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm) and light weight (<3Kg). Lesson learned from the smaller robot will help you with larger and more powerful robots. Since it is light weight, you won't need high power motors and battery for this first robot. If you skip this simple step, jump into your ambitious dream robot and want to success in the first try, it will only waste your time (and mine).
+
+**The recommended starter robot is the MC200 Mecanum chassis kit with the Yahboom YB-EET01 (ESP32-S3) microROS control board, an LD19 LiDAR (or the MS200 bundled with the board), and a 2S/3S Li-Po pack — or two 18650 cells in the kit's included 2-cell holder.** Four items and it is a ready-to-build-and-go Wi-Fi robot: with the micro-ROS wifi transport, no robot computer is required on the robot. See the [BOM](#bom-mc200--yahboom-wi-fi-robot) and [MC200 + Yahboom ESP32-S3 (YB-EET01)](#mc200--yahboom-esp32-s3-yb-eet01---recommended-starter-robot) below, and read the [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) guide before you spin the first wheel.
+
+Alternative builds:
+
+- **2WD differential drive:** esp32, or a pico, optionally on the Waveshare General Driver for Robots all-in-one board. A good, simpler first robot if you prefer 2WD. See [Waveshare General Driver for Robots - Alternative 2WD option](#waveshare-general-driver-for-robots---alternative-2wd-option).
+- **Robot computer with serial transport:** if you have a robot computer, such as Raspberry Pi 4/5, you can use a pico or an esp32 with micro-ROS serial transport. The USB CDC /dev/ttyACM0 on pico works better than USB serial /dev/ttyUSB0 on esp32.
+
+The pico family (pico, picow, pico2, pico2w) is supported over USB serial, but it is not the beginner recommendation: the MC200 + Yahboom YB-EET01 kit above needs no wiring and no robot computer. In [linorobot2-cockpit](https://github.com/hippo5329/linorobot2-cockpit) each of the four pico variants ships its own prebuilt firmware image.
+
+For differential drive robot (alternative 2WD build)
+
+1. Lidar: Ldlidar LD19
+2. Controller: pico, esp32 on Waveshare General Driver for Robots all-in-one control board
+3. Battery: 12.6V 3S Li-ion battery
+4. Motor: 12V 150-200RPM brushed gear motor with hall encoder
+5. Robot type: 2wd
+6. Chassis: DIY or TP200 robot tank chassis. It includes two gear motors with encoders.
+
+### LD19 - Recommended
+
+A Lidar is required to run navigation and SLAM. LD19 is suggested for its ease of use, cost and performance. Though the rplidar A1 is popular, the power requirement of A1 is tighter (4.9V or higher on lidar motor) and the higher sampling frequency 8KHz (compared to LD19 4.5KHz) will require higher processing load. So A1/A2 are not suggested for the starter robot.
+
+Only LD19/LD06/STL27L are supported in my lidar wifi forwarder for esp32. The laser scan data is forwarded from esp32 to Lidar driver on host PC using UDP protocol. The ROS2 navigation/SLAM stack will run your PC. No robot computer is required on the robot. There will be fewer configuration issues. If you use the other Lidar, you will need a robot computer (such as a rpi or laptop) on the robot to connect the Lidar.
+
+NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run linorobot2.
+
+### MC200 + Yahboom ESP32-S3 (YB-EET01) - Recommended starter robot
+
+The [Yahboom microROS Control Board](https://category.yahboom.net/products/microros-board) ([Amazon](https://www.amazon.com/dp/B0CX3Z337D)) (YB-EET01-V2.0) is an all-in-one ESP32-S3 board designed for 4-wheel mecanum robot kits such as the MC200. Like the Waveshare General Driver for Robots, it saves the wiring work for esp32 beginners. With the micro-ROS wifi transport there is no robot computer on the robot; the USB cable is only needed for the first flash.
+
+#### BOM: MC200 + Yahboom Wi-Fi Robot
+
+A ready-to-build-and-go Wi-Fi robot takes just four items: **MC200 chassis kit + Yahboom YB-EET01 board + LD19 LiDAR (or bundled MS200) + a 2S/3S Li-Po pack (or two 18650 cells in the MC200's included 2-cell holder)**. No onboard robot computer is required: in Wi-Fi mode ROS 2 (the micro-ROS agent, SLAM and Nav2) runs on your PC, laptop or a Raspberry Pi on the same network.
+
+| # | Item | What to get |
+|---|---|---|
+| 1 | Chassis kit | [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) |
+| 2 | Controller board | [Yahboom microROS Control Board YB-EET01 V2.0, ESP32-S3](https://category.yahboom.net/products/microros-board) — [Amazon](https://www.amazon.com/dp/B0CX3Z337D) |
+| 3 | 2D 360-degree ToF LiDAR | [LDROBOT LD19](https://www.amazon.com/dp/B0B1V8D36H), or the Oradar MS200 from the Yahboom bundle |
+| 4 | Battery | A 2S (7.4 V) or 3S (11.1 V) Li-Po pack (2000-5000 mAh) plus a balance charger, or two high-drain 18650 cells in the MC200's included 2-cell holder (works out of the box as 2S; cells not included) |
+| 5 | USB-C data cable | For the initial firmware flashing and the serial console |
+| 6 | Mounting hardware | M3 standoffs, screws, a battery strap, and a riser/plate to elevate the LiDAR above the board |
+| 7 | Host computer | Any PC, laptop or Raspberry Pi on the same Wi-Fi LAN |
+
+If a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`. 3S sits near the top of the board's factory battery voltage divider; a 4S pack needs the divider resistor changed.
+
+#### What is in each package
+
+**MC200 4WD Mecanum Wheel Robot Car Chassis Kit:**
+
+- 3 mm sandblasted anodized aluminum alloy chassis plate, pre-drilled for common controller boards
+- 4 x 80 mm mecanum wheels (2 left-roller + 2 right-roller)
+- 4 x DC gear motors with hall quadrature encoders and 6-pin PH2.0 motor/encoder cables
+- 4 x motor shaft couplings/hubs and 4 x metal motor mounting brackets
+- 2-cell 18650 battery holder (cells not included)
+- screws, standoffs and a hardware pack
+
+18650 cells / Li-Po battery, controller board, and LiDAR are not included — those are separate items in the [BOM](#bom-mc200--yahboom-wi-fi-robot) above.
+
+**Yahboom microROS Control Board YB-EET01 V2.0 (ESP32-S3)** ([Yahboom product page](https://category.yahboom.net/products/microros-board), [Amazon](https://www.amazon.com/dp/B0CX3Z337D)):
+
+- YB-EET01 V2.0 ESP32-S3 control board
+- USB-C cable
+- matching PH2.0 connection cables
+- mounting standoffs and screws
+
+Yahboom also sells a bundle that includes the Oradar MS200 360-degree ToF LiDAR.
+
+#### Hardware & firmware specs
+
+| Component | Specification |
+|---|---|
+| MCU | ESP32-S3 (dual-core Xtensa, 240 MHz), 4 MB flash. The only USB port is a CP2102 bridge on UART0, so the board enumerates as /dev/ttyUSB0 |
+| Motor drivers | 4 x AT8236 dual-PWM H-bridge channels (M1A/M1B, M2A/M2B, ...; no enable pin). Configure with USE_BTS7960_MOTOR_DRIVER |
+| IMU | onboard TDK ICM-42670-P 6-axis at i2c address 0x68, 400 kHz (SDA 40, SCL 39). Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P. Enable with USE_ICM42670_IMU |
+| Encoders | 4 quadrature encoder inputs (esp32 PCNT hardware pulse counters) |
+| Battery monitor | onboard voltage divider on ADC pin 3 (10k/3.3k, calibrated for a 2S pack; check the reading against a meter and adjust for your pack) |
+| LiDAR | header on GPIO 35 (data in) / 36: LD19 or the bundled Oradar MS200 (the MS200 sends LD19 packets). The board forwards it over UDP with USE_LIDAR_UDP |
+| Other onboard | status LED (GPIO 45), 2 servo headers, user key, boot key, buzzer |
+| Firmware | config/custom/yahboom_config.h. Build with "pio run -e yahboom" (serial) or "pio run -e yahboom_wifi" (wifi, recommended: OTA, syslog and LiDAR UDP forwarding) |
+
+Measured numbers on a 3S pack, already set in yahboom_config.h: ~177 rpm, 887 encoder counts per wheel revolution, 0.075 m effective rolling wheel diameter, wheel centres 0.205 x 0.095 m. MC200s are also sold with other gear motors (eg 120 rpm motors that count 473 and roll as 0.0814 m), so re-measure yours with test_motors and a tachometer.
+
+#### Motor wiring
+
+The board labels its four motor channels M1-M4. They drive the four wheels in the linorobot2 wheel order: MOTOR1 = front-left (FL), MOTOR2 = front-right (FR), MOTOR3 = rear-left (RL), MOTOR4 = rear-right (RR). Plug each motor's cable into the port of its number.
+
+| Channel | Wheel | Motor PWM (IN_A / IN_B) | Encoder (A / B) |
+|---|---|---|---|
+| MOTOR1 | front-left (FL) | 4 / 5 | 6 / 7 |
+| MOTOR2 | front-right (FR) | 15 / 16 | 47 / 48 |
+| MOTOR3 | rear-left (RL) | 9 / 10 | 11 / 12 |
+| MOTOR4 | rear-right (RR) | 13 / 14 | 1 / 2 |
+
+Set up the wifi keys and the agent IP in config/custom/yahboom_config.h (or in an included wifi_config.h), build the yahboom_wifi env, and flash over USB for the first time. Then run the micro-ROS agent on your PC or laptop with "ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888" and the rest of the workflow above is the same as any other robot.
+
+Before the first ground run, elevate the robot and verify every wheel with test_motors. Set MOTORx_INV and MOTORx_ENCODER_INV per wheel where needed (Yahboom's own 2WD firmware inverts channel 1, so do not trust the defaults). Then check the X pattern of the rollers before you trust any strafing or rotation, see [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup).
+
+### Waveshare General Driver for Robots - Alternative 2WD option
+
+[Waveshare General Driver for Robots](https://www.waveshare.com/general-driver-for-robots.htm) is a nice robot control board for beginners and a good alternative 2WD option. It integrates the esp32, motor driver TB6612, IMU QMI8658, magnetometer AK09918, voltage/current sensor INA219, step down power regulator, serial bus servo controller and 4 pins LD19 connector. Use gendrv_wifi example configuration. Update the wifi keys and agent ip. Add a jumper wire from LIDAR to IO4 on the middle header. Plug and play.
+
+Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General_Driver_for_Robots) [Schematic](https://files.waveshare.com/upload/3/37/General_Driver_for_Robots.pdf). You may use the schematic as a reference to design your esp32 controller.
+
+![336866552-86e64e58-c6cd-4d8d-91c0-a33b931efe5b](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a252421c-b887-47af-be03-8efd393c1a57)
+
+## Mecanum X-Pattern Wheel Setup
+
+Mecanum wheels have free-spinning rollers mounted at 45 degrees to the wheel axis. The four wheels must be mounted so their rollers form an **X pattern** when seen from above: the two wheels on each diagonal carry the same roller orientation, and the two diagonals tilt opposite to each other. This is the pattern the linorobot2 mecanum kinematics assume, with the wheel order MOTOR1 = front-left (FL), MOTOR2 = front-right (FR), MOTOR3 = rear-left (RL), MOTOR4 = rear-right (RR).
+
+The `/` and `\` slashes below are the top rollers of each wheel seen from above: FL and RR tilt `\`; FR and RL tilt `/`. The diagonals FL+RR and FR+RL each form one arm of the X.
+
+```
+                -------------FRONT-------------
+
+  MOTOR1 (FL)                        MOTOR2 (FR)
+  rollers  \                         rollers  /
+ +------------+                     +------------+
+ |    \\\\\   |                     |    /////   |
+ +------------+                     +------------+
+       \                                     /
+        \     the rollers form an X         /
+         \    diagonals: FL+RR and FR+RL   /
+ +------------+                     +------------+
+ |    /////   |                     |    \\\\\   |
+ +------------+                     +------------+
+  rollers  /                         rollers  \
+  MOTOR3 (RL)                        MOTOR4 (RR)
+
+                -------------BACK--------------
+```
+
+Mecanum wheels are sold in left-hand and right-hand pairs. In the MC200 kit the pair for the left side mounts on FL and RL, and the pair for the right side mounts on FR and RR. If a wheel's rollers tilt the wrong way for its corner, the pattern is broken even though every wheel "looks right" on its own.
+
+### Wheel spin table
+
+Expected wheel directions for each motion, from the linorobot2 mecanum kinematics (kinematics.cpp). `+` = wheel spins forward, `-` = wheel spins backward, as seen with the motor mounted for forward drive:
+
+| Motion | MOTOR1 (FL) | MOTOR2 (FR) | MOTOR3 (RL) | MOTOR4 (RR) |
+|---|---|---|---|---|
+| forward | + | + | + | + |
+| backward | - | - | - | - |
+| strafe left | - | + | + | - |
+| strafe right | + | - | - | + |
+| rotate CCW (left) | - | + | - | + |
+| rotate CW (right) | + | - | + | - |
+
+Note the diagonal symmetry: for a rotation, the two wheels of each diagonal spin the same way and the two diagonals spin opposite to each other. That is exactly why the rollers must form an X: each wheel's rollers can only slip sideways along their own tilt, and the X tilt is what lets all four wheel forces add up into a pure rotation.
+
+You can verify the pattern on the bench before wiring anything to motion: elevate the robot, run the test_motors utility, and watch that each wheel spins the direction its channel commands. Then, on the ground with space around it, command forward, strafe left and rotate CCW with teleop and compare against the table.
+
+### Troubleshooting: the O-pattern mistake (rotation fails)
+
+The most common mecanum mounting mistake is the **O pattern**: all four wheels mounted so their rollers circle the same way when seen from above, instead of forming an X. It happens when a left-hand wheel is mounted on a right-hand corner (or vice versa), so two diagonal wheels end up tilted the wrong way.
+
+Symptoms of the O pattern:
+
+- The robot drives forward and backward, and often strafes, but **fails to rotate in place**: the wheels fight each other, the chassis squats, rocks or lifts, and the wheels slip instead of spinning.
+- Rotation commands produce no yaw, or an erratic lurch, while straight-line motion looks normal.
+
+Fix:
+
+1. Look from above and check each wheel's top-roller tilt against the X-pattern diagram. FL must match RR, and FR must match RL.
+2. Re-mount the wrongly tilted wheel(s): swap in the correct left-hand/right-hand wheel for that corner (or flip the wheel to its mirrored mount if your wheels allow it) so the rollers form an X again.
+3. Re-test forward, strafe left and rotate CCW against the spin table.
+
+If the rollers physically form a correct X but a motion goes the wrong way (eg the robot strafes right when you command left, or rotates CW when you command CCW), the mounting is not the problem: check the per-wheel MOTORx_INV and MOTORx_ENCODER_INV flags in your configuration file and re-run test_motors with the robot elevated. Do not re-mount correctly placed wheels to fix a sign problem.
+
+For navigation, remember the mecanum velocity_smoother settings in your nav2 parameters (set the Y limits equal to the X limits), as described in the [Velocity Smoother](#velocity-smoother) section below.
 
 ## Motor driver configuration : USE_BTS7960_MOTOR_DRIVER - Recommended
 
