@@ -398,7 +398,7 @@ The configuration file is selected with platformio [env]. eg, "pio run -e esp32"
 
 **IMPORTANT NOTE**: IMU is NOT enabled in these examples
 
-Only gendrv and gendrv_wifi have the IMU and magnetometer configured. The other examples do not have IMU configured. After the initial micro-ROS agent connection test, you will need to uncomment the IMU you will use to enable IMU driver. eg. "#define USE_MPU6050_IMU".
+Only the all-in-one boards (yahboom_config.h with USE_ICM42670_IMU, and gendrv_config.h / gendrv_wifi_config.h with USE_QMI8658_IMU; leave USE_AK09918_MAG commented out until calibrated) have an onboard IMU. The other examples do not have an IMU configured. After the initial micro-ROS agent connection test, uncomment the IMU you will use to enable the IMU driver, e.g. "#define USE_MPU6050_IMU".
 
 ## Suggested robot configuration for beginners - Recommended
 
