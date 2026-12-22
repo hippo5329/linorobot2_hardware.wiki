@@ -81,7 +81,8 @@ A low-cost [robot tank chassis](https://www.amazon.com/gp/product/B09KL2DP68/ref
 
 ### 3. controller board
 
-- all-in-one: eg. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is recomamnded if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
+- Recommended starter: the **MC200 Mecanum chassis kit** (plate, four gear motors with encoders, four mecanum wheels, battery) with the **Yahboom microROS Control Board (YB-EET01, ESP32-S3)** all-in-one board: four AT8236 dual-PWM motor channels with encoder inputs, an onboard ICM-42670-P IMU, a battery monitor and a LiDAR header (LD19 or the bundled Oradar MS200) are all on the board. It is supported using the *yahboom* / *yahboom_wifi* configurations. With the micro-ROS wifi transport no robot computer is needed on the robot. Mount the wheels in the X pattern, see the [Mecanum X-Pattern Wheel Setup](https://github.com/hippo5329/linorobot2_hardware/wiki/Home#mecanum-x-pattern-wheel-setup) guide in the Wiki.
+- all-in-one 2WD alternative: eg. [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an alternative 2WD option if you are new to esp32 and micro ROS. This board is supported using the *gendrv* configuration to build the firmware.
 - build-it-yourself: you may build controller on prototyping boards or design your own PCBs. This is the way for experiences designers. Please check the [esp32 pinout](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) for avaible pins. The popular esp32 modules may have 30 pins or 38 pins. Some have external WIFI antenna connectors, which will be helpful to extended ranges or when the controller is covered by metal chassis. You may create your own firmware configuration from the *esp32tank* configuration.
 
 ## Software installation on your laptop or desktop PC
@@ -199,7 +200,9 @@ WHEEL3 WHEEL4 (4WD)
 
 If you're building a 2 wheel drive robot, assign `MOTOR1` and `MOTOR2` to the left and right motors respectively.
 
-For mecanum robots, follow the wheels' orientation below.
+For 4 wheel drive and mecanum robots, the wheel order is MOTOR1 = front-left, MOTOR2 = front-right, MOTOR3 = rear-left, MOTOR4 = rear-right.
+
+For mecanum robots, follow the wheels' orientation below. The four wheels must be mounted so their rollers form an **X pattern** seen from above: FL matches RR and FR matches RL, with the two diagonals tilting opposite ways. If the robot drives and strafes but cannot rotate in place (wheels slip, chassis rocks), the wheels are mounted in the O pattern instead - see the [Mecanum X-Pattern Wheel Setup](https://github.com/hippo5329/linorobot2_hardware/wiki/Home#mecanum-x-pattern-wheel-setup) guide in the Wiki.
 
 ![mecanum_wheels_orientation](https://github.com/hippo5329/linorobot2_hardware/assets/3335/a76bf3d9-4a1a-4017-9b26-551aae2aebd6)
 
