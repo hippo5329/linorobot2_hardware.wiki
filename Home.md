@@ -58,19 +58,9 @@ is at https://linorobot.github.io/linorobot2/.
 This repository builds motor controller firmware for micro-controllers to control mobile robots
 based on micro-ROS, originally as a fork of
 [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) which added
-esp32/esp32-s2/esp32-s3 and pico support. All of it now lives in the upstream repositories.
+esp32/esp32-s3 and pico support. All of it now lives in the upstream repositories.
 
 If you are new to esp32, you may check the [guide to esp32](https://randomnerdtutorials.com/getting-started-with-esp32/).
-
-## Recommended MCU for beginners : pico2 pico
-
-Pico2/pico will be better than esp32 to replace teensy with micro-ROS serial transport. esp32 is only good for wifi transport.
-
-It is because pico2/pico use the same USB CDC device interface, /dev/ttyACM0, as teensy. There is no need to modify the linorobot2 code.
-
-While esp32 use USB Serial bridge device, /dev/ttyUSB0 such as CP2102/CH340 bridge chips, which will be confused with Lidar serial device, /dev/ttyUSBx. We need to modify the code and use by-path device names to assign serial ports.
-
-USB CDC device driver works better than USB Serial bridge device. If you will use docker, you should not use esp32.
 
 ## How it work
 
@@ -80,7 +70,7 @@ On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /o
 
 ## Supported esp32 variants
 
-Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
+Only esp32 and esp32-s3 are supported. The esp32-s2 is not supported and was never tested. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
 
 ## Workflow - Recommended
 
@@ -101,7 +91,7 @@ Only esp32 esp32-s2 and esp32-s3 are supported. Some [variants](https://docs.esp
 
 If you are new to ROS/micro-ROS, you should start from the basic. The first robot should be simple, compact (<30cm) and light weight (<3Kg). Lesson learned from the smaller robot will help you with larger and more powerful robots. Since it is light weight, you won't need high power motors and battery for this first robot. If you skip this simple step, jump into your ambitious dream robot and want to success in the first try, it will only waste your time (and mine).
 
-**The recommended starter robot is the MC200 Mecanum chassis kit with the Yahboom microROS Control Board (YB-EET01, ESP32-S3).** It is an all-in-one board like the Waveshare General Driver for Robots, but it is the board the MC200 4-wheel mecanum kits are built around: four motor channels with encoder inputs, an onboard IMU and a LiDAR header are all on the board. With the micro-ROS wifi transport, no robot computer is required on the robot. The kit itself includes everything mechanical: plate, four gear motors with encoders, four mecanum wheels and a battery. See [MC200 + Yahboom ESP32-S3 (YB-EET01)](#mc200--yahboom-esp32-s3-yb-eet01---recommended-starter-robot) below, and the [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) guide before you spin the first wheel.
+**The recommended starter robot is the MC200 Mecanum chassis kit with the Yahboom microROS Control Board (YB-EET01, ESP32-S3).** It is an all-in-one board like the Waveshare General Driver for Robots, but it is the board the MC200 4-wheel mecanum kits are built around: four motor channels with encoder inputs, an onboard IMU and a LiDAR header are all on the board. With the micro-ROS wifi transport, no robot computer is required on the robot. The chassis kit itself includes everything mechanical: plate, four gear motors with encoders and four mecanum wheels — no controller board, no battery and no LiDAR, those are separate items in the [BOM](#bom-mc200--yahboom-wi-fi-robot) below. See [MC200 + Yahboom ESP32-S3 (YB-EET01)](#mc200--yahboom-esp32-s3-yb-eet01---recommended-starter-robot) below, and the [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) guide before you spin the first wheel.
 
 Alternative builds:
 
@@ -110,12 +100,12 @@ Alternative builds:
 
 For Mecanum drive robot (recommended starter build)
 
-1. Lidar: Ldlidar LD19 (or the Oradar MS200 bundled with the Yahboom board; the MS200 sends LD19 packets, so the LD19 driver reads it)
-2. Controller: Yahboom microROS Control Board YB-EET01 (ESP32-S3) all-in-one board (recommended). pico, esp32 also work.
-3. Battery: 12.6V 3S Li-ion battery (the MC200 kit's pack)
+1. Lidar: [Ldlidar LD19](https://www.amazon.com/dp/B0B1V8D36H) (or the Oradar MS200 bundled with the Yahboom board; the MS200 sends LD19 packets, so the LD19 driver reads it)
+2. Controller: [Yahboom microROS Control Board YB-EET01 (ESP32-S3)](https://category.yahboom.net/products/microros-board) all-in-one board (recommended) — [Amazon search](https://www.amazon.com/s?k=Yahboom+MicroROS+ESP32+control+board). pico, esp32 also work.
+3. Battery: 2S (7.4V) or 3S (11.1V) Li-Po pack, 2000-5000 mAh, plus a balance charger (see the [BOM](#bom-mc200--yahboom-wi-fi-robot) below)
 4. Motor: four 25mm 12V brushed gear motors with hall encoders (included in the MC200 kit)
 5. Robot type: mecanum
-6. Chassis: MC200 Mecanum robot chassis kit. 200 x 150 mm plate, four gear motors with encoders and four 80 mm mecanum wheels. Mount the wheels in the X pattern, see [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup).
+6. Chassis: [MC200 Mecanum robot chassis kit](https://www.amazon.com/dp/B09KL37P43). 200 x 150 mm plate, four gear motors with encoders and four 80 mm mecanum wheels. Mount the wheels in the X pattern, see [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup).
 7. IMU: onboard ICM-42670-P on the Yahboom board (Yahboom's docs say QMI8658, but the V2.0 board answers as an ICM-42670-P). MPU6050 for other controllers.
 8. Magnetometer: none onboard; QMC5883L - optional
 9. Motor driver: four AT8236 dual-PWM H-bridges onboard (use the USE_BTS7960_MOTOR_DRIVER mode). TB6612 for other controllers.
@@ -139,7 +129,7 @@ NOTE: rpi 3B 3B+ 1GB does not have enough memory and speed to build and run lino
 
 ### MC200 + Yahboom ESP32-S3 (YB-EET01) - Recommended starter robot
 
-The [Yahboom microROS Control Board](https://category.yahboom.net/products/microros-board) (YB-EET01-V2.0) is an all-in-one ESP32-S3 board designed for 4-wheel mecanum robot kits such as the MC200. Like the Waveshare General Driver for Robots, it saves the wiring work for esp32 beginners: the motor drivers, encoders, IMU, battery monitor, status LED and a LiDAR header are all on the board. With the micro-ROS wifi transport there is no robot computer on the robot; the USB cable is only needed for the first flash.
+The [Yahboom microROS Control Board](https://category.yahboom.net/products/microros-board) ([Amazon search](https://www.amazon.com/s?k=Yahboom+MicroROS+ESP32+control+board)) (YB-EET01-V2.0) is an all-in-one ESP32-S3 board designed for 4-wheel mecanum robot kits such as the MC200. Like the Waveshare General Driver for Robots, it saves the wiring work for esp32 beginners: the motor drivers, encoders, IMU, battery monitor, status LED and a LiDAR header are all on the board. With the micro-ROS wifi transport there is no robot computer on the robot; the USB cable is only needed for the first flash.
 
 | Component | Specification |
 |---|---|
@@ -152,7 +142,7 @@ The [Yahboom microROS Control Board](https://category.yahboom.net/products/micro
 | Other onboard | status LED (GPIO 45), 2 servo headers, user key, boot key, buzzer |
 | Firmware | config/custom/yahboom_config.h. Build with "pio run -e yahboom" (serial) or "pio run -e yahboom_wifi" (wifi, recommended: OTA, syslog and LiDAR UDP forwarding) |
 
-The MC200 chassis kit: 200 x 150 mm plate, four 25 mm DC gear motors with hall encoders, four 80 mm mecanum wheels and a 3S battery pack. Measured numbers on a 3S pack, already set in yahboom_config.h: ~177 rpm, 887 encoder counts per wheel revolution, 0.075 m effective rolling wheel diameter, wheel centres 0.205 x 0.095 m. MC200s are also sold with other gear motors (eg 120 rpm motors that count 473 and roll as 0.0814 m), so re-measure yours with test_motors and a tachometer.
+The MC200 chassis kit ([Amazon](https://www.amazon.com/dp/B09KL37P43)): 200 x 150 mm plate, four 25 mm DC gear motors with hall encoders and four 80 mm mecanum wheels (no controller board, no battery, no LiDAR — see the [BOM](#bom-mc200--yahboom-wi-fi-robot) below). Measured numbers on a 3S pack, already set in yahboom_config.h: ~177 rpm, 887 encoder counts per wheel revolution, 0.075 m effective rolling wheel diameter, wheel centres 0.205 x 0.095 m. MC200s are also sold with other gear motors (eg 120 rpm motors that count 473 and roll as 0.0814 m), so re-measure yours with test_motors and a tachometer.
 
 The board's four motor channels drive the four wheels in the linorobot2 wheel order: MOTOR1 = front-left (FL), MOTOR2 = front-right (FR), MOTOR3 = rear-left (RL), MOTOR4 = rear-right (RR). Plug each motor's cable into the port of its number.
 
@@ -166,6 +156,42 @@ The board's four motor channels drive the four wheels in the linorobot2 wheel or
 Set up the wifi keys and the agent IP in config/custom/yahboom_config.h (or in an included wifi_config.h), build the yahboom_wifi env, and flash over USB for the first time. Then run the micro-ROS agent on your PC or laptop with "ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888" and the rest of the workflow below is the same as any other robot.
 
 Before the first ground run, elevate the robot and verify every wheel with test_motors. Set MOTORx_INV and MOTORx_ENCODER_INV per wheel where needed (Yahboom's own 2WD firmware inverts channel 1, so do not trust the defaults). Then check the X pattern of the rollers before you trust any strafing or rotation, see [Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup).
+
+### What is in each package
+
+**MC200 4WD Mecanum Wheel Robot Car Chassis Kit** ([Amazon](https://www.amazon.com/dp/B09KL37P43) — if a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`):
+
+- 3 mm sandblasted anodized aluminum alloy chassis plate, pre-drilled for common controller boards
+- 4 x 80 mm mecanum wheels (2 left-roller + 2 right-roller)
+- 4 x DC gear motors with hall quadrature encoders and 6-pin PH2.0 motor/encoder cables
+- 4 x motor shaft couplings/hubs
+- 4 x metal motor mounting brackets
+- screws, standoffs and a hardware pack
+
+No controller board, no battery, no LiDAR — those are separate items in the [BOM](#bom-mc200--yahboom-wi-fi-robot) below.
+
+**Yahboom microROS Control Board YB-EET01 V2.0 (ESP32-S3)** ([Yahboom product page](https://category.yahboom.net/products/microros-board), [Amazon search](https://www.amazon.com/s?k=Yahboom+MicroROS+ESP32+control+board)):
+
+- YB-EET01 V2.0 ESP32-S3 control board: 4 x AT8236 motor drivers with 4 x PH2.0-6P motor/encoder ports, onboard 6-axis IMU, a dedicated LiDAR UART header, 5.1 V / 5 A USB-C PD output for an optional Raspberry Pi 5, battery power/charge ports and a power switch, and a buzzer
+- USB-C cable
+- matching PH2.0 connection cables
+- mounting standoffs and screws
+
+Yahboom also sells a bundle that includes the Oradar MS200 360-degree ToF LiDAR.
+
+### BOM: MC200 + Yahboom Wi-Fi Robot
+
+Everything needed to build a complete working Wi-Fi micro-ROS robot. No onboard robot computer is required: in Wi-Fi mode ROS 2 (the micro-ROS agent, SLAM and Nav2) runs on your PC, laptop or a Raspberry Pi on the same network.
+
+| # | Item | What to get |
+|---|---|---|
+| 1 | Chassis kit | [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43). If a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`. |
+| 2 | Controller board | [Yahboom microROS Control Board YB-EET01 V2.0, ESP32-S3](https://category.yahboom.net/products/microros-board) — [Amazon search](https://www.amazon.com/s?k=Yahboom+MicroROS+ESP32+control+board) |
+| 3 | 2D 360-degree ToF LiDAR | [LDROBOT LD19](https://www.amazon.com/dp/B0B1V8D36H), or the Oradar MS200 from the Yahboom bundle. Plugs into the board's LiDAR header. |
+| 4 | Battery & charger | 2S (7.4 V) or 3S (11.1 V) Li-Po pack, 2000-5000 mAh (T-plug or XT60 with adapter), plus a compatible balance charger. Note: 3S is near the top of the factory voltage divider; 4S requires changing the divider resistor. |
+| 5 | USB-C data cable | For the initial firmware flashing and the serial console; included in most board kits. |
+| 6 | Mounting hardware | M3 brass/nylon standoffs, screws, a battery Velcro strap or zip ties, and a simple riser/plate to elevate the LiDAR above the board. |
+| 7 | Host computer | Any PC, laptop or Raspberry Pi on the same Wi-Fi LAN running ROS 2 / linorobot2-cockpit. No onboard robot computer is needed in Wi-Fi mode; an optional Raspberry Pi 5 can be mounted later. |
 
 ### Waveshare General Driver for Robots - Alternative 2WD option
 
@@ -536,8 +562,6 @@ The firmware is configured with a configuration file in the linorobot2_hardware/
 - pico_config.h - serial transport, 2WD, pico.
 - esp32_config.h - serial transport, 2WD, esp32 dev board.
 - esp32_wifi_config.h - wifi transport, 2WD, esp32 dev board.
-- esp32s2_config.h - serial transport, 2WD, esp32-s2 dev board.
-- esp32_wifi_config.h - wifi transport, 2WD, esp32-s2 dev board.
 - esp32s3_config.h - serial transport, 2WD, esp32-s3 dev board.
 - esp32s3_wifi_config.h - wifi transport, 2WD, esp32-s3 dev board.
 - gendrv_config.h - serial transport, 2WD, esp32 [waveshare general driver for robots](https://www.waveshare.com/general-driver-for-robots.htm) is an all-in-one esp32 board. It can save some work if you are new to esp32 and hardware stuff.
@@ -662,18 +686,6 @@ For 2wd configuration, unused motors pins 13 12 4 23 and encoders pins 32 27 26 
       #define MOTOR4_IN_A -1
       #define MOTOR4_IN_B -1
     #endif
-
-### [esp32-s2](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s2/hw-reference/esp32s2/user-guide-s2-devkitc-1.html) i/o pins assignment
-
-- motor 10 11 12 13 14 15 16 17, power 12V gnd, 2 PWM pins (INA, INB) driver
-- encoder 4 5 6 7 39 40 41 42, power 3.3V gnd
-- i2c scl 9 sda 8, power 3.3v gnd, need 2.2k pull high to 3.3V
-- battery adc 1,  divider 12V-33k-10k-gnd
-- uart0 txd 43 rxd 44
-- led 18
-- lidar 2
-
-There may be two USB connectors on esp32-s2 boards. Use the one marked as COM/UART.
 
 ### esp32-s3 i/o pins assignment
 
@@ -1522,19 +1534,14 @@ Odometry Message /odom/unfiltered
 
 If you install a magnetometer, you may adjust orientation_covariance in /imu/data output from madgwick filter with the orientation_stddev parameter.
 
-## USB ports on esp32-s2 and esp32-s3
+## USB ports on esp32-s3
 
-The esp32-s2 and esp32-s3 have onchip USB CDC devices, which will be faster than serial USB bridge like CP2102. They will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
+The esp32-s3 has an onchip USB CDC device, which will be faster than serial USB bridge like CP2102. It will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
 
 esp32-s3
 
 - USB - /dev/ttyACM0 default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
 - COM - /dev/ttyACM0
-
-esp32-s2
-
-- USB - /dev/ttyACM0  default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
-- COM - /dev/ttyUSB0
 
 Build flag,
 
@@ -1566,7 +1573,7 @@ To get firmware updates from the repository.
 
 ## Merged back into upstream - no separate fork remote needed
 
-The esp32/esp32-s2/esp32-s3 and pico support from this fork has been merged into
+The esp32/esp32-s3 and pico support from this fork has been merged into
 [linorobot/linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware). If you cloned
 the upstream repository before, just pull the updates; there is no need to add the `hippo5329`
 fork as a remote anymore. The fork is kept only for submitting pull requests to upstream.
@@ -2297,6 +2304,10 @@ Constants' Meaning:
 - **MOTORX_INV** - Flag used to invert the direction of the motor. More on that later.
 
 ## Parts
+
+[MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) - the recommended starter chassis. If a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`. See the [BOM](#bom-mc200--yahboom-wi-fi-robot) and [What is in each package](#what-is-in-each-package) above.
+
+[Yahboom microROS Control Board YB-EET01 V2.0 (ESP32-S3)](https://category.yahboom.net/products/microros-board) - [Amazon search](https://www.amazon.com/s?k=Yahboom+MicroROS+ESP32+control+board). Also sold by Yahboom in a bundle with the Oradar MS200 LiDAR.
 
 [Waveshare General Driver for Robot](https://www.amazon.com/gp/product/B0BTBTLNFC/ref=ppx_yo_dt_b_search_asin_title?ie=UTF8&psc=1)
 ![81NATUuUNKL _AC_SL1500_](https://github.com/hippo5329/linorobot2_hardware/assets/3335/93bdd5fb-4970-4e39-8006-daab70f26e6a)
