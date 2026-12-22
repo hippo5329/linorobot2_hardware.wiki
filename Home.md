@@ -157,15 +157,15 @@ Waveshare General Driver for Robot [Wiki](https://www.waveshare.com/wiki/General
 
 Mecanum wheels have free-spinning rollers mounted at 45 degrees to the wheel axis. The four wheels must be mounted so their rollers form an **X pattern** when seen from above: the two wheels on each diagonal carry the same roller orientation, and the two diagonals tilt opposite to each other. This is the pattern the linorobot2 mecanum kinematics assume, with the wheel order MOTOR1 = front-left (FL), MOTOR2 = front-right (FR), MOTOR3 = rear-left (RL), MOTOR4 = rear-right (RR).
 
-The `/` and `\` slashes below are the top rollers of each wheel seen from above. On the left side (FL, RL) the top rollers tilt `/`; on the right side (FR, RR) they tilt `\`. The diagonals FL+RR and FR+RL each form one arm of the X.
+The `/` and `\` slashes below are the top rollers of each wheel seen from above: FL and RR tilt `\`; FR and RL tilt `/`. The diagonals FL+RR and FR+RL each form one arm of the X.
 
 ```
                 -------------FRONT-------------
 
   MOTOR1 (FL)                        MOTOR2 (FR)
-  rollers  /                         rollers  \
+  rollers  \                         rollers  /
  +------------+                     +------------+
- |    /////   |                     |    \\\\\   |
+ |    \\\\\   |                     |    /////   |
  +------------+                     +------------+
        \                                     /
         \     the rollers form an X         /
