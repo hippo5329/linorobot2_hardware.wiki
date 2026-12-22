@@ -70,7 +70,7 @@ On the robot computer, EKF filter will fuse /odom/unfiltered and /imu/data to /o
 
 ## Supported esp32 variants
 
-Only esp32 and esp32-s3 are supported. The esp32-s2 is not supported and was never tested. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
+Only esp32 and esp32-s3 are supported. Some [variants](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32s3/hw-reference/chip-series-comparison.html), such as esp32-c3, are not supported.
 
 ## Workflow - Recommended
 
@@ -95,8 +95,10 @@ If you are new to ROS/micro-ROS, you should start from the basic. The first robo
 
 Alternative builds:
 
-- **2WD differential drive:** pico or esp32, optionally on the Waveshare General Driver for Robots all-in-one board. A good, simpler first robot if you prefer 2WD. See [Waveshare General Driver for Robots - Alternative 2WD option](#waveshare-general-driver-for-robots---alternative-2wd-option).
-- **Robot computer with serial transport:** if you have a robot computer, such as Raspberry Pi 4/5, you can use Pico and micro-ROS serial transport. The USB CDC /dev/ttyACM0 on Pico works better than USB serial /dev/ttyUSB0 on esp32. pico is a good alternative to teensy.
+- **2WD differential drive:** esp32, or a pico, optionally on the Waveshare General Driver for Robots all-in-one board. A good, simpler first robot if you prefer 2WD. See [Waveshare General Driver for Robots - Alternative 2WD option](#waveshare-general-driver-for-robots---alternative-2wd-option).
+- **Robot computer with serial transport:** if you have a robot computer, such as Raspberry Pi 4/5, you can use a pico or an esp32 with micro-ROS serial transport. The USB CDC /dev/ttyACM0 on pico works better than USB serial /dev/ttyUSB0 on esp32.
+
+The pico family (pico, picow, pico2, pico2w) is supported over USB serial, but it is not the beginner recommendation: the MC200 + Yahboom YB-EET01 kit above needs no wiring and no robot computer. In [linorobot2-cockpit](https://github.com/hippo5329/linorobot2-cockpit) each of the four pico variants ships its own prebuilt firmware image.
 
 For differential drive robot (alternative 2WD build)
 
@@ -597,7 +599,7 @@ For brush-less motors, ESC motor driver is often used. However, some BLDC motor 
 - ultrasonic - HC-SR04
 - lidar forwarder - ldlidar LD19/LD06/STL27L
 
-A simple battery voltage monitor built with resistors voltage divider and on-chip ADC is very helpful to diagnosis motors and battery issus. When motors start running, there will be a strong current which causes the battery voltage dropped. If the voltage drops too much, it might be a system problem.
+A simple battery voltage monitor built with resistors voltage divider and on-chip ADC is very helpful to diagnosis motors and battery issues. When motors start running, there will be a strong current which causes the battery voltage dropped. If the voltage drops too much, it might be a system problem.
 
 Most sensors have on board LM1117 5V to 3.3V LDO. Some don't have the LDO. Check out carefully before connecting the power. If it has the LDO, connect the VCC on the sensor module to 5V. If it does not have the LDO, connect the VCC to 3.3V.
 
@@ -609,7 +611,7 @@ The 6 pins headers on motors with encoders and the controller PCBs may have diff
 
 Most hall encoders can work with VCC = 3.3V. But some encoders output are 5V logic level. The esp32 and pico are 3.3V tolerant. Logic level shifter should be used in this case.
 
-The IMU and magnetometer senors are directional. They must be mounted in correct orientation. Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
+The IMU and magnetometer sensors are directional. They must be mounted in correct orientation. Some IMU performs self-calibration after power on or reset. It needs to be hold still during self-calibration. Incorrect self-calibration may cause the fake rotation or shifting in laser scan even when the robot does not move.
 
 If you use MPU9250/MPU9150, you will need to connect EDA to SDA and ECL to SCL on the module, to access the magnetometer.You may check the I2C devices detected.
 
@@ -949,7 +951,7 @@ The bringup launch will pause and wait for initial pose, which will be set by na
 
     [joint_state_publisher]: Waiting for robot_description to be published on the robot_description topic...
 
-### Check topics
+### Check the topics after bringup
 
 On another terminal, check the node and topic.
 
@@ -1136,7 +1138,7 @@ Check /odom, which is the output of EKF filter. pose.orientation x,y,z,w should 
     - 0.0003969137640789713
     ---
 
-Check /joint_states. There should be left_wheel_joint and right_wheel_joint. There will be no changes in position. You will notice that the wheels do not rotate on RVIZ when the robot moves, because the robot does not send joint updates (not implemented). In simulation, the wheeels rotate becuase Gazebo generates the tf.
+Check /joint_states. There should be left_wheel_joint and right_wheel_joint. There will be no changes in position. You will notice that the wheels do not rotate on RVIZ when the robot moves, because the robot does not send joint updates (not implemented). In simulation, the wheels rotate because Gazebo generates the tf.
 
     ubuntu@robot-pc:~$ ros2 topic echo /joint_states
     header:
@@ -1221,7 +1223,7 @@ Use your by-path device names for the base_serial_port and lidar_serial_port to 
         base_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.2:1.0-port0 \
         lidar_serial_port:=/dev/serial/by-path/pci-0000:00:14.0-usb-0:2.4.4:1.0-port0
 
-You may add "micro_ros_baudrate" pararmeter, eg, micro_ros_baudrate:=921600.
+You may add "micro_ros_baudrate" parameter, eg, micro_ros_baudrate:=921600.
 
 ## Drive the robot with a keyboard
 
@@ -1285,7 +1287,7 @@ You can check the joy and cmdvel topic output.
 
 ## Enable Magnetometer
 
-If you enable magnetometer device, you will need to enable Magdwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The upstream linorobot2 has been updated with Madgwick filter support in the imu_tools package. You may visualize the IMU and manetometer by [enable the IMU and magetometer plug-ins](https://automaticaddison.com/how-to-publish-imu-data-using-ros-and-the-bno055-imu-sensor/) in RVIZ2.
+If you enable magnetometer device, you will need to enable Madgwick filter by adding "madgwick:=true" in robot bringup. The topic from imu will be named as imu/data_raw. The Madgwick filter will fuse imu/data_raw and imu/mag to imu/data. The upstream linorobot2 has been updated with Madgwick filter support in the imu_tools package. You may visualize the IMU and magnetometer by [enable the IMU and magnetometer plug-ins](https://automaticaddison.com/how-to-publish-imu-data-using-ros-and-the-bno055-imu-sensor/) in RVIZ2.
 
 The EKF (ekf.yaml) takes vx vy yaw of /odom/unfiltered and yaw of /imu/data to compute the /odom. The ekf filter configuration will need update to enable magnetometer, as only 'vyaw' is enabled in the default configuration. Both IMU and magnetometer must be calibrated, otherwise the robot's pose will rotate.
 
@@ -1501,9 +1503,9 @@ The default parameters, which should pass all data regardless of sensor type, ar
 
 ## Localization Error
 
-To troubleshooting localzation error,
+To troubleshooting localization error,
 
-First, move forward and backward. Do not turn. Check the error between laser scan and map. This is the linear localization error. You should check wheel odomerty with wheel speed and wheel diameter.
+First, move forward and backward. Do not turn. Check the error between laser scan and map. This is the linear localization error. You should check wheel odometry with wheel speed and wheel diameter.
 
 Next, turn only. Check the rotation localization error. Try adjust the distance between wheels setting.
 
@@ -1530,12 +1532,12 @@ If you install a magnetometer, you may adjust orientation_covariance in /imu/dat
 
 ## USB ports on esp32-s3
 
-The esp32-s3 has an onchip USB CDC device, which will be faster than serial USB bridge like CP2102. It will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB. If there is only one USB port, you should check the schematic to find out which is connected.
+The esp32-s3 has an onchip USB CDC device, which will be faster than serial USB bridge like CP2102. It will become default serial port /dev/ttyACM0 when enabled with the ARDUINO_USB_CDC_ON_BOOT build flag. There may be two USB ports on the dev boards, one marked as "USB" (the onchip CDC) and the other marked as "COM" (the usb uart bridge). You should use the one marked as "USB". If there is only one USB port, you should check the schematic to find out which is connected.
 
 esp32-s3
 
 - USB - /dev/ttyACM0 default, enabled with the ARDUINO_USB_CDC_ON_BOOT build flag
-- COM - /dev/ttyACM0
+- COM - /dev/ttyUSB0 (usb uart bridge)
 
 Build flag,
 
@@ -1684,7 +1686,7 @@ The WIFI capability of the esp32 can be used to build low-cost mobile robots wit
 - remote development - develop on your desktop with powerful [PlatformIO IDE for VSCode](https://platformio.org/install/ide?install=vscode).
 - remote firmware update - with ArduinoOTA.
 - remote debug messages - with remote syslog.
-- remote lidar server - lidar raw data is forwarded to a server to publish laser scan data. Ony LDlidar LD19 is supported.
+- remote lidar server - lidar raw data is forwarded to a server to publish laser scan data. Only LDlidar LD19 is supported.
 - remote ROS2/NAV2 stack - with micro-ROS wifi transport.
 - no robot computer is required - a single esp32 will serve the robot.
 
@@ -1927,7 +1929,7 @@ The PCA9685 driver is enabled with PCA_BASE.
     #define PWM_FREQUENCY 100                   // PWM Frequency
     #define PCA_BASE 100                        // enable PCA9685 support
 
-During initilal debugging, you may enable debug output of the Adafruit PWM driver with the ENABLE_DEBUG_OUTPUT build_flags in the platfromio.ini. Like this,
+During initial debugging, you may enable debug output of the Adafruit PWM driver with the ENABLE_DEBUG_OUTPUT build_flags in the platformio.ini. Like this,
 
     build_flags =
         -I ../config
@@ -2230,7 +2232,7 @@ Wheel velocity can be computed as:
 
 - **USE_INA219** - use INA219 chip for battery voltage/current measurement.
 
-- **BATTERY_DIP** - If BATTERY_DIP is defined, the reading from adc will be sampled every control cycle and check for voltage dip resulted from motors current surge. When a voltage dip is deteced, a syslog warning and extra battery topic will be published. If not defined, it will sample only once per BATTERY_TIMER. Suggested value: 0.98.
+- **BATTERY_DIP** - If BATTERY_DIP is defined, the reading from adc will be sampled every control cycle and check for voltage dip resulted from motors current surge. When a voltage dip is detected, a syslog warning and extra battery topic will be published. If not defined, it will sample only once per BATTERY_TIMER. Suggested value: 0.98.
 
 - **TRIG_PIN/ECHO_PIN** - HC-SR04 Ultrasonic sensor trigger and echo pins. The echo pin needs a 6.8K/10K voltage divider, because the esp32 I/O pins are 3.3V tolerance. The pulse width reading is hard coded timeout 5000uS in driver, so it is roughly 75cm range.
 
