@@ -8,10 +8,13 @@
 > **only for submitting pull requests** to upstream.
 >
 > **Try [linorobot2-cockpit](https://github.com/hippo5329/linorobot2-cockpit)** (and its
-> [Wiki](https://github.com/hippo5329/linorobot2-cockpit/wiki)): actively maintained, with a
-> unified configuration driving both the ROS 2 / Nav2 stack and the firmware, prebuilt
-> multi-arch Docker images and firmware images (no compiling), Web UI & 1-Click Bringup,
-> realistic simulation / bare-module mode, and built-in safety with 10 reference designs.
+> [Wiki](https://github.com/hippo5329/linorobot2-cockpit/wiki)): actively maintained, built on
+> [native Micro-XRCE-DDS](https://github.com/hippo5329/linorobot2-cockpit/wiki/Native-XRCE-DDS)
+> (no micro-ROS dependency — one distro-independent binary per MCU for ROS 2 Jazzy, Lyrical and
+> Rolling, 22–45% less static RAM, up to 83–199 Hz uncapped `odom + imu`), with a unified
+> configuration driving both the ROS 2 / Nav2 stack and the firmware, prebuilt multi-arch Docker
+> images and firmware images (no compiling), Web UI & 1-Click Bringup, realistic simulation /
+> bare-module mode, and built-in safety with 10 reference designs.
 > The Robot Config Engine and Web UI have been retired from `linorobot2_hardware` and moved
 > to linorobot2-cockpit. See the [Wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
 > for the full legacy guides.

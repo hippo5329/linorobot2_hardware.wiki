@@ -21,11 +21,19 @@
 [Wiki](https://github.com/hippo5329/linorobot2-cockpit/wiki)) is actively maintained and brings
 major improvements over the legacy upstream workflow documented on this wiki:
 
+- **Native Micro-XRCE-DDS (no micro-ROS dependency):** replaces `micro_ros_platformio` / `rclc`
+  and `micro_ros_agent` with a native XRCE-DDS client (`lino_xrce`) and standalone
+  `MicroXRCEAgent`. One distro-independent prebuilt firmware binary per MCU works across ROS 2
+  Jazzy, Lyrical, and Rolling without reflashing, saves **22–45% static RAM** (~30–42 KB) and
+  **6–35% Flash** (~76–99 KB), and sustains **50 Hz** default / **83–199 Hz** uncapped
+  `odom + imu` telemetry (**550–836 Hz** simple topics). See
+  [Native XRCE-DDS](https://github.com/hippo5329/linorobot2-cockpit/wiki/Native-XRCE-DDS).
 - **Unified configuration:** a single config drives both the ROS 2 / Nav2 stack and the
   microcontroller firmware. No more manual editing of scattered C++ headers and YAML files.
 - **Ready to run - no compiling or building:** prebuilt multi-arch Docker images (`amd64` /
-  `arm64`, ROS 2 Jazzy, Lyrical and Rolling) and prebuilt firmware images (`esp32`, `esp32s3`,
-  `pico`, `picow`, `pico2`, `pico2w`, Arduino UNO Q) configured via an env partition.
+  `arm64`, ROS 2 Jazzy, Lyrical and Rolling) and prebuilt distro-independent firmware images
+  (`esp32`, `esp32s3`, `pico`, `picow`, `pico2`, `pico2w`, Arduino UNO Q) configured via an env
+  partition.
 - **Web UI & 1-Click Bringup:** browser-based setup, auto board detection, USB and fail-closed
   OTA flashing, calibration tools, SLAM mapping, autonomous exploration and Nav2 navigation.
 - **Realistic simulation & bare-module mode:** test the full EKF + SLAM + Nav2 stack on a bare
